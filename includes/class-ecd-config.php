@@ -104,6 +104,12 @@ final class Email_Countdown_Timer_Config {
     public static function fontPath(string $font): ?string {
         return Email_Countdown_Timer_Fonts::path($font);
     }
+    public static function labels(array $config): array {
+        return ['d'=>$config['label_d'], 'h'=>$config['label_h'], 'm'=>$config['label_m'], 's'=>$config['label_s']];
+    }
+    public static function has_labels(array $labels): bool {
+        return (bool)array_filter($labels, static fn(string $label): bool => $label !== '');
+    }
     public static function fonts(): array {
         return Email_Countdown_Timer_Fonts::names();
     }

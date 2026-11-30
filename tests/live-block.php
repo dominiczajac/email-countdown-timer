@@ -14,6 +14,10 @@ ok( str_contains( $html, 'Without JavaScript, these digits are a snapshot.' ) &&
 ok( isset( $scripts['email-countdown-timer-live'], $styles['email-countdown-timer-live'] ) && ! isset( $scripts['ecd-refresh'] ), 'live loads only its own local assets' );
 ok( ! str_contains( $html, '<img' ) && str_contains( $html, 'mode=end' ), 'end image is deferred to one static request at expiry' );
 ok( $options === $before, 'live render never writes or migrates campaign settings' );
+$options['easy_countdown_timers']['label-free'] = array_replace( $base, array( 'label_d'=>'', 'label_h'=>'', 'label_m'=>'', 'label_s'=>'' ) );
+$compact_html = Email_Countdown_Timer_Block::render( array( 'timerId' => 'label-free', 'displayMode' => 'live' ), $plugin );
+ok( str_contains( $compact_html, 'data-ecd-unit="s"' ) && ! str_contains( $compact_html, 'ecd-live__label' ),
+    'label-free live blocks omit the empty label row' );
 $options['easy_countdown_timers']['live-test']['hide_days'] = 1;
 $html = Email_Countdown_Timer_Block::render( array( 'timerId' => 'live-test', 'displayMode' => 'live' ), $plugin );
 ok( str_contains( $html, 'data-ecd-hide-days="1"' ) && ! str_contains( $html, 'class="ecd-live__unit" hidden' ), 'hide-days retains the days column when at least 24 hours remain' );

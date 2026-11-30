@@ -19,6 +19,8 @@ final class Email_Countdown_Timer_Live {
         // Match the image: omit days only below 24 hours, without adding days to hours.
         $values = array( 'd' => intdiv( $remaining, 86400 ), 'h' => intdiv( $remaining % 86400, 3600 ), 'm' => intdiv( $remaining % 3600, 60 ), 's' => $remaining % 60 );
         $omit_days = $config['hide_days'] && 0 === $values['d'];
+        $labels = Email_Countdown_Timer_Config::labels( $config );
+        $has_labels = Email_Countdown_Timer_Config::has_labels( $labels );
         $end_url = empty( $config['expiry_image_id'] ) ? '' : add_query_arg( array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'end' ), home_url( '/' ) );
         $alt = Email_Countdown_Timer_Config::alt( $config, __( 'Countdown', 'tickloom-countdown-timers' ) );
         $style = '--ecd-bg:' . $config['bg'] . ';--ecd-digit:' . $config['dc'] . ';--ecd-label:' . $config['lc'] . ';';
@@ -30,7 +32,9 @@ final class Email_Countdown_Timer_Live {
                     <?php foreach ( $values as $unit => $value ) : ?>
                         <div class="ecd-live__unit"<?php echo 'd' === $unit && $omit_days ? ' hidden' : ''; ?>>
                             <span class="ecd-live__number" data-ecd-unit="<?php echo esc_attr( $unit ); ?>" style="--ecd-length:<?php echo esc_attr( (string) max( 2, strlen( (string) $value ) ) ); ?>;"><?php echo esc_html( str_pad( (string) $value, 2, '0', STR_PAD_LEFT ) ); ?></span>
-                            <span class="ecd-live__label" title="<?php echo esc_attr( $config[ 'label_' . $unit ] ); ?>"><?php echo esc_html( $config[ 'label_' . $unit ] ); ?></span>
+                            <?php if ( $has_labels ) : ?>
+                                <span class="ecd-live__label" title="<?php echo esc_attr( $labels[ $unit ] ); ?>"><?php echo esc_html( $labels[ $unit ] ); ?></span>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 </div>

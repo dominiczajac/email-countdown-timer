@@ -56,18 +56,22 @@ final class Email_Countdown_Timer_Frame {
         if ( $transparent ) $c['bg'] = null;
         if(!function_exists('imagecreatetruecolor')) throw new RuntimeException('GD unavailable.');
         $renderer=new Email_Countdown_Timer_Renderer(); $box=$renderer->measure($c,$deadline,$now);
+        $labelText=Email_Countdown_Timer_Config::labels($c);
+        $hasLabels=Email_Countdown_Timer_Config::has_labels($labelText);
         $font=$box['font']; $digits=array(); $labels=array(); $dw=0; $dh=0; $lh=0; $pixels=0;
         foreach(str_split('0123456789:') as $char) {
             $s=self::sprite($char,$c['size_digit'],$font,$c['dc'],$c['bg'],5); $digits[$char]=$s;
             if($char!==':') $dw=max($dw,$s['w']); $dh=max($dh,$s['h']); $pixels+=$s['w']*$s['h'];
         }
-        foreach(array('d','h','m','s') as $unit) {
-            $s=self::sprite($c['label_'.$unit],$c['size_label'],$font,$c['lc'],$c['bg'],3); $labels[]=$s; $lh=max($lh,$s['h']); $pixels+=$s['w']*$s['h'];
+        if ($hasLabels) {
+            foreach($labelText as $text) {
+                $s=self::sprite($text,$c['size_label'],$font,$c['lc'],$c['bg'],3); $labels[]=$s; $lh=max($lh,$s['h']); $pixels+=$s['w']*$s['h'];
+            }
         }
         if($pixels>2400000) throw new RuntimeException('Glyph budget exceeded.');
         $remaining=max(0,$deadline-$now); $dayDigits=max(2,strlen((string)intdiv($remaining,86400))); $cols=array();
-        foreach($labels as $i=>$label) $cols[]=max($label['w'],($i===0?$dayDigits:2)*$dw);
-        $width=max($box['width'],array_sum($cols)+3*(20+$digits[':']['w'])+20); $gap=$font?10:5; $height=$dh+$lh+$gap+20;
+        for($i=0;$i<4;$i++) $cols[]=max($labels[$i]['w']??0,($i===0?$dayDigits:2)*$dw);
+        $width=max($box['width'],array_sum($cols)+3*(20+$digits[':']['w'])+20); $gap=$hasLabels?($font?10:5):0; $height=$dh+$lh+$gap+20;
         $scale=min(1,$box['width']/$width,$box['height']/$height);
         $logical_width=$width; $logical_height=$height; $width=$box['width']; $height=$box['height'];
         return array('deadline'=>$deadline,'remaining'=>$remaining,'hideDays'=>(bool)$c['hide_days'],'w'=>$width,'h'=>$height,'logicalW'=>$logical_width,'logicalH'=>$logical_height,'scale'=>$scale,'gap'=>$gap,'dw'=>$dw,'dh'=>$dh,'cols'=>$cols,'digits'=>$digits,'labels'=>$labels,'bg'=>$c['bg'],
@@ -78,8 +82,9 @@ final class Email_Countdown_Timer_Frame {
     /** No glyph generation when a server cannot safely serialize cache misses. */
     private static function text_payload(string $id, array $c, bool $transparent): array {
         $deadline=Email_Countdown_Timer_Config::deadline($c); $box=(new Email_Countdown_Timer_Renderer())->measure($c,$deadline,time());
-        $col=max(1,($box['width']-110)/4); $dh=max(1,$box['height']-35); $labels=array();
-        foreach(array('d','h','m','s') as $unit) $labels[]=$c['label_'.$unit];
+        $labelText=Email_Countdown_Timer_Config::labels($c);
+        $labels=Email_Countdown_Timer_Config::has_labels($labelText)?array_values($labelText):array();
+        $col=max(1,($box['width']-110)/4); $dh=max(1,$box['height']-($labels?35:20));
         return array('text'=>true,'deadline'=>$deadline,'remaining'=>max(0,$deadline-time()),'hideDays'=>(bool)$c['hide_days'],'w'=>$box['width'],'h'=>$box['height'],'logicalW'=>$box['width'],'logicalH'=>$box['height'],'scale'=>1,'gap'=>5,'dh'=>$dh,'dw'=>$col/2,'cols'=>array($col,$col,$col,$col),'digits'=>array(':' => array('w'=>10)),'labels'=>$labels,'bg'=>$transparent?null:$c['bg'],'dc'=>$c['dc'],'lc'=>$c['lc'],
             'fallback'=>self::image_url($id,'static',$transparent),
             'end'=>empty($c['expiry_image_id'])?'':self::image_url($id,'end',$transparent));

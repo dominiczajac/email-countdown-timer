@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.7
+Stable tag: 12.9.8
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,7 +12,7 @@ Create one countdown in WordPress and use it in emails and on websites. No exter
 
 == Description ==
 
-Create countdowns locally for WordPress, external websites and email. No external account or API key.
+Local countdowns for WordPress, websites and email.
 
 **Features**
 
@@ -104,6 +104,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.9.8 =
+* Vertically center timers with empty labels.
 
 = 12.9.7 =
 * Fix overflow in compact iframe embeds.

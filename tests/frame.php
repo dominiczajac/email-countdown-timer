@@ -19,6 +19,15 @@ foreach(Email_Countdown_Timer_Fonts::bundled() as $choice=>$face) {
 }
 $empty_frame=Email_Countdown_Timer_Frame::payload('empty',array_replace($base,array('font'=>Email_Countdown_Timer_Fonts::BUNDLED_CHOICE,'label_h'=>'')));
 ok($empty_frame['labels'][1]['w']>=1,'empty labels render safely');
+foreach(array('',Email_Countdown_Timer_Fonts::BUNDLED_CHOICE) as $font) {
+ $raw=array_replace($base,array('font'=>$font,'fixed_width'=>600,'label_d'=>'','label_h'=>'','label_m'=>'','label_s'=>''));
+ $compact=Email_Countdown_Timer_Frame::payload('compact',$raw);
+ $with_label=Email_Countdown_Timer_Frame::payload('labeled',array_replace($raw,array('label_s'=>'0')));
+ $png=imagecreatefromstring(base64_decode(substr($compact['fallback'],strlen('data:image/png;base64,')),true));
+ ok($compact['labels']===array() && $compact['gap']===0,'label-free frames omit the entire label row');
+ ok($compact['w']===$with_label['w'] && $compact['h']<$with_label['h'],'label-free frame is shorter with unchanged width and a zero label still reserves its row');
+ ok(imagesy($png)===$compact['h'],'label-free fallback and live canvas share the compact height');
+}
 $alpha_config=array_replace($base,array('bg'=>'#ffffff','dc'=>'#ffffff','font'=>Email_Countdown_Timer_Fonts::BUNDLED_CHOICE));
 $alpha=Email_Countdown_Timer_Frame::payload('alpha',$alpha_config,null,true);
 ok($alpha['bg']===null,'transparent clock clears its canvas');

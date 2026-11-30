@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.9.8
+
+- Remove the unused label row from raster and iframe countdowns with all four labels empty. Center the numbers in live blocks.
+
 ## 12.9.7
 
 - Keep the accessible deadline inside the iframe viewport to prevent a scrollbar in compact embeds.
