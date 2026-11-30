@@ -132,7 +132,8 @@ if ( ! current_user_can( 'manage_options' ) ) {
                             <div class="ect-color-control">
                                 <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, $email_countdown_timer_key,
                                     sprintf( /* translators: %s: color role. */ __( '%s HEX', 'tickloom-countdown-timers' ), $email_countdown_timer_label ),
-                                    'text', '', array( 'pattern' => '#?([a-fA-F0-9]{3}|[a-fA-F0-9]{6})', 'required' => 'required' ) ); ?>
+                                    'text', __( '3 or 6 hexadecimal digits. The # is optional.', 'tickloom-countdown-timers' ),
+                                    array( 'pattern' => '#?([a-fA-F0-9]{3}|[a-fA-F0-9]{6})', 'required' => 'required' ) ); ?>
                                 <label hidden data-ect-picker>
                                     <span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %s: color role. */ __( 'Choose %s color', 'tickloom-countdown-timers' ), $email_countdown_timer_label ) ); ?></span>
                                     <input type="color" data-color-for="ect-<?php echo esc_attr( $email_countdown_timer_key ); ?>" value="#000000">

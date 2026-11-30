@@ -208,6 +208,7 @@ try:
         blocks=page.evaluate("wp.data.select('core/block-editor').getBlocks().filter(b=>b.name==='easy-countdown/timer').map(b=>({attrs:b.attributes,valid:b.isValid}))")
         check(all(b['valid'] for b in blocks),'reopen has no invalid block')
         check(blocks[0]['attrs']['timerId']=='gutenberg-a' and blocks[0]['attrs']['alignment']=='center','selection and alignment survive reopen')
+        check(blocks[1]['attrs']['timerId']=='gutenberg-b' and blocks[1]['attrs']['alignment']=='right','right alignment survives reopen')
         check(json.loads(wp('option','get','easy_countdown_timers','--format=json'))==json.loads(original),'block edits do not mutate saved campaigns')
         # New anonymous context: no administrator cookie, actual frontend image fetches.
         anon=browser.new_context(viewport={'width':1280,'height':900})
@@ -230,7 +231,14 @@ try:
         check(len(set(imgs.evaluate_all('(xs)=>xs.map(x=>x.id)')))==2,'multiple block images have unique IDs')
         check(imgs.first.get_attribute('alt')=='Gutenberg campaign A','frontend uses saved alternative text')
         check(front.locator('.wp-block-easy-countdown-timer').first.evaluate('(el)=>getComputedStyle(el).justifyContent')=='center','frontend centered alignment')
-        check(front.locator('.wp-block-easy-countdown-timer').nth(1).evaluate('(el)=>getComputedStyle(el).justifyContent')=='flex-end','frontend right alignment')
+        # Chrome 158 exposes flex-end as flow-end in computed styles. Check the
+        # actual alignment of the saved timer image with room to move instead.
+        right_timer = front.get_by_role('img', name='Gutenberg campaign B', exact=True)
+        check(right_timer.evaluate('''image => {
+            const bounds = image.getBoundingClientRect();
+            const block = image.closest('.wp-block-easy-countdown-timer').getBoundingClientRect();
+            return block.width > bounds.width + 1 && Math.abs(block.right - bounds.right) < 1;
+        }'''), 'frontend right alignment')
         check(not any('block-editor.js' in x for x in front_requests),'new editor JS never loaded by frontend')
         for width in [320,768]:
             front.set_viewport_size({'width':width,'height':900})
