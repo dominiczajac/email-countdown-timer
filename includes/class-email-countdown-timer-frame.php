@@ -128,6 +128,8 @@ final class Email_Countdown_Timer_Frame {
 
     public static function document( string $id, array $raw, bool $paused = false, bool $transparent = false ): string {
         $data=self::cached_payload($id,$raw,$transparent); $data['paused']=$paused;
+        // Promo bar digits can update instantly without transitions or moving elements.
+        $data['updateWithReducedMotion']=$transparent;
         if($data['deadline']<=time() && $data['end']!=='') $data['fallback']=self::image_url($id,'static',$transparent);
         $fallback=$data['fallback']; unset($data['fallback']);
         $alt=Email_Countdown_Timer_Config::alt($raw,__('Countdown','tickloom-countdown-timers'));

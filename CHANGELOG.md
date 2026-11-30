@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.9.6
+
+- Update promo bar digits with reduced motion, without visual transitions.
+
 ## 12.9.5
 
 - Add a transparent timer frame for Tickloom Notification & Promo Bars, preserving the saved font and text colors.

@@ -8,7 +8,7 @@
     var ctx = canvas.getContext('2d');
     function status(ready) { window.parent.postMessage({type:'ecd-frame-status',ready:ready},'*'); }
     if (!ctx) { status(false); return; }
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    var reduced = !data.updateWithReducedMotion && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     var timer = null, ended = false, drawn = false, ready = false;
     function paused() { return data.paused || (reduced && reduced.matches); }
     function load(sprite) {

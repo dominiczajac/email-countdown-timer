@@ -43,6 +43,11 @@ try:
   held=snapshot.get_attribute('data-remaining');reduced_page.clock.fast_forward(5000)
   check(snapshot.get_attribute('data-remaining')==held,'reduced motion freezes the snapshot')
   expect(reduced_page.locator('button')).to_have_count(0)
+  reduced_page.goto(url+'&transparent=1')
+  expect(snapshot).to_be_visible()
+  left=int(snapshot.get_attribute('data-remaining'));reduced_page.clock.fast_forward(5000)
+  check(abs(int(snapshot.get_attribute('data-remaining'))-(left-5))<=1,'transparent promo bar digits update with reduced motion')
+  expect(reduced_page.locator('button')).to_have_count(0)
   reduced.close()
   # Use an unmodified clock to check the real server's near deadline.
   wp('eval-file',os.environ.get('ECD_FRAME_FIXTURE',str(root/'tests/browser/frame-fixture.php')))
