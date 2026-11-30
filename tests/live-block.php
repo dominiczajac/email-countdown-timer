@@ -10,7 +10,7 @@ ok( str_contains( $html, 'datetime="2035-03-25T03:30:00+02:00"' ), 'accessible d
 ok( ! str_contains( $html, 'PRIVATE-LIVE-NAME' ) && ! str_contains( $html, 'archived' ), 'live output excludes private metadata' );
 ok( ! str_contains( $html, '<script>' ) && str_contains( $html, '&quot; onmouseover=&quot;sentinel' ), 'live labels and accessible name are sanitized and escaped' );
 ok( str_contains( $html, 'title=""></span>' ) && str_contains( $html, 'aria-hidden="true"' ), 'empty custom labels are preserved and digits do not announce every second' );
-ok( str_contains( $html, 'Without JavaScript, these digits are a snapshot.' ) && str_contains( $html, 'data-ecd-resume=' ), 'no-JS warning and accessible pause/resume labels' );
+ok( str_contains( $html, 'Without JavaScript, these digits are a snapshot.' ) && ! str_contains( $html, '<button' ), 'no-JS warning and button-free live markup' );
 ok( isset( $scripts['email-countdown-timer-live'], $styles['email-countdown-timer-live'] ) && ! isset( $scripts['ecd-refresh'] ), 'live loads only its own local assets' );
 ok( ! str_contains( $html, '<img' ) && str_contains( $html, 'mode=end' ), 'end image is deferred to one static request at expiry' );
 ok( $options === $before, 'live render never writes or migrates campaign settings' );
