@@ -14,7 +14,7 @@ The shortcode creates a responsive `img` element and loads one shared script. Wh
 
 For a continuously updating website block, select **Website display > Live text**
 in its sidebar. This explicit choice uses theme typography with the saved colors,
-labels and deadline. It includes Pause/Resume, starts paused for reduced motion,
+labels and deadline. It shows a snapshot for reduced motion,
 and makes no repeated image requests. Without JavaScript it shows a labeled
 snapshot and the exact deadline. Image mode and the shortcode keep GIF behavior.
 Clear page caches after campaign changes; browser clock accuracy matters.

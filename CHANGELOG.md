@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.9.3
+
+- Remove playback buttons from live website blocks, embedded timers and editor previews.
+- Show a current snapshot in live text and iframe views when reduced motion is enabled.
+
 ## 12.9.2 (review candidate)
 
 - Sanitize or strictly validate timer, admin, and block editor request fields at their entry points.

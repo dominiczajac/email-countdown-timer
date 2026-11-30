@@ -182,7 +182,7 @@ def main():
                 picture, live = page.locator('img.email-countdown-timer-image'), page.locator('.ecd-live')
                 expect(picture).to_have_count(1); expect(live).to_have_count(1)
                 expect(picture).to_have_js_property('complete', True)
-                expect(live.locator('button')).to_have_text('Pause countdown')
+                expect(live.locator('button')).to_have_count(0)
                 stage['browser'] = {'cache_header': response.headers.get('x-wp-super-cache'), 'runtime': headers(response),
                     'generation': generation(response.text()), 'sha256': hashlib.sha256(response.body()).hexdigest(),
                     'natural_width': picture.evaluate('(img)=>img.naturalWidth'),
@@ -268,12 +268,12 @@ def main():
                 check(preview.evaluate('(img)=>img.naturalWidth') == WIDTHS[role], 'browser_image_width')
                 expect(page.locator('.ecd-live')).to_have_attribute('data-ecd-deadline', str(DEADLINES[role]))
                 button = page.locator('.ecd-live button'); seconds = page.locator('.ecd-live [data-ecd-unit=s]')
-                expect(button).to_have_text('Pause countdown')
+                expect(button).to_have_count(0)
                 initial = seconds.inner_text(); expect(seconds).not_to_have_text(initial, timeout=4000); row['checks'].append('live-ticks')
-                button.click(); expect(button).to_have_text('Resume countdown')
+                page.emulate_media(reduced_motion='reduce')
                 paused, count = seconds.inner_text(), sum('ecd_action=render' in x for x in requests)
                 page.wait_for_timeout(1200); check(seconds.inner_text() == paused, 'paused'); row['checks'].append('live-pauses')
-                button.click(); expect(button).to_have_text('Pause countdown')
+                page.emulate_media(reduced_motion='no-preference')
                 expect(seconds).not_to_have_text(paused, timeout=4000); row['checks'].append('live-resumes')
                 check(sum('ecd_action=render' in x for x in requests) == count, 'image_polling'); row['checks'].append('no-image-polling')
             row['checks'].append('public-browser')

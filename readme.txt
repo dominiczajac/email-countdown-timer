@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.2
+Stable tag: 12.9.3
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -55,7 +55,7 @@ Switching from an earlier version? Back up data and fonts, deactivate the old pl
 == Frequently Asked Questions ==
 
 = How do I use the block editor? =
-Insert Tickloom Countdown Timers and select a timer. Administrators can open Quick Create in another tab; select Refresh campaigns on return. The block saves a reference and shows an active preview; refresh/pause controls stay in its sidebar. Website display > Live text adds local ticking and Pause/Resume with theme typography. Image remains the default. Reduced motion starts paused; no-JS shows a snapshot. Clear page caches after campaign changes.
+Insert Tickloom Countdown Timers and select a timer. Administrators can open Quick Create in another tab; select Refresh campaigns on return. The block saves a reference and shows an active preview; refresh controls stay in its sidebar. Website display > Live text adds local ticking with theme typography. Image remains the default. Reduced-motion settings and disabled JavaScript show a snapshot in live text and iframe views. Clear page caches after campaign changes.
 
 
 = Does the timer start separately for each recipient? =
@@ -106,6 +106,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.9.3 =
+* Remove playback buttons from live blocks, embedded timers and editor previews.
 
 = 12.9.2 =
 * Validate HTTP request fields at entry and use Tickloom-prefixed names for new shortcodes and timer administration links.

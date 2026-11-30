@@ -81,15 +81,13 @@
         var draft = draftState[0];
         var setDraft = draftState[1];
         wp.element.useEffect(function () { setFailed(false); setDraft(timerId); }, [timerId]);
-        var pauseState = wp.element.useState(false);
-        var paused = pauseState[0];
         var found = timers.some(function (timer) { return timer.value === timerId; });
         var missing = !!timerId && !found && !settings.truncated;
         var previewRef = wp.element.useRef(null);
         var previewUrl = wp.element.useMemo(function () {
             if (!timerId || !settings.frameUrl) return '';
-            return settings.frameUrl + '&paused=' + (paused ? '1' : '0') + '&ecd=' + encodeURIComponent(timerId) + '&_t=' + Date.now() + '-' + refresh;
-        }, [timerId, settings.frameUrl, refresh, paused]);
+            return settings.frameUrl + '&ecd=' + encodeURIComponent(timerId) + '&_t=' + Date.now() + '-' + refresh;
+        }, [timerId, settings.frameUrl, refresh]);
         wp.element.useEffect(function () {
             var timer;
             function message(event) {
@@ -118,7 +116,7 @@
                         { label: __('Image (default)', 'tickloom-countdown-timers'), value: 'image' },
                         { label: __('Live text', 'tickloom-countdown-timers'), value: 'live' }
                     ], onChange: function (value) { props.setAttributes({ displayMode: value === 'live' ? 'live' : 'image' }); },
-                    help: __('Live text uses the saved deadline, colors and labels with theme typography. It updates locally without image polling and includes a Pause control. Reduced-motion visitors start paused. Image fonts and dimensions apply to Image mode. End-image URLs are public before expiry.', 'tickloom-countdown-timers')
+                    help: __('Live text uses the saved deadline, colors and labels with theme typography. It updates locally without image polling. Reduced-motion visitors see a snapshot. Image fonts and dimensions apply to Image mode. End-image URLs are public before expiry.', 'tickloom-countdown-timers')
                 }),
                 el(wp.components.SelectControl, {
                     label: __('Alignment', 'tickloom-countdown-timers'), value: alignment,
@@ -137,7 +135,6 @@
                     variant: 'secondary', disabled: catalog.loading, isBusy: catalog.loading, onClick: refreshCampaigns
                 }, __('Refresh campaigns', 'tickloom-countdown-timers')) : null,
                 previewUrl ? el(wp.components.Button, { variant: 'secondary', onClick: function () { setFailed(false); setRefresh(function(value){return value+1;}); } }, __('Refresh preview', 'tickloom-countdown-timers')) : null,
-                previewUrl ? el(wp.components.Button, { variant: 'secondary', onClick: function () { pauseState[1](!paused); } }, paused ? __('Resume preview', 'tickloom-countdown-timers') : __('Pause preview', 'tickloom-countdown-timers')) : null,
                 settings.manageUrl ? el('a', { href: settings.manageUrl + (timerId ? '&edit=' + encodeURIComponent(timerId) : ''), target: '_blank', rel: 'noopener noreferrer' },
                     __('Open timer settings (new tab)', 'tickloom-countdown-timers')) : null
             )

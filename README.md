@@ -2,7 +2,7 @@
 
 Locally generated countdown images for email campaigns and WordPress pages. Set a fixed deadline, choose colors, labels and a local font, then copy email HTML, an image URL or `[tickloom_timer id="promotion"]`. The plugin does not send email, require a countdown SaaS account or track individual opens.
 
-**Source version:** 12.9.2 (review candidate) · **License:** GPL-3.0-only · **Admin menu:** Tickloom Countdown Timers
+**Source version:** 12.9.3 · **License:** GPL-3.0-only · **Admin menu:** Tickloom Countdown Timers
 
 ## Requirements
 
@@ -57,9 +57,9 @@ The admin interface is English and translation-ready. It uses native WordPress c
 ## Embedding
 
 The block sidebar offers opt-in **Website display > Live text** for continuous
-local ticking, theme typography and Pause/Resume. It shares campaign colors,
+local ticking with theme typography. It shares campaign colors,
 labels, hidden days and the PHP-parsed deadline; image mode remains the default.
-Reduced-motion visitors start paused, screen readers get the exact deadline
+Reduced-motion visitors see a snapshot, screen readers get the exact deadline
 without per-second announcements, and no-JS output identifies its snapshot.
 Only a configured end image needs one static request at expiry. Purge page caches
 after campaign changes; live text trusts the visitor clock. [Behavior and limits](docs/LIVE-WEBSITE-COUNTDOWN.md).
@@ -94,7 +94,7 @@ Appearance presets combine colors and typography. **Classic** uses Lato; **Midni
 
 Cache write outcomes and an optional host entry-size budget are described in the [host hardening guide](docs/HOST-HARDENING.md), together with capacity planning and native-library patch maintenance. No visitor logging is added.
 
-The panel uses a small scoped stylesheet/script, system typography, a locally ticking saved canvas preview in a sandboxed iframe. PNG glyphs preserve the saved local font without making its file public. Imagick is not required; JavaScript is required for ticking. A pause control is available and there are no motion transitions. There is no per-keystroke rendering or animated list thumbnail. Warm image hits take no generation lock. A cold animation uses a shared database session lock and rechecks cache after waiting, so concurrent requests can share one generated image.
+The panel uses a small scoped stylesheet/script, system typography, a locally ticking saved canvas preview in a sandboxed iframe. PNG glyphs preserve the saved local font without making its file public. Imagick is not required; JavaScript is required for ticking. There are no playback controls or motion transitions. There is no per-keystroke rendering or animated list thumbnail. Warm image hits take no generation lock. A cold animation uses a shared database session lock and rechecks cache after waiting, so concurrent requests can share one generated image.
 
 After at most one second of lock acquisition waiting, a busy or unavailable lock produces one frame at the current server time in the requested image format. It never returns a stale animated countdown or publishes a static fallback into the animation cache. A passed deadline shows the configured end image, or zeros when no valid end image is available. When a large GIF takes longer than the one-second wait, some followers can receive a static image while the owner finishes. If a completed image loses lock ownership, it can be returned only while still fresh and without crossing the deadline; it is never published to shared cache. Otherwise it is replaced by a current static frame. Missing GD, invalid data or encoder errors may still produce a sanitized error response. This is not a global rate limit or a timeout for the native encoder. **Data Settings > Rendering Diagnostics** provides an on-demand lock probe without visitor logging.
 
@@ -175,8 +175,8 @@ Copied Email HTML contains only the timer image, without an automatically append
 
 ## External website iframe and active previews
 
-Copy **Embed Codes > External website (iframe) > Iframe HTML** into another site's HTML editor. The standalone view has a fixed reserved size, an opaque-origin `allow-scripts` sandbox, nonce CSP and no-referrer policy. It exposes only the existing public timer presentation, not private timer names, font files or paths. It uses the current device clock and the saved absolute deadline; keep the device clock correct. Pause freezes the displayed snapshot; resume catches up. No per-second HTTP or font downloads occur. A no-JS frame shows a static PNG snapshot (a warm raster cache can make that snapshot up to 60 seconds old).
+Copy **Embed Codes > External website (iframe) > Iframe HTML** into another site's HTML editor. The standalone view has a fixed reserved size, an opaque-origin `allow-scripts` sandbox, nonce CSP and no-referrer policy. It exposes only the existing public timer presentation, not private timer names, font files or paths. It uses the current device clock and the saved absolute deadline; keep the device clock correct. Reduced-motion settings show a snapshot. No per-second HTTP or font downloads occur. A no-JS frame shows a static PNG snapshot (a warm raster cache can make that snapshot up to 60 seconds old).
 
-The saved editor and Gutenberg share this active raster view. In Gutenberg, refresh and pause/resume controls are in the sidebar; the canvas contains only the timer. Frontend block Image/Live text choices and email GIF behavior remain unchanged. Iframes are for websites, not mailing clients.
+The saved editor and Gutenberg share this active raster view. In Gutenberg, use the sidebar to refresh the preview. Website embeds support Image, Live text and iframe presentations. Email HTML contains the timer image.
 
 Exclude `ecd_action=frame` as well as `ecd_action=render` from all page/edge caches, and permit the frame on its standalone URL. Host-level X-Frame-Options or CSP rules can still block it. Raster generation requires GD and the same session-lock topology as native rendering. Busy/unsupported locking or a small host cache budget uses an active system-font canvas instead of generating glyphs. Failures are visible and signal the parent editor. One reusable raster cache slot per timer is capped at 256 KiB (or a smaller host limit) and expires after 60 seconds and is invalidated by configuration/font/version changes. The existing host entry-size filter and opt-in uninstall include this slot. This is not a global rate limit.

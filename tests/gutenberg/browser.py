@@ -101,7 +101,7 @@ try:
         executable = shutil.which('google-chrome') or shutil.which('chromium')
         assert executable, 'A real installed Chromium binary is required'
         browser = p.chromium.launch(executable_path=executable, args=['--no-sandbox'])
-        context = browser.new_context(viewport={'width':1440,'height':1000}, reduced_motion='reduce')
+        context = browser.new_context(viewport={'width':1440,'height':1000}, reduced_motion='no-preference')
         page = context.new_page()
         # Core hydrates preferences asynchronously and can show this guide after
         # the canvas is ready. Handle it whenever it blocks a real action; core
@@ -158,6 +158,8 @@ try:
         preview = frame.locator('.wp-block-easy-countdown-timer iframe').first
         expect(preview).to_be_visible()
         live=preview.content_frame.locator('#ect-frame-canvas');expect(live).to_be_visible()
+        expect(preview.content_frame.locator('button')).to_have_count(0)
+        expect(page.get_by_role('button', name='Pause preview')).to_have_count(0)
         left=int(live.get_attribute('data-remaining'));page.wait_for_timeout(2100)
         check(int(live.get_attribute('data-remaining'))<left,'native block preview counts locally')
         page.wait_for_timeout(8500)

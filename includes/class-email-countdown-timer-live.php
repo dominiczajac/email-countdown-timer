@@ -36,7 +36,6 @@ final class Email_Countdown_Timer_Live {
                 </div>
             </div>
             <p class="ecd-live__deadline"><?php echo esc_html__( 'Deadline:', 'tickloom-countdown-timers' ); ?> <time datetime="<?php echo esc_attr( $date->format( DATE_ATOM ) ); ?>"><?php echo esc_html( $date->format( 'Y-m-d H:i:s P' ) . ' (' . $config['tz'] . ')' ); ?></time></p>
-            <div class="ecd-live__controls"><button type="button" style="visibility:hidden" data-ecd-pause="<?php echo esc_attr__( 'Pause countdown', 'tickloom-countdown-timers' ); ?>" data-ecd-resume="<?php echo esc_attr__( 'Resume countdown', 'tickloom-countdown-timers' ); ?>" data-ecd-ended="<?php echo esc_attr__( 'Countdown ended', 'tickloom-countdown-timers' ); ?>"><?php echo esc_html__( 'Pause countdown', 'tickloom-countdown-timers' ); ?></button></div>
             <p class="ecd-live__help"><?php echo esc_html__( 'Without JavaScript, these digits are a snapshot. Use the deadline above for the exact end time.', 'tickloom-countdown-timers' ); ?></p>
         </div>
         <?php
