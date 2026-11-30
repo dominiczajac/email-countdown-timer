@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.3
+Stable tag: 12.9.4
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -106,6 +106,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.9.4 =
+* Shorten the WordPress admin menu labels to Tickloom timers and Timers.
 
 = 12.9.3 =
 * Remove playback buttons from live blocks, embedded timers and editor previews.

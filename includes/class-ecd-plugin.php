@@ -24,7 +24,9 @@ class Email_Countdown_Timer_Plugin {
     }
     public function registerAdminMenu(): void {
         require_once __DIR__.'/class-email-countdown-timer-admin.php';
-        $hook = add_menu_page(__('Tickloom Countdown Timers', 'tickloom-countdown-timers'), __('Tickloom Countdown Timers', 'tickloom-countdown-timers'), 'manage_options', self::MENU_PAGE, [$this, 'renderAdminPage'], 'dashicons-clock', 100);
+        $page_title = __('Tickloom Countdown Timers', 'tickloom-countdown-timers');
+        $hook = add_menu_page($page_title, __('Tickloom timers', 'tickloom-countdown-timers'), 'manage_options', self::MENU_PAGE, [$this, 'renderAdminPage'], 'dashicons-clock', 100);
+        add_submenu_page(self::MENU_PAGE, $page_title, __('Timers', 'tickloom-countdown-timers'), 'manage_options', self::MENU_PAGE);
         Email_Countdown_Timer_Admin::add_screen($hook);
     }
     public function enqueueAdminAssets(string $hook): void {

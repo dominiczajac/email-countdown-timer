@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.9.4
+
+- Shorten the WordPress admin menu labels to Tickloom timers and Timers.
+
 ## 12.9.3
 
 - Remove playback buttons from live website blocks, embedded timers and editor previews.
