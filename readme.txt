@@ -55,7 +55,7 @@ Switching from an earlier version? Back up data and fonts, deactivate the old pl
 == Frequently Asked Questions ==
 
 = How do I use the block editor? =
-Insert Tickloom Countdown Timers and select a timer. Administrators can open Quick Create in another tab; select Refresh campaigns on return. The block saves a reference and shows an active preview; refresh controls stay in its sidebar. Website display > Live text adds local ticking with theme typography. Image remains the default. Reduced-motion settings and disabled JavaScript show a snapshot in live text and iframe views. Clear page caches after campaign changes.
+Insert Tickloom Countdown Timers and select a timer. After using Quick Create in another tab, select Refresh campaigns. Image is the default; Website display > Live text ticks locally. Live text and iframe views show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
 
 
 = Does the timer start separately for each recipient? =
