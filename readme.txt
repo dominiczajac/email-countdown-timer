@@ -4,15 +4,13 @@ Tags: countdown, email, timer, gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.9
+Stable tag: 12.9.10
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Create one countdown in WordPress and use it in emails and on websites. No external account required.
 
 == Description ==
-
-Local countdowns for WordPress, websites and email.
 
 **Features**
 
@@ -22,7 +20,7 @@ Local countdowns for WordPress, websites and email.
 * Custom colors, labels, sizes, five local font faces and local TTF/OTF files.
 * Optional, proportionally fitted image after expiry.
 * Alt text and reserved image space.
-* Presets and dashboard Quick Create.
+* Occasion presets and dashboard Quick Create.
 * English, Polish, German, Spanish and French label presets.
 * Optional uninstall cleanup.
 
@@ -53,8 +51,7 @@ Switching from an earlier version? Back up data and fonts, deactivate the old pl
 == Frequently Asked Questions ==
 
 = How do I use the block editor? =
-Insert Tickloom Countdown Timers and select a timer. After using Quick Create in another tab, select Refresh campaigns. Image is the default; Website display > Live text ticks locally. Live text and iframe views show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
-
+Insert Tickloom Countdown Timers and select a timer. Use Refresh campaigns after creating timers in another tab. Image is the default. Live text ticks locally. Live text and iframes show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
 
 = Does the timer start separately for each recipient? =
 Each campaign has one shared, fixed deadline. It does not identify recipients, maintain individual sessions or count email opens.
@@ -104,6 +101,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.9.10 =
+* Clarify the accepted HEX color formats.
 
 = 12.9.9 =
 * Pair color pickers with editable HEX values.

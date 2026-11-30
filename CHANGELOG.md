@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.9.10
+
+- Explain accepted HEX color formats in the editor and cover validation and shorthand persistence in real WordPress.
+- Verify the physical position of right-aligned Gutenberg countdowns across Chromium versions.
+
 ## 12.9.9
 
 - Place a color picker next to each HEX field. Accept three- or six-digit HEX colors with an optional leading hash.
