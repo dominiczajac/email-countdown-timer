@@ -199,10 +199,9 @@ final class Email_Countdown_Timer_Renderer {
         $layout = $this->layout($remain, $bgHex, $dcHex, $lcHex, $fontFile, $sizeDigit, $sizeLabel, $hideDays, $labels, $forceW, $forceH);
         ['fontPath'=>$fontPath, 'gapX'=>$gapX, 'gapY'=>$gapY, 'padding'=>$padding, 'digitAscent'=>$digitAscent, 'digitHeight'=>$digitHeight, 'labelAscent'=>$labelAscent, 'colonW'=>$colonW, 'finalW'=>$finalW, 'finalH'=>$finalH, 'totalContentW'=>$totalContentW, 'meta'=>$meta] = $layout;
         $im = imagecreatetruecolor((int)$finalW, (int)$finalH);
-        $bg = $this->allocHex($im, $bgHex);
-        imagefill($im, 0, 0, $bg);
-        $dc = $this->allocHex($im, $dcHex);
-        $lc = $this->allocHex($im, $lcHex);
+        self::fill_background($im, $bgHex);
+        $dc = self::allocHex($im, $dcHex);
+        $lc = self::allocHex($im, $lcHex);
 
         $startX = ($finalW - $totalContentW) / 2;
         $currX = $startX;
@@ -243,7 +242,18 @@ final class Email_Countdown_Timer_Renderer {
         return $im;
     }
 
-    private function allocHex($im, $hex) {
+    public static function fill_background(GdImage $image, ?string $background): void {
+        if ($background === null) {
+            imagealphablending($image, false);
+            imagesavealpha($image, true);
+            imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+            imagealphablending($image, true);
+            return;
+        }
+        imagefill($image, 0, 0, self::allocHex($image, $background));
+    }
+
+    private static function allocHex($im, $hex) {
         $hex = ltrim($hex, '#');
         if (strlen($hex) == 3) $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
         return imagecolorallocate($im, hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2)));

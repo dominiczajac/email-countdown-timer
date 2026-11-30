@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.9.5
+
+- Add a transparent timer frame for Tickloom Notification & Promo Bars, preserving the saved font and text colors.
+
 ## 12.9.4
 
 - Shorten the WordPress admin menu labels to Tickloom timers and Timers.

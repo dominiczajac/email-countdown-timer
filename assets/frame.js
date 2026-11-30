@@ -30,7 +30,11 @@
             end.src = data.end;
         }
         ctx.setTransform(1,0,0,1,0,0);
-        ctx.fillStyle = data.bg; ctx.fillRect(0, 0, data.w, data.h);
+        if (data.bg === null) {
+            ctx.clearRect(0, 0, data.w, data.h);
+        } else {
+            ctx.fillStyle = data.bg; ctx.fillRect(0, 0, data.w, data.h);
+        }
         ctx.setTransform(data.scale,0,0,data.scale,(data.w-data.logicalW*data.scale)/2,(data.h-data.logicalH*data.scale)/2);
         var first = data.hideDays && values[0] === 0 ? 1 : 0;
         var total = data.cols.slice(first).reduce(function(a,b){return a+b;},0) + (3-first)*(20+data.digits[':'].w);

@@ -105,7 +105,7 @@ final class Email_Countdown_Timer_End_Image {
     }
 
     /** One decoded source frame, preserving aspect ratio on the timer's background. */
-    public static function canvas( array $asset, int $width, int $height, string $background ): ?GdImage {
+    public static function canvas( array $asset, int $width, int $height, ?string $background ): ?GdImage {
         Email_Countdown_Timer_Config::checkCanvas( $width, $height );
         $source = self::decode( $asset );
         if ( ! $source instanceof GdImage ) {
@@ -115,11 +115,7 @@ final class Email_Countdown_Timer_End_Image {
         if ( ! $target instanceof GdImage ) {
             return null;
         }
-        $hex = ltrim( $background, '#' );
-        if ( 3 === strlen( $hex ) ) {
-            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-        }
-        imagefill( $target, 0, 0, imagecolorallocate( $target, hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) ) );
+        Email_Countdown_Timer_Renderer::fill_background( $target, $background );
         $sw = imagesx( $source );
         $sh = imagesy( $source );
         $scale = min( $width / $sw, $height / $sh );

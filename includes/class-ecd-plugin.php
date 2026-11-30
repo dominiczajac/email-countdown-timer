@@ -145,6 +145,9 @@ class Email_Countdown_Timer_Plugin {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only image endpoint; values are normalized, no user session or state change.
         $mode = isset($_GET['mode']) && is_string($_GET['mode']) ? sanitize_text_field(wp_unslash($_GET['mode'])) : '';
         $endOnly = $mode === 'end';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Boolean presentation flag for public, read-only image requests.
+        $transparent = ($endOnly || $mode === 'static') && ($_GET['transparent'] ?? null) === '1';
+        if ($transparent) $config['bg'] = null;
         // Explicit opt-in end-image output is independent of the visitor clock.
         // Missing/private/unavailable assets never become an ordinary countdown.
         if ($endOnly && Email_Countdown_Timer_End_Image::resolve((int)($config['expiry_image_id'] ?? 0)) === null) { $this->pixel(404, $head); return; }
@@ -156,7 +159,7 @@ class Email_Countdown_Timer_Plugin {
         $fixedTime = $endOnly ? $deadline : $now;
         $now = $fixedTime ?? time();
         [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $now, $fmt);
-        $key = $this->cacheKey($id, $endOnly ? $fmt.'-end' : $fmt);
+        $key = $this->cacheKey($id, $fmt.($endOnly ? '-end' : '').($transparent ? '-transparent' : ''));
         $blob = $this->cachedImage($key, $signature, $bucket);
         if ($blob !== null) { header('X-Email-Countdown-Cache: hit'); $this->outputImage($blob, $fmt); return; }
         require_once __DIR__.'/class-email-countdown-timer-render-lock.php';

@@ -6,6 +6,18 @@ final class Email_Countdown_Timer_Frame {
         return add_query_arg( array( 'ecd_action'=>'frame', 'ecd'=>$id, 'paused'=>$paused ? '1' : '0' ), home_url( '/' ) );
     }
 
+    public static function transparent_url( string $id ): string {
+        return add_query_arg( 'transparent', '1', self::url( $id ) );
+    }
+
+    private static function image_url( string $id, string $mode, bool $transparent ): string {
+        $args = array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => $mode );
+        if ( $transparent ) {
+            $args['transparent'] = '1';
+        }
+        return add_query_arg( $args, home_url( '/' ) );
+    }
+
     public static function dimensions( array $raw ): array {
         try {
             $c = Email_Countdown_Timer_Config::normalize( $raw );
@@ -20,7 +32,7 @@ final class Email_Countdown_Timer_Frame {
         finally { ob_end_clean(); }
     }
 
-    private static function sprite( string $text, int $size, ?string $font, string $color, string $bg, int $bitmap ): array {
+    private static function sprite( string $text, int $size, ?string $font, string $color, ?string $bg, int $bitmap ): array {
         if ($font) {
             $box = imagettfbbox($size, 0, $font, $text);
             if ($box === false) throw new RuntimeException('Font metrics unavailable.');
@@ -30,7 +42,8 @@ final class Email_Countdown_Timer_Frame {
         Email_Countdown_Timer_Config::checkCanvas($w,$h);
         $im=imagecreatetruecolor($w,$h);
         $alloc=static function($hex) use($im) { $hex=ltrim($hex,'#'); if(strlen($hex)===3) $hex=$hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2]; return imagecolorallocate($im,hexdec(substr($hex,0,2)),hexdec(substr($hex,2,2)),hexdec(substr($hex,4,2))); };
-        imagefill($im,0,0,$alloc($bg)); $ink=$alloc($color);
+        Email_Countdown_Timer_Renderer::fill_background( $im, $bg );
+        $ink=$alloc($color);
         if($text!=='') {
             if($font) imagettftext($im,$size,0,1-$minx,1-$miny,$ink,$font,$text);
             else imagestring($im,$bitmap,1,1,$text,$ink);
@@ -38,8 +51,9 @@ final class Email_Countdown_Timer_Frame {
         return array('uri'=>self::png($im),'w'=>$w,'h'=>$h);
     }
 
-    public static function payload( string $id, array $raw, ?int $now = null ): array {
+    public static function payload( string $id, array $raw, ?int $now = null, bool $transparent = false ): array {
         $c=Email_Countdown_Timer_Config::normalize($raw); $deadline=Email_Countdown_Timer_Config::deadline($c); $now=$now ?? time();
+        if ( $transparent ) $c['bg'] = null;
         if(!function_exists('imagecreatetruecolor')) throw new RuntimeException('GD unavailable.');
         $renderer=new Email_Countdown_Timer_Renderer(); $box=$renderer->measure($c,$deadline,$now);
         $font=$box['font']; $digits=array(); $labels=array(); $dw=0; $dh=0; $lh=0; $pixels=0;
@@ -58,20 +72,20 @@ final class Email_Countdown_Timer_Frame {
         $logical_width=$width; $logical_height=$height; $width=$box['width']; $height=$box['height'];
         return array('deadline'=>$deadline,'remaining'=>$remaining,'hideDays'=>(bool)$c['hide_days'],'w'=>$width,'h'=>$height,'logicalW'=>$logical_width,'logicalH'=>$logical_height,'scale'=>$scale,'gap'=>$gap,'dw'=>$dw,'dh'=>$dh,'cols'=>$cols,'digits'=>$digits,'labels'=>$labels,'bg'=>$c['bg'],
             'fallback'=>'data:image/png;base64,'.base64_encode($renderer->render_static($c,$deadline,$now,'png')),
-            'end'=>empty($c['expiry_image_id'])?'':add_query_arg(array('ecd_action'=>'render','ecd'=>$id,'mode'=>'end'),home_url('/')));
+            'end'=>empty($c['expiry_image_id'])?'':self::image_url($id,'end',$transparent));
     }
 
     /** No glyph generation when a server cannot safely serialize cache misses. */
-    private static function text_payload(string $id, array $c): array {
+    private static function text_payload(string $id, array $c, bool $transparent): array {
         $deadline=Email_Countdown_Timer_Config::deadline($c); $box=(new Email_Countdown_Timer_Renderer())->measure($c,$deadline,time());
         $col=max(1,($box['width']-110)/4); $dh=max(1,$box['height']-35); $labels=array();
         foreach(array('d','h','m','s') as $unit) $labels[]=$c['label_'.$unit];
-        return array('text'=>true,'deadline'=>$deadline,'remaining'=>max(0,$deadline-time()),'hideDays'=>(bool)$c['hide_days'],'w'=>$box['width'],'h'=>$box['height'],'logicalW'=>$box['width'],'logicalH'=>$box['height'],'scale'=>1,'gap'=>5,'dh'=>$dh,'dw'=>$col/2,'cols'=>array($col,$col,$col,$col),'digits'=>array(':' => array('w'=>10)),'labels'=>$labels,'bg'=>$c['bg'],'dc'=>$c['dc'],'lc'=>$c['lc'],
-            'fallback'=>add_query_arg(array('ecd_action'=>'render','ecd'=>$id,'mode'=>'static'),home_url('/')),
-            'end'=>empty($c['expiry_image_id'])?'':add_query_arg(array('ecd_action'=>'render','ecd'=>$id,'mode'=>'end'),home_url('/')));
+        return array('text'=>true,'deadline'=>$deadline,'remaining'=>max(0,$deadline-time()),'hideDays'=>(bool)$c['hide_days'],'w'=>$box['width'],'h'=>$box['height'],'logicalW'=>$box['width'],'logicalH'=>$box['height'],'scale'=>1,'gap'=>5,'dh'=>$dh,'dw'=>$col/2,'cols'=>array($col,$col,$col,$col),'digits'=>array(':' => array('w'=>10)),'labels'=>$labels,'bg'=>$transparent?null:$c['bg'],'dc'=>$c['dc'],'lc'=>$c['lc'],
+            'fallback'=>self::image_url($id,'static',$transparent),
+            'end'=>empty($c['expiry_image_id'])?'':self::image_url($id,'end',$transparent));
     }
 
-    /** One reusable cache slot and existing session lock per timer, never per visitor. */
+    /** One reusable cache slot per timer and background mode, never per visitor. */
     private static function cache_entry(string $key, bool $fresh = false) {
         if ($fresh && wp_using_ext_object_cache()) {
             return wp_cache_get($key, 'transient', true);
@@ -86,35 +100,35 @@ final class Email_Countdown_Timer_Frame {
         return get_transient($key);
     }
 
-    private static function cached_payload(string $id, array $raw): array {
+    private static function cached_payload(string $id, array $raw, bool $transparent): array {
         require_once __DIR__.'/class-email-countdown-timer-render-lock.php';
         $c=Email_Countdown_Timer_Config::normalize($raw); unset($c['alt']);
         $deadline=Email_Countdown_Timer_Config::deadline($c); $now=time(); $font=Email_Countdown_Timer_Config::fontPath($c['font']);
         $signature=hash('sha256',serialize(array($c,$font,$font?filemtime($font):0,EMAIL_COUNTDOWN_TIMER_VERSION,max(2,strlen((string)intdiv(max(0,$deadline-$now),86400))),$now>=$deadline)));
-        $key='ecd_v1211_'.hash('sha256',$id.'|frame');
+        $key='ecd_v1211_'.hash('sha256',$id.($transparent?'|frame-transparent':'|frame'));
         $entry=self::cache_entry($key);
         if(is_array($entry) && ($entry['signature']??'')===$signature && isset($entry['data'])) { header('X-Email-Countdown-Frame-Cache: hit'); return $entry['data']; }
         $limit=(int)apply_filters('email_countdown_timer_cache_entry_max_bytes',0);
         $limit=$limit>0?min($limit,262144):262144;
-        if($limit<4096) { header('X-Email-Countdown-Frame-Cache: degraded'); return self::text_payload($id,$c); }
+        if($limit<4096) { header('X-Email-Countdown-Frame-Cache: degraded'); return self::text_payload($id,$c,$transparent); }
         $attempt=Email_Countdown_Timer_Render_Lock::attempt($key,1); $lock=$attempt['lock'];
-        if($lock===null) { header('X-Email-Countdown-Frame-Cache: degraded'); return self::text_payload($id,$c); }
+        if($lock===null) { header('X-Email-Countdown-Frame-Cache: degraded'); return self::text_payload($id,$c,$transparent); }
         try {
             $entry=self::cache_entry($key,true);
             if(is_array($entry) && ($entry['signature']??'')===$signature && isset($entry['data'])) { header('X-Email-Countdown-Frame-Cache: hit'); return $entry['data']; }
-            $data=self::payload($id,$c,$now);
+            $data=self::payload($id,$c,$now,$transparent);
             if(!$lock->owns()) throw new RuntimeException('Frame render lock lost.');
             $entry=array('signature'=>$signature,'data'=>$data);
-            if(strlen(serialize($entry))>$limit) { $data=self::text_payload($id,$c); $entry=array('signature'=>$signature,'data'=>$data); }
+            if(strlen(serialize($entry))>$limit) { $data=self::text_payload($id,$c,$transparent); $entry=array('signature'=>$signature,'data'=>$data); }
             $stored=strlen(serialize($entry))<=$limit && set_transient($key,$entry,60);
             header('X-Email-Countdown-Frame-Cache: '.($stored?'miss':'uncached'));
             return $data;
         } finally { $lock->release(); }
     }
 
-    public static function document( string $id, array $raw, bool $paused = false ): string {
-        $data=self::cached_payload($id,$raw); $data['paused']=$paused;
-        if($data['deadline']<=time() && $data['end']!=='') $data['fallback']=add_query_arg(array('ecd_action'=>'render','ecd'=>$id,'mode'=>'static'),home_url('/'));
+    public static function document( string $id, array $raw, bool $paused = false, bool $transparent = false ): string {
+        $data=self::cached_payload($id,$raw,$transparent); $data['paused']=$paused;
+        if($data['deadline']<=time() && $data['end']!=='') $data['fallback']=self::image_url($id,'static',$transparent);
         $fallback=$data['fallback']; unset($data['fallback']);
         $alt=Email_Countdown_Timer_Config::alt($raw,__('Countdown','tickloom-countdown-timers'));
         $nonce=base64_encode(random_bytes(18));
@@ -154,7 +168,9 @@ final class Email_Countdown_Timer_Frame {
             if($method==='HEAD') { Email_Countdown_Timer_Config::normalize($timers[$id]); if(!function_exists('imagecreatetruecolor')) throw new RuntimeException('GD unavailable.'); exit; }
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only initial playback preference, not saved configuration.
             $paused=isset($_GET['paused']) && $_GET['paused']==='1';
-            $html=self::document($id,$timers[$id],$paused);
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Boolean presentation flag for public, read-only frame requests.
+            $transparent=($_GET['transparent'] ?? null)==='1';
+            $html=self::document($id,$timers[$id],$paused,$transparent);
             if($method!=='HEAD') echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Complete document escapes text/attributes and uses hex-encoded JSON above.
         } catch(Throwable $error) { self::failure(503,$method==='HEAD'); }
         exit;
