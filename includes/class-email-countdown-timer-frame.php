@@ -169,7 +169,7 @@ final class Email_Countdown_Timer_Frame {
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only initial playback preference, not saved configuration.
             $paused=isset($_GET['paused']) && $_GET['paused']==='1';
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Boolean presentation flag for public, read-only frame requests.
-            $transparent=($_GET['transparent'] ?? null)==='1';
+            $transparent=isset($_GET['transparent']) && is_string($_GET['transparent']) && sanitize_text_field(wp_unslash($_GET['transparent']))==='1';
             $html=self::document($id,$timers[$id],$paused,$transparent);
             if($method!=='HEAD') echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Complete document escapes text/attributes and uses hex-encoded JSON above.
         } catch(Throwable $error) { self::failure(503,$method==='HEAD'); }

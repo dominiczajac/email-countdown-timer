@@ -146,7 +146,7 @@ class Email_Countdown_Timer_Plugin {
         $mode = isset($_GET['mode']) && is_string($_GET['mode']) ? sanitize_text_field(wp_unslash($_GET['mode'])) : '';
         $endOnly = $mode === 'end';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Boolean presentation flag for public, read-only image requests.
-        $transparent = ($endOnly || $mode === 'static') && ($_GET['transparent'] ?? null) === '1';
+        $transparent = ($endOnly || $mode === 'static') && isset($_GET['transparent']) && is_string($_GET['transparent']) && sanitize_text_field(wp_unslash($_GET['transparent'])) === '1';
         if ($transparent) $config['bg'] = null;
         // Explicit opt-in end-image output is independent of the visitor clock.
         // Missing/private/unavailable assets never become an ordinary countdown.
