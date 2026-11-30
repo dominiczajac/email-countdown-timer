@@ -23,14 +23,14 @@ Create countdowns locally for WordPress, external websites and email. No externa
 * Optional, proportionally fitted image after expiry.
 * Alt text and reserved image space.
 * Holiday/occasion presets, Quick Create and a dashboard widget.
-* On-demand status checks, an anonymous image test and a redacted support report.
+* Diagnostics, an anonymous image test and a redacted report.
 * English, Polish, German, Spanish and French label presets.
 * Translation-ready English admin.
 * Opt-in cleanup on uninstall; settings are retained by default.
 
 **Requirements and limitations**
 
-Requires WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts; Imagick animates GIFs. Raster cache misses use session locks; if unavailable, iframes use system fonts. The iframe ticks locally without Imagick; email GIFs retain their static fallback.
+Requires WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick animates GIFs. Iframes tick without Imagick and use system fonts when raster locks are unavailable. Email GIFs retain a static fallback.
 
 Use a public HTTPS image URL. Email clients/proxies may block, prefetch or cache images, or show a still frame. A downloaded GIF cannot refresh itself. Retain the visible deadline and test your complete campaign.
 
