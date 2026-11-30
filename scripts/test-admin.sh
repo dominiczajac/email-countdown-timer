@@ -19,6 +19,14 @@ bash "$root/scripts/build-zip.sh" --output "$archive"
 "${wp[@]}" plugin install "$archive"
 rm -f "$archive"
 "${wp[@]}" plugin activate tickloom-countdown-timers
+# WordPress 7 enables cross-document admin animations. Chromium can report a
+# cancelled transition as an uncaught exception during fast test navigation.
+# Opt out on this disposable site, leaving timer animations and error checks on.
+mkdir -p "$wpdir/wp-content/mu-plugins"
+cat > "$wpdir/wp-content/mu-plugins/ect-admin-browser-fixture.php" <<'PHP'
+<?php
+remove_action( 'admin_enqueue_scripts', 'wp_enqueue_view_transitions_admin_css' );
+PHP
 # Existing browser fixtures explicitly use Warsaw; new tests also exercise changed zones.
 "${wp[@]}" option update timezone_string Europe/Warsaw
 export ECD_BROWSER_END_ID="$("${wp[@]}" eval-file "$root/tests/browser/end-image-fixture.php")"

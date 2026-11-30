@@ -55,6 +55,7 @@ with sync_playwright() as p:
     requests = []
     page.on('request', lambda request: requests.append(request.url))
     log_in(page, base, 'ci-admin', os.environ['ECD_BROWSER_PASSWORD'])
+    check(page.locator('#wp-view-transitions-admin-inline-css').count() == 0, 'WordPress navigation animations are disabled on the browser fixture')
     check(page.locator('[href*="assets/admin.css"]').count() == 0, 'no custom admin CSS on Dashboard')
     check(page.locator('[src*="assets/admin.js"]').count() == 1, 'dashboard loads one timezone enhancement without plugin CSS')
     widget = page.locator('#email-countdown-timer-dashboard')
