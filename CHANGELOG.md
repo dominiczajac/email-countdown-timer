@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.9.7
+
+- Keep the accessible deadline inside the iframe viewport to prevent a scrollbar in compact embeds.
+
 ## 12.9.6
 
 - Update promo bar digits with reduced motion, without visual transitions.

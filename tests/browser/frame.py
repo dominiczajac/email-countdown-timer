@@ -36,6 +36,13 @@ try:
   check(abs(int(live.get_attribute('data-remaining'))-(left-65))<=1,'cross-origin sandbox keeps ticking past one minute')
   check(sum('ecd_action=frame' in u for u in requests)==1 and not any('ecd_action=render' in u for u in requests),'no per-second PHP/image requests')
   expect(page.get_by_title('External countdown').content_frame.locator('button')).to_have_count(0)
+  height=live.evaluate('(el)=>Math.ceil(el.getBoundingClientRect().height)')
+  page.get_by_title('External countdown').evaluate('(el,height)=>el.height=height',height)
+  check(live.evaluate('''() => {
+   const root = document.scrollingElement;
+   return root.scrollHeight === root.clientHeight && root.scrollWidth === root.clientWidth
+    && document.querySelector('.sr').textContent.includes('Deadline:');
+  }'''),'compact iframe fits the countdown and retains the accessible deadline')
   page.screenshot(path=str(out/'external-frame.png'))
   reduced=b.new_context(reduced_motion='reduce')
   reduced_page=reduced.new_page();reduced_page.clock.install();reduced_page.goto(url)

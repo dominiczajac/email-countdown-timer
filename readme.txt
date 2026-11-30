@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.6
+Stable tag: 12.9.7
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -23,7 +23,6 @@ Create countdowns locally for WordPress, external websites and email. No externa
 * Optional, proportionally fitted image after expiry.
 * Alt text and reserved image space.
 * Holiday/occasion presets, Quick Create and a dashboard widget.
-* Rendering diagnostics and a redacted report.
 * English, Polish, German, Spanish and French label presets.
 * Opt-in cleanup on uninstall; settings are retained by default.
 
@@ -105,6 +104,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.9.7 =
+* Fix overflow in compact iframe embeds.
 
 = 12.9.6 =
 * Keep promo bar digits updating with reduced motion.
