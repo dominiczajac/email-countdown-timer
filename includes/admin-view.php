@@ -129,8 +129,15 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         </div>
                         <fieldset><legend><?php echo esc_html__( 'Colors', 'tickloom-countdown-timers' ); ?></legend><div class="ect-colors">
                         <?php foreach ( array( 'bg' => __( 'Background', 'tickloom-countdown-timers' ), 'dc' => __( 'Digits', 'tickloom-countdown-timers' ), 'lc' => __( 'Labels', 'tickloom-countdown-timers' ) ) as $email_countdown_timer_key => $email_countdown_timer_label ) : ?>
-                            <div><?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, $email_countdown_timer_key, $email_countdown_timer_label, 'text', __( 'HEX color', 'tickloom-countdown-timers' ), array( 'pattern' => '#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})', 'required' => 'required' ) ); ?>
-                                <label hidden data-ect-picker><?php echo esc_html( sprintf( /* translators: %s: color role. */ __( 'Choose %s color', 'tickloom-countdown-timers' ), $email_countdown_timer_label ) ); ?><input type="color" data-color-for="ect-<?php echo esc_attr( $email_countdown_timer_key ); ?>" value="#000000"></label></div>
+                            <div class="ect-color-control">
+                                <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, $email_countdown_timer_key,
+                                    sprintf( /* translators: %s: color role. */ __( '%s HEX', 'tickloom-countdown-timers' ), $email_countdown_timer_label ),
+                                    'text', '', array( 'pattern' => '#?([a-fA-F0-9]{3}|[a-fA-F0-9]{6})', 'required' => 'required' ) ); ?>
+                                <label hidden data-ect-picker>
+                                    <span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %s: color role. */ __( 'Choose %s color', 'tickloom-countdown-timers' ), $email_countdown_timer_label ) ); ?></span>
+                                    <input type="color" data-color-for="ect-<?php echo esc_attr( $email_countdown_timer_key ); ?>" value="#000000">
+                                </label>
+                            </div>
                         <?php endforeach; ?>
                         </div></fieldset>
                         <p id="ect-contrast" class="description" hidden data-template="<?php echo esc_attr__( 'Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at least 4.5:1. Colors are not changed automatically.', 'tickloom-countdown-timers' ); ?>"></p>

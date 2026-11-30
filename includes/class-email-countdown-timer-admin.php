@@ -360,8 +360,12 @@ final class Email_Countdown_Timer_Admin {
                 }
             }
             foreach ( array( 'bg', 'dc', 'lc' ) as $key ) {
-                if ( ! sanitize_hex_color( $data[ $key ] ) ) {
+                $hex = $data[ $key ];
+                $color = sanitize_hex_color( str_starts_with( $hex, '#' ) ? $hex : '#' . $hex );
+                if ( ! $color ) {
                     $errors[ $key ] = __( 'Enter a HEX color, for example #135E96.', 'tickloom-countdown-timers' );
+                } else {
+                    $data[ $key ] = $color;
                 }
             }
             foreach ( array( 'label_d', 'label_h', 'label_m', 'label_s' ) as $key ) {

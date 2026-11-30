@@ -67,7 +67,11 @@
                 summary.hidden = false; summary.focus();
             } else allowNavigation = true;
         });
-        const expandHex = value => /^#[a-f0-9]{3}$/i.test(value) ? '#' + value.slice(1).split('').map(c => c + c).join('') : value;
+        const expandHex = value => {
+            const digits = value.startsWith('#') ? value.slice(1) : value;
+            if (/^[a-f0-9]{3}$/i.test(digits)) return '#' + Array.from(digits, c => c + c).join('');
+            return /^[a-f0-9]{6}$/i.test(digits) ? '#' + digits : '';
+        };
         const luminance = value => {
             if (!/^#[a-f0-9]{6}$/i.test(value)) return null;
             const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16) / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

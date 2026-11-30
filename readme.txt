@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.8
+Stable tag: 12.9.9
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -22,9 +22,9 @@ Local countdowns for WordPress, websites and email.
 * Custom colors, labels, sizes, five local font faces and local TTF/OTF files.
 * Optional, proportionally fitted image after expiry.
 * Alt text and reserved image space.
-* Holiday/occasion presets, Quick Create and a dashboard widget.
+* Presets and dashboard Quick Create.
 * English, Polish, German, Spanish and French label presets.
-* Opt-in cleanup on uninstall; settings are retained by default.
+* Optional uninstall cleanup.
 
 **Requirements and limitations**
 
@@ -104,6 +104,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.9.9 =
+* Pair color pickers with editable HEX values.
 
 = 12.9.8 =
 * Vertically center timers with empty labels.

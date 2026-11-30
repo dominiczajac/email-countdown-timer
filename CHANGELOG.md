@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.9.9
+
+- Place a color picker next to each HEX field. Accept three- or six-digit HEX colors with an optional leading hash.
+
 ## 12.9.8
 
 - Remove the unused label row from raster and iframe countdowns with all four labels empty. Center the numbers in live blocks.

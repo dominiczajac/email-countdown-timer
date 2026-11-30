@@ -195,6 +195,21 @@ with sync_playwright() as p:
     page.keyboard.press('Enter')
     check(page.locator('#ect-label_d').input_value() == 'Días' and page.locator('#ect-label_s').input_value() == 'Segundos' and page.locator('#ect-font').input_value() == original_font, 'explicit keyboard apply changes labels without changing the font')
     check(page.locator('#ect-save-state').count() == 0, 'unused save-status badge is absent')
+    for role, typed, expanded, selected in (
+        ('Background', 'abc', '#aabbcc', '#345678'),
+        ('Digits', '#DEF', '#ddeeff', '#aabbcc'),
+        ('Labels', '123456', '#123456', '#445566'),
+    ):
+        text = page.get_by_label(role + ' HEX', exact=True)
+        picker = page.get_by_label('Choose ' + role + ' color', exact=True)
+        expect(text).to_be_visible()
+        expect(picker).to_be_visible()
+        text.fill(typed)
+        expect(picker).to_have_value(expanded)
+        picker.fill(selected)
+        expect(text).to_have_value(selected.upper())
+    page.get_by_label('Background HEX', exact=True).fill('ABCDEF')
+    check(True, 'Each color supports bidirectional HEX and picker editing, including shorthand and bare HEX')
     page.locator('#ect-label_d').fill('Campaign days')
     page.locator('#ect-label_h').fill('')
     page.get_by_text('Typography and Size', exact=True).click()
@@ -209,6 +224,9 @@ with sync_playwright() as p:
     page.wait_for_url('**edit=**')
     browser_id=saved_id(page)
     expect(page.get_by_text('Timer saved.', exact=True)).to_be_visible()
+    expect(page.get_by_label('Background HEX', exact=True)).to_have_value('#ABCDEF')
+    expect(page.get_by_label('Digits HEX', exact=True)).to_have_value('#AABBCC')
+    expect(page.get_by_label('Labels HEX', exact=True)).to_have_value('#445566')
     check(page.locator('#ect-timer_id').get_attribute('readonly') is not None, 'saved ID is read-only')
     page.get_by_text('Custom Labels', exact=True).click()
     check(page.locator('#ect-label_h').input_value() == '', 'empty label roundtrips through actual database')
@@ -296,9 +314,11 @@ with sync_playwright() as p:
     check(plain.locator('#ect-animation').count()==0, 'no-JS view does not expose inert animation control')
     expect(plain.locator('#ect-label_s')).to_be_visible()
     plain.locator('#ect-label_s').fill('No-JS seconds')
+    plain.get_by_label('Background HEX', exact=True).fill('123456')
     plain.locator('#ect-editor button[type=submit]').click()
     expect(plain.get_by_text('Timer saved.', exact=True)).to_be_visible()
     check(plain.locator('#ect-label_s').input_value() == 'No-JS seconds', 'native no-JS form persists values')
+    expect(plain.get_by_label('Background HEX', exact=True)).to_have_value('#123456')
     check(plain.locator('#ect-website-title').is_visible() and plain.locator('#ect-email-title').is_visible(), 'no-JS website and email sections remain visible')
     plain.locator('#ect-manual-html').focus()
     plain.keyboard.press('Control+a')
