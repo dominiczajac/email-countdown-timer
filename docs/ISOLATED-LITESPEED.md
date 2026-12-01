@@ -17,7 +17,7 @@ An installed/enabled vendor is insufficient. Require ordinary anonymous page
 hits using independent URLs, the origin-generation marker and actual server
 cache evidence. The renderer must remain uncached with correct image bytes,
 frame timing and response policy. Reuse saved-timer, Media Library and live
-pause/resume browser probes. Inspect server/PHP logs after owned services stop,
+countdown browser probes. Inspect server/PHP logs after owned services stop,
 and fail on incomplete/negative behavior or native evidence.
 
 The fixture does not use production exports, customers, credentials, real mail,
@@ -75,7 +75,7 @@ warm response must miss, and every hit must preserve its preceding generation.
 Each active state requests the same GIF and PNG URL twice. Both responses must
 remain `no-store`, avoid a server cache hit and decode as 600px images; GIFs
 retain 60 frames and the primary GIF probe checks all 60 one-second delays.
-Normal WordPress admin/media, saved timers and live text pause/resume probes
+Normal WordPress admin/media, saved timers and live text timing probes
 are shared with the existing harness. Reuse does not change the FPM SAPI/gates.
 
 The server stops before mandatory OLS/PHP/stderr/container logs and Docker's

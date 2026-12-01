@@ -24,7 +24,7 @@ The form tracks unsaved changes locally; browsers may warn before leaving an edi
 
 ## Preview and embedding
 
-**Saved Preview** counts down locally in a sandboxed iframe using the saved deadline and rasterized local font. Save first to apply form changes. Pause/Resume freezes the snapshot and catches up when resumed; returning to a hidden tab catches up without repeated server requests. JavaScript is required for ticking; no-JS keeps a static PNG snapshot. There is no Preview Animation button or per-second polling.
+**Saved Preview** counts down locally in a sandboxed iframe using the saved deadline and rasterized local font. Save first to apply form changes. Reduced-motion settings show a snapshot. With ordinary motion enabled, returning to a hidden tab catches up without repeated server requests. JavaScript is required for ticking; no-JS keeps a static PNG snapshot. There is no Preview Animation button or per-second polling.
 
 **Embed Codes** offers Image URL, image-only Email HTML, Website Shortcode and External website (iframe). Copy the iframe into another website’s HTML editor; scripts must be allowed and host framing headers must permit the standalone frame URL. Email HTML retains image alternative text without an appended deadline paragraph. Add explanatory deadline text in your own template when needed. No image can guarantee correct countdown timing in all email clients because proxies, prefetch and caching remain outside this plugin's control.
 

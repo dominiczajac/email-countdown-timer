@@ -18,7 +18,7 @@ host=http.server.ThreadingHTTPServer(('127.0.0.1',0),Host);threading.Thread(targ
 try:
  wp('eval-file',os.environ.get('ECD_FRAME_FIXTURE',str(root/'tests/browser/frame-fixture.php')))
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox']);ctx=b.new_context(reduced_motion='reduce');api=ctx.request
+  b=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox']);ctx=b.new_context(reduced_motion='no-preference');api=ctx.request
   url=base+'/?ecd_action=frame&ecd=frame-live'
   cold=api.get(url);check(cold.status==200 and cold.headers.get('x-email-countdown-frame-cache')=='miss','cold frame uses a protected generation')
   check(api.get(url+'&_t=ignored').headers.get('x-email-countdown-frame-cache')=='hit','warm request reuses one frame cache slot despite cache buster')
@@ -33,11 +33,29 @@ try:
   failed=api.get(base+'/?ecd_action=frame&ecd=frame-invalid');check(failed.status==503 and 'ready:false' in failed.text(),'invalid saved geometry fails visibly without exposing an exception')
   page=ctx.new_page();requests=[];page.on('request',lambda r:requests.append(r.url));page.clock.install();page.goto('http://127.0.0.1:'+str(host.server_port))
   live=page.get_by_title('External countdown').content_frame.locator('#ect-frame-canvas');expect(live).to_be_visible();left=int(live.get_attribute('data-remaining'));page.clock.fast_forward(65000)
-  check(abs(int(live.get_attribute('data-remaining'))-(left-65))<=1,'cross-origin sandbox keeps ticking past one minute with reduced motion')
+  check(abs(int(live.get_attribute('data-remaining'))-(left-65))<=1,'cross-origin sandbox keeps ticking past one minute')
   check(sum('ecd_action=frame' in u for u in requests)==1 and not any('ecd_action=render' in u for u in requests),'no per-second PHP/image requests')
-  pause=page.get_by_title('External countdown').content_frame.get_by_role('button',name='Pause countdown',exact=True);pause.click();held=live.get_attribute('data-remaining');page.clock.fast_forward(5000);check(live.get_attribute('data-remaining')==held,'pause freezes the snapshot')
-  page.get_by_title('External countdown').content_frame.get_by_role('button',name='Resume countdown',exact=True).click();check(int(live.get_attribute('data-remaining'))<=int(held)-5,'resume catches up to the absolute deadline')
+  expect(page.get_by_title('External countdown').content_frame.locator('button')).to_have_count(0)
+  height=live.evaluate('(el)=>Math.ceil(el.getBoundingClientRect().height)')
+  page.get_by_title('External countdown').evaluate('(el,height)=>el.height=height',height)
+  check(live.evaluate('''() => {
+   const root = document.scrollingElement;
+   return root.scrollHeight === root.clientHeight && root.scrollWidth === root.clientWidth
+    && document.querySelector('.sr').textContent.includes('Deadline:');
+  }'''),'compact iframe fits the countdown and retains the accessible deadline')
   page.screenshot(path=str(out/'external-frame.png'))
+  reduced=b.new_context(reduced_motion='reduce')
+  reduced_page=reduced.new_page();reduced_page.clock.install();reduced_page.goto(url)
+  snapshot=reduced_page.locator('#ect-frame-canvas');expect(snapshot).to_be_visible()
+  held=snapshot.get_attribute('data-remaining');reduced_page.clock.fast_forward(5000)
+  check(snapshot.get_attribute('data-remaining')==held,'reduced motion freezes the snapshot')
+  expect(reduced_page.locator('button')).to_have_count(0)
+  reduced_page.goto(url+'&transparent=1')
+  expect(snapshot).to_be_visible()
+  left=int(snapshot.get_attribute('data-remaining'));reduced_page.clock.fast_forward(5000)
+  check(abs(int(snapshot.get_attribute('data-remaining'))-(left-5))<=1,'transparent promo bar digits update with reduced motion')
+  expect(reduced_page.locator('button')).to_have_count(0)
+  reduced.close()
   # Use an unmodified clock to check the real server's near deadline.
   wp('eval-file',os.environ.get('ECD_FRAME_FIXTURE',str(root/'tests/browser/frame-fixture.php')))
   real=b.new_context();ended=real.new_page();ended.goto(base+'/?ecd_action=frame&ecd=frame-expire');expect(ended.locator('#ect-frame-canvas')).to_be_visible();ended.wait_for_timeout(5000)
