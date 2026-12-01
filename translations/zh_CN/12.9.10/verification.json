@@ -1,0 +1,41 @@
+{
+  "plugin": "tickloom-countdown-timers",
+  "version": "12.9.10",
+  "locale": "zh_CN",
+  "source": {
+    "wordpress_org_url": "https://downloads.wordpress.org/plugin/tickloom-countdown-timers.12.9.10.zip",
+    "wordpress_org_zip_sha256": "488762a5e581db6e606d5813b32428a928f63473cf2d9d7a4fd9f77ca0e36013",
+    "source_zip_files_matching_wordpress_org": 41,
+    "github_source_commit": "918a808a69f1e357de144d5148b693c83f08389f"
+  },
+  "catalog": {
+    "gettext_messages": 354,
+    "block_metadata_entries": 5,
+    "translated": 359,
+    "missing": 0,
+    "editor_javascript_messages_included_in_gettext_total": 28,
+    "po_to_mo_parity": "passed",
+    "format_placeholders": "passed"
+  },
+  "runtime": {
+    "wordpress": "7.1.4",
+    "php": "8.4.27",
+    "plugin_version": "12.9.10",
+    "locale": "zh_CN",
+    "checks": {
+      "native_mo_and_format_placeholders": "passed",
+      "block_metadata_contexts": "passed",
+      "hashed_javascript_catalog": "passed",
+      "chromium_admin_and_gutenberg": "passed"
+    }
+  },
+  "zip": {
+    "filename": "tickloom-countdown-timers-zh_CN-12.9.10.zip",
+    "sha256": "968f867e7495c4fe523865d9f71ef75e9f28ead737072908ce77a5c8b05c07be"
+  },
+  "files_sha256": {
+    "tickloom-countdown-timers-zh_CN.po": "7149dcd83fc376dd1bdf59b4d51666bf8f8651ac52d46e19b3a4fa1d5d3256cb",
+    "tickloom-countdown-timers-zh_CN.mo": "a1efbf82de2102b9ce682aac15f9608b22dfdf9fdf75f08956d26ce90df36932",
+    "tickloom-countdown-timers-zh_CN-8e17f4fa3be82334950aabc628676b07.json": "7c7b8692f4b5979577cb9d009f77e3eecd9be819af196a20495ac35be72f0412"
+  }
+}

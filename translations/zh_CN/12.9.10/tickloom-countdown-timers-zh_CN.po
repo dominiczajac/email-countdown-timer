@@ -1,0 +1,1830 @@
+# Copyright (C) 2026 Dominic Zajac
+# This file is distributed under the GPL-3.0-only.
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickloom Countdown Timers 12.9.10\n"
+"POT-Creation-Date: 2026-12-01 10:56+0100\n"
+"PO-Revision-Date: 2026-12-01 11:10+0100\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: tickloom-countdown-timers\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: email-countdown-timer.php includes/admin-view.php:12
+#: includes/class-ecd-plugin.php:27
+#: includes/class-email-countdown-timer-admin.php:183
+msgid "Tickloom Countdown Timers"
+msgstr "Tickloom 倒计时"
+
+#. Description of the plugin
+#: email-countdown-timer.php
+msgid ""
+"Create one countdown in WordPress and use it in emails and on websites. No "
+"external account required."
+msgstr "在 WordPress 中创建一个倒计时，即可用于邮件和网站。无需外部账户。"
+
+#. Author of the plugin
+#: email-countdown-timer.php
+msgid "Dominic Zajac"
+msgstr "Dominic Zajac"
+
+#: email-countdown-timer.php:21
+msgid ""
+"Tickloom cannot start while an older copy of this countdown plugin is "
+"active. Back up your fonts and deactivate the old copy before activating "
+"Tickloom."
+msgstr "旧版倒计时插件仍处于启用状态，Tickloom 无法启动。请先备份字体并停用旧版，再启用 Tickloom。"
+
+#: email-countdown-timer.php:24
+msgid ""
+"Deactivate the older countdown plugin before activating Tickloom. Keep the "
+"old copy if you still need its data or fonts."
+msgstr "请先停用旧版倒计时插件，再启用 Tickloom。如果仍需使用旧版的数据或字体，请保留旧版。"
+
+#: includes/admin-view.php:13
+msgid "Create countdown images for your website and email campaigns."
+msgstr "为网站和邮件活动创建倒计时图片。"
+
+#: includes/admin-view.php:14
+msgid "Countdown navigation"
+msgstr "倒计时导航"
+
+#: includes/admin-view.php:15 includes/class-ecd-plugin.php:29
+msgid "Timers"
+msgstr "倒计时"
+
+#: includes/admin-view.php:16
+#: includes/class-email-countdown-timer-data-settings.php:21
+#: includes/class-email-countdown-timer-data-settings.php:22
+msgid "Data Settings"
+msgstr "数据设置"
+
+#: includes/admin-view.php:19
+msgid "Timer saved."
+msgstr "倒计时已保存。"
+
+#: includes/admin-view.php:19
+msgid "Timer deleted."
+msgstr "倒计时已删除。"
+
+#: includes/admin-view.php:19
+msgid "Timer archived. Existing website and email links still work."
+msgstr "倒计时已归档。现有网站和邮件链接仍可使用。"
+
+#: includes/admin-view.php:19
+msgid "Timer restored to the main list."
+msgstr "倒计时已恢复到主列表。"
+
+#: includes/admin-view.php:24
+msgid ""
+"GD is unavailable. Settings can be saved, but image generation and geometry "
+"validation are unavailable until GD is enabled."
+msgstr "GD 不可用。可以保存设置，但启用 GD 后才能生成图片并验证布局尺寸。"
+
+#: includes/admin-view.php:26
+msgid ""
+"The active renderer uses the bitmap fallback: fixed text sizes and printable"
+" ASCII labels. Select an available local TTF/OTF for scalable or "
+"multilingual text."
+msgstr ""
+"当前使用位图备用渲染方式，文字大小固定，标签仅支持可打印的 ASCII 字符。如需缩放文字或使用多语言标签，请选择可用的本地 TTF 或 OTF 字体。"
+
+#: includes/admin-view.php:30
+#: includes/class-email-countdown-timer-admin.php:198
+msgid "Quick Create"
+msgstr "快速创建"
+
+#: includes/admin-view.php:31
+msgid ""
+"Choose a unique timer name, deadline and preset. Create the timer to get "
+"website and email embeds; you can fine-tune every setting afterwards."
+msgstr "设置唯一的倒计时名称、截止时间和预设。创建后即可获取网站和邮件嵌入代码，并可随时微调各项设置。"
+
+#: includes/admin-view.php:35
+msgid "Your Timers"
+msgstr "你的倒计时"
+
+#: includes/admin-view.php:36 includes/admin-view.php:189
+msgid "Create Timer"
+msgstr "创建倒计时"
+
+#: includes/admin-view.php:37
+msgid "Campaign lists"
+msgstr "活动列表"
+
+#. translators: %d: number of unarchived timers.
+#: includes/admin-view.php:38
+#, php-format
+msgid "Timers (%d)"
+msgstr "倒计时（%d）"
+
+#. translators: %d: number of archived timers.
+#: includes/admin-view.php:39
+#, php-format
+msgid "Archived (%d)"
+msgstr "已归档（%d）"
+
+#: includes/admin-view.php:41
+msgid ""
+"Archiving hides a campaign from this list and the dashboard. Existing links "
+"and Gutenberg selections still work. Restore it from Archived; deletion "
+"remains a separate action."
+msgstr "归档后，活动将从此列表和仪表盘隐藏。现有链接和古腾堡区块中的选项仍可使用。可在归档列表中恢复活动。删除活动需另行操作。"
+
+#: includes/admin-view.php:45
+msgid "Search names or timer IDs"
+msgstr "按名称或倒计时 ID 搜索"
+
+#: includes/admin-view.php:46
+msgid "Search"
+msgstr "搜索"
+
+#: includes/admin-view.php:49
+msgid "No timers match this search."
+msgstr "没有符合搜索条件的倒计时。"
+
+#: includes/admin-view.php:49
+msgid "No archived timers."
+msgstr "没有已归档的倒计时。"
+
+#: includes/admin-view.php:49
+msgid ""
+"No timers yet. Use Quick Create above, or open the full editor with Create "
+"Timer."
+msgstr "暂无倒计时。请使用上方的快速创建功能，或点击“创建倒计时”打开完整编辑器。"
+
+#: includes/admin-view.php:52
+msgid "Saved timers, deadlines and actions"
+msgstr "已保存的倒计时、截止时间和操作"
+
+#: includes/admin-view.php:53 includes/admin-view.php:111
+#: includes/class-email-countdown-timer-admin.php:144
+msgid "Timer name"
+msgstr "倒计时名称"
+
+#: includes/admin-view.php:53
+msgid "Deadline / Time Zone"
+msgstr "截止时间和时区"
+
+#: includes/admin-view.php:53
+msgid "Status"
+msgstr "状态"
+
+#: includes/admin-view.php:53
+msgid "Actions"
+msgstr "操作"
+
+#: includes/admin-view.php:58
+msgid "Active"
+msgstr "进行中"
+
+#: includes/admin-view.php:58
+msgid "Expired"
+msgstr "已结束"
+
+#: includes/admin-view.php:60
+#: includes/class-email-countdown-timer-status.php:94
+msgid "Needs attention"
+msgstr "需要处理"
+
+#: includes/admin-view.php:63
+msgid "Archived"
+msgstr "已归档"
+
+#. translators: %s: timer ID.
+#. translators: %s: campaign name or timer ID.
+#: includes/admin-view.php:70
+#: includes/class-email-countdown-timer-admin.php:207
+#, php-format
+msgid "Edit %s"
+msgstr "编辑 %s"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:70
+msgid "Edit"
+msgstr "编辑"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:71
+#, php-format
+msgid "Get embed code for %s"
+msgstr "获取 %s 的嵌入代码"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:71
+msgid "Get Embed Code"
+msgstr "获取嵌入代码"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:72
+#, php-format
+msgid "Duplicate %s"
+msgstr "复制 %s"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:72
+msgid "Duplicate"
+msgstr "复制"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:77
+#, php-format
+msgid "Restore %s"
+msgstr "恢复 %s"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:77
+#, php-format
+msgid "Archive %s"
+msgstr "归档 %s"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:77
+msgid "Restore"
+msgstr "恢复"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:77
+msgid "Archive"
+msgstr "归档"
+
+#: includes/admin-view.php:84
+msgid "Timer pages"
+msgstr "倒计时列表分页"
+
+#. translators: 1: current page, 2: total pages.
+#: includes/admin-view.php:85
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "第 %1$d 页，共 %2$d 页"
+
+#. translators: 1: current page, 2: total pages.
+#: includes/admin-view.php:86
+msgid "Previous"
+msgstr "上一页"
+
+#: includes/admin-view.php:87
+msgid "Next"
+msgstr "下一页"
+
+#. translators: %s: source timer ID.
+#: includes/admin-view.php:93
+#, php-format
+msgid ""
+"Copying %s into a new, unsaved campaign. Review the new ID and deadline, "
+"then create it. The original campaign is unchanged."
+msgstr "正在将 %s 复制为尚未保存的新活动。请核对新 ID 和截止时间后再创建。原活动保持原样。"
+
+#: includes/admin-view.php:95
+msgid ""
+"This campaign is archived. Existing links still work. Saving changes keeps "
+"it archived; restore it from the Archived list."
+msgstr "此活动已归档，现有链接仍可使用。保存更改后活动仍处于归档状态，可从归档列表中恢复。"
+
+#: includes/admin-view.php:97
+msgid "New Timer"
+msgstr "新建倒计时"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:97
+#, php-format
+msgid "Edit timer: %s"
+msgstr "编辑倒计时：%s"
+
+#: includes/admin-view.php:100
+msgid "Review the following fields. Your changes have not been saved."
+msgstr "请检查以下字段。你的更改尚未保存。"
+
+#: includes/admin-view.php:110
+msgid "Schedule"
+msgstr "时间安排"
+
+#: includes/admin-view.php:111
+#: includes/class-email-countdown-timer-admin.php:146
+msgid ""
+"For your administration only. Not used in public images, embeds or the "
+"generated ID. Up to 200 bytes."
+msgstr "仅供管理时使用。公开图片、嵌入代码及自动生成的 ID 均不包含此名称。最多 200 字节。"
+
+#: includes/admin-view.php:114
+#: includes/class-email-countdown-timer-admin.php:148
+msgid "Deadline"
+msgstr "截止时间"
+
+#: includes/admin-view.php:114
+msgid "Date and time in the time zone below, including seconds."
+msgstr "使用下方时区的日期和时间，精确到秒。"
+
+#: includes/admin-view.php:117
+msgid "Hide days when fewer than 24 hours remain"
+msgstr "剩余不足 24 小时时隐藏天数"
+
+#: includes/admin-view.php:120
+msgid "Appearance"
+msgstr "外观"
+
+#: includes/admin-view.php:122
+msgid ""
+"Presets apply colors and an available included font. Review the fields and "
+"save explicitly. If the preset font or FreeType is unavailable, your "
+"selected font is kept."
+msgstr "预设会应用配色和可用的内置字体。核对字段后请手动保存。预设字体或 FreeType 不可用时，将保留当前所选字体。"
+
+#: includes/admin-view.php:123
+msgid "Appearance presets"
+msgstr "外观预设"
+
+#: includes/admin-view.php:128
+msgid "Preset applied. Review the fields and save explicitly."
+msgstr "预设已应用。核对字段后请手动保存。"
+
+#: includes/admin-view.php:130
+msgid "Colors"
+msgstr "颜色"
+
+#: includes/admin-view.php:131
+msgid "Background"
+msgstr "背景"
+
+#: includes/admin-view.php:131
+msgid "Digits"
+msgstr "数字"
+
+#: includes/admin-view.php:131
+msgid "Labels"
+msgstr "标签"
+
+#. translators: %s: color role.
+#: includes/admin-view.php:134
+#, php-format
+msgid "%s HEX"
+msgstr "%s十六进制颜色值"
+
+#. translators: %s: color role.
+#: includes/admin-view.php:135
+msgid "3 or 6 hexadecimal digits. The # is optional."
+msgstr "输入 3 位或 6 位十六进制数字，可省略 #。"
+
+#. translators: %s: color role.
+#: includes/admin-view.php:138
+#, php-format
+msgid "Choose %s color"
+msgstr "选择%s颜色"
+
+#: includes/admin-view.php:144
+msgid ""
+"Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
+"least 4.5:1. Colors are not changed automatically."
+msgstr "与背景的对比度：数字 {digits}:1，标签 {labels}:1。建议至少达到 4.5:1。颜色不会自动调整。"
+
+#: includes/admin-view.php:145
+msgid "Typography and Size"
+msgstr "字体与尺寸"
+
+#: includes/admin-view.php:146
+msgid "Font"
+msgstr "字体"
+
+#: includes/admin-view.php:148
+msgid "Default bitmap font"
+msgstr "默认位图字体"
+
+#. translators: %s: missing font filename.
+#: includes/admin-view.php:149
+#, php-format
+msgid "Unavailable: %s (keep saved value)"
+msgstr "不可用：%s（保留已保存的值）"
+
+#: includes/admin-view.php:151
+msgid ""
+"Five faces are included locally: Lato Regular, IBM Plex Mono Regular, Barlow"
+" Condensed Regular and Black (900), and Crimson Text Regular. Select a face "
+"and save to use scalable text. FreeType is required. Keep your own licensed "
+"TTF/OTF files in the persistent directory shown in Data Settings. Bitmap "
+"fallback has fixed sizes and printable ASCII labels only."
+msgstr ""
+"插件内置五种字体样式：Lato Regular、IBM Plex Mono Regular、Barlow Condensed "
+"Regular、Barlow Condensed Black（900）和 Crimson Text "
+"Regular。选择字体并保存后即可使用可缩放文字，此功能需要 FreeType。请将你拥有使用许可的 TTF 或 OTF "
+"文件存放在“数据设置”中显示的持久目录。备用位图字体仅支持固定大小和可打印的 ASCII 标签。"
+
+#: includes/admin-view.php:153
+msgid "Digit Size (px)"
+msgstr "数字大小（像素）"
+
+#: includes/admin-view.php:153 includes/admin-view.php:154
+msgid "Applies to a local TTF/OTF font."
+msgstr "适用于本地 TTF 或 OTF 字体。"
+
+#: includes/admin-view.php:154
+msgid "Label Size (px)"
+msgstr "标签大小（像素）"
+
+#: includes/admin-view.php:156
+msgid "Minimum Image Width (px)"
+msgstr "图片最小宽度（像素）"
+
+#: includes/admin-view.php:156
+msgid ""
+"0 means automatic. This sets a minimum width, not image scaling. Height "
+"follows content with padding."
+msgstr "0 表示自动。此项仅设置最小宽度。图片高度由内容和内边距决定。"
+
+#: includes/admin-view.php:158
+msgid "Custom Labels"
+msgstr "自定义标签"
+
+#: includes/admin-view.php:160
+#: includes/class-email-countdown-timer-admin.php:158
+msgid "Countdown label language"
+msgstr "倒计时标签语言"
+
+#: includes/admin-view.php:162
+msgid "Choose a label preset"
+msgstr "选择标签预设"
+
+#: includes/admin-view.php:166
+msgid "Apply label preset"
+msgstr "应用标签预设"
+
+#: includes/admin-view.php:167
+msgid ""
+"Apply replaces only the four label fields. Review and save to keep the "
+"changes. Existing labels never follow the admin language. Accents require an"
+" appropriate local font; bitmap supports printable ASCII only."
+msgstr ""
+"应用预设只会替换四个标签字段。核对并保存以保留更改。现有标签不会随后台语言变化。带重音符号的字符需要支持该字符的本地字体，位图字体仅支持可打印的 "
+"ASCII 字符。"
+
+#: includes/admin-view.php:168
+msgid "Labels applied. Review the text and save to keep these changes."
+msgstr "标签已应用。请核对文字后保存。"
+
+#: includes/admin-view.php:171
+msgid "Days"
+msgstr "天"
+
+#: includes/admin-view.php:171
+msgid "Hours"
+msgstr "小时"
+
+#: includes/admin-view.php:171
+msgid "Minutes"
+msgstr "分钟"
+
+#: includes/admin-view.php:171
+msgid "Seconds"
+msgstr "秒"
+
+#: includes/admin-view.php:172
+msgid "An empty label is allowed. Maximum 256 bytes."
+msgstr "标签可以留空。最多 256 字节。"
+
+#: includes/admin-view.php:177
+msgid "After Countdown"
+msgstr "倒计时结束后"
+
+#: includes/admin-view.php:178
+msgid "End image attachment ID"
+msgstr "结束图片的附件 ID"
+
+#: includes/admin-view.php:178
+msgid ""
+"Optional. Choose an image from this site’s Media Library, or enter its "
+"attachment ID. Use 0 to keep the zero countdown. Local JPEG, PNG, GIF or "
+"WebP only, up to 4 MiB / 4 million pixels. Animated source files use their "
+"first frame."
+msgstr ""
+"选填。请在本站媒体库中选择图片，或输入附件 ID。输入 0 时保留归零后的倒计时。仅支持本地 JPEG、PNG、GIF 或 WebP，最大 4 "
+"MiB、400 万像素。动图仅使用第一帧。"
+
+#: includes/admin-view.php:180
+msgid "Choose an End Image"
+msgstr "选择结束图片"
+
+#: includes/admin-view.php:180
+msgid "Use This Image"
+msgstr "使用此图片"
+
+#: includes/admin-view.php:180
+msgid "Choose Image"
+msgstr "选择图片"
+
+#: includes/admin-view.php:181
+msgid "Remove End Image"
+msgstr "移除结束图片"
+
+#: includes/admin-view.php:183
+msgid "Image selected. Save the timer to apply it."
+msgstr "已选择图片。保存倒计时后生效。"
+
+#: includes/admin-view.php:183
+msgid "End image removed. Save the timer to apply this change."
+msgstr "已移除结束图片。保存倒计时后生效。"
+
+#: includes/admin-view.php:184
+msgid ""
+"Choose a public image: Media Library and end-only timer URLs can expose it "
+"before the deadline. Standard image/email output switches at expiry. It is "
+"fitted to the timer canvas without stretching; use a similar aspect ratio "
+"for a readable result. New expired requests and GIF frames crossing the "
+"deadline show it. Email caches can retain an earlier image; a GIF already "
+"frozen after its 60 seconds cannot refresh itself. Keep the deadline in text"
+" and choose alt text suitable for both states."
+msgstr ""
+"请选择可公开的图片，媒体库或专用的结束图片链接可能在截止前展示它。常规图片和邮件嵌入内容会在倒计时结束时切换。图片会等比例适配倒计时画布，请选用宽高比相近的图片。截止后的新请求以及跨越截止时刻的"
+" GIF 帧都会显示此图片。邮件缓存可能保留先前的图片，已播放满 60 秒的 GIF "
+"无法自行更新。请在正文中注明截止时间，并选择适合两种状态的替代文本。"
+
+#: includes/admin-view.php:186
+msgid "Accessibility"
+msgstr "无障碍访问"
+
+#: includes/admin-view.php:187
+msgid "Image alternative text (alt)"
+msgstr "图片替代文本（alt）"
+
+#: includes/admin-view.php:187
+msgid ""
+"Describe the timer purpose, not its changing seconds. Used by the website "
+"shortcode and new Email HTML. Leave empty only when nearby text provides the"
+" same information. Save, then copy updated HTML; already sent emails cannot "
+"be changed. Maximum 1000 bytes."
+msgstr ""
+"请描述倒计时的用途。网站短代码和新生成的邮件 HTML 会使用此文本。仅当附近的文字已提供相同信息时才留空。请先保存，再复制更新后的 "
+"HTML。已发送的邮件无法更改。最多 1000 字节。"
+
+#: includes/admin-view.php:189
+msgid "Save Changes"
+msgstr "保存更改"
+
+#: includes/admin-view.php:189
+msgid "Back to Timers"
+msgstr "返回倒计时列表"
+
+#: includes/admin-view.php:192
+msgid "Delete Timer"
+msgstr "删除倒计时"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:195
+#, php-format
+msgid ""
+"Permanently delete %s? Existing emails and pages using this timer will stop "
+"receiving countdown images."
+msgstr "要永久删除 %s 吗？使用此倒计时的现有邮件和页面将无法获取倒计时图片。"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:196
+msgid "I understand this cannot be undone."
+msgstr "我了解此操作无法撤销。"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:197 includes/admin-view.php:247
+msgid "Delete permanently"
+msgstr "永久删除"
+
+#: includes/admin-view.php:202
+msgid "Preview and embedding"
+msgstr "预览与嵌入"
+
+#: includes/admin-view.php:203
+msgid "Saved Preview"
+msgstr "已保存的预览"
+
+#: includes/admin-view.php:204
+msgid "Shows the saved configuration, not unsaved changes. Save to update."
+msgstr "此处显示已保存的设置。保存后即可更新预览。"
+
+#: includes/admin-view.php:208
+msgid "Saved countdown preview"
+msgstr "已保存的倒计时预览"
+
+#: includes/admin-view.php:209
+msgid ""
+"Countdown preview is unavailable. Reload or check rendering diagnostics."
+msgstr "倒计时预览不可用。请重新加载页面或查看渲染诊断。"
+
+#: includes/admin-view.php:210
+msgid "Ends:"
+msgstr "截止时间："
+
+#: includes/admin-view.php:211
+msgid "Create this timer to see its image and embed codes."
+msgstr "创建此倒计时后即可查看图片和嵌入代码。"
+
+#: includes/admin-view.php:213
+msgid "Embed Codes"
+msgstr "嵌入代码"
+
+#. translators: %s: absolute deadline and time zone.
+#: includes/admin-view.php:217
+#, php-format
+msgid "Countdown ends %s"
+msgstr "倒计时于 %s 结束"
+
+#: includes/admin-view.php:222
+msgid "Website"
+msgstr "网站"
+
+#: includes/admin-view.php:223
+msgid ""
+"In the block editor, add the Tickloom Countdown Timers block and select this"
+" timer. In other editors, paste the shortcode below. Website embeds refresh "
+"when the page becomes visible again."
+msgstr ""
+"在区块编辑器中添加“Tickloom 倒计时”区块并选择此倒计时。在其他编辑器中，请粘贴下方的短代码。网站嵌入的倒计时会在页面重新可见时刷新。"
+
+#: includes/admin-view.php:224
+msgid "Website Shortcode"
+msgstr "网站短代码"
+
+#: includes/admin-view.php:225 includes/admin-view.php:232
+#: includes/admin-view.php:238 includes/admin-view.php:240
+msgid "Copied to clipboard."
+msgstr "已复制到剪贴板。"
+
+#: includes/admin-view.php:225 includes/admin-view.php:238
+#: includes/admin-view.php:240
+msgid ""
+"Copy was unavailable. The code is selected; use your keyboard or device copy"
+" command."
+msgstr "无法自动复制。代码已选中，请使用键盘或设备的复制功能。"
+
+#: includes/admin-view.php:225
+msgid "Copy shortcode"
+msgstr "复制短代码"
+
+#: includes/admin-view.php:228
+msgid "External website (iframe)"
+msgstr "外部网站（iframe）"
+
+#: includes/admin-view.php:229
+msgid ""
+"Paste this HTML on another website. The countdown runs locally in the frame "
+"with the saved fonts, colors and labels. Iframes are for websites, not "
+"email. Your hosting must allow this frame to load on other sites."
+msgstr ""
+"将此 HTML 粘贴到其他网站。倒计时在 iframe 内使用已保存的字体、颜色和标签运行。iframe 适用于网站。托管服务必须允许其他站点加载此 "
+"iframe。"
+
+#: includes/admin-view.php:230
+#: includes/class-email-countdown-timer-frame.php:145
+msgid "Countdown timer"
+msgstr "倒计时"
+
+#: includes/admin-view.php:231
+msgid "Iframe HTML"
+msgstr "iframe HTML"
+
+#: includes/admin-view.php:232
+msgid "Select and copy manually."
+msgstr "请选择并手动复制。"
+
+#: includes/admin-view.php:232
+msgid "Copy iframe HTML"
+msgstr "复制 iframe HTML"
+
+#: includes/admin-view.php:235
+msgid "Email"
+msgstr "邮件"
+
+#: includes/admin-view.php:236
+msgid ""
+"Paste Email HTML into your mailing platform’s HTML editor, or use the Image "
+"URL in an image block. WordPress shortcodes do not work in email."
+msgstr "将邮件 HTML 粘贴到邮件发送平台的 HTML 编辑器中，或在图片区块中使用图片 URL。邮件不支持 WordPress 短代码。"
+
+#: includes/admin-view.php:237
+msgid "Email HTML"
+msgstr "邮件 HTML"
+
+#: includes/admin-view.php:238
+msgid "Copy Email HTML"
+msgstr "复制邮件 HTML"
+
+#: includes/admin-view.php:239
+msgid "Image URL"
+msgstr "图片 URL"
+
+#: includes/admin-view.php:240
+msgid "Copy image URL"
+msgstr "复制图片 URL"
+
+#: includes/admin-view.php:241
+msgid ""
+"Email GIFs play for 60 seconds; an already downloaded image cannot refresh "
+"itself. Clients may cache, prefetch or block images. Always include the "
+"absolute deadline as visible text, and send a test email."
+msgstr ""
+"邮件中的 GIF 播放 60 "
+"秒。已下载的图片无法自行刷新。邮件客户端可能缓存、预加载或阻止加载图片。请始终在可见正文中写明具体截止时间，并发送测试邮件。"
+
+#: includes/admin-view.php:243
+msgid "Embed codes are available after the first successful save."
+msgstr "首次保存成功后即可获取嵌入代码。"
+
+#: includes/admin-view.php:247
+msgid "Delete Timer?"
+msgstr "要删除倒计时吗？"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:247
+#, php-format
+msgid ""
+"Permanently delete %s? This cannot be undone and will break existing embeds."
+msgstr "要永久删除 %s 吗？此操作无法撤销，现有嵌入也会失效。"
+
+#. translators: %s: timer ID.
+#: includes/admin-view.php:247
+msgid "Cancel"
+msgstr "取消"
+
+#. translators: %s: internal field name.
+#: includes/class-ecd-config.php:39
+#, php-format
+msgid "Invalid field type: %s"
+msgstr "字段类型无效：%s"
+
+#. translators: %s: internal field name.
+#: includes/class-ecd-config.php:46
+#, php-format
+msgid "Value outside the safe range: %s"
+msgstr "数值超出安全范围：%s"
+
+#. translators: %s: internal field name.
+#: includes/class-ecd-config.php:54
+#, php-format
+msgid "Invalid color: %s"
+msgstr "颜色无效：%s"
+
+#: includes/class-ecd-config.php:58
+msgid "Label is too long (maximum 256 bytes)."
+msgstr "标签过长，最多 256 字节。"
+
+#: includes/class-ecd-config.php:65
+msgid "Invalid font filename."
+msgstr "字体文件名无效。"
+
+#: includes/class-ecd-config.php:71
+msgid "Use plain alternative text (maximum 1000 bytes)."
+msgstr "请使用纯文本作为替代文本，最多 1000 字节。"
+
+#: includes/class-ecd-config.php:78
+msgid "Choose a valid end image attachment ID."
+msgstr "请选择有效的结束图片附件 ID。"
+
+#: includes/class-ecd-config.php:89
+msgid "Enter a specific deadline date and time."
+msgstr "请输入具体的截止日期和时间。"
+
+#: includes/class-ecd-config.php:97
+msgid "Invalid date."
+msgstr "日期无效。"
+
+#: includes/class-ecd-config.php:101
+msgid "Invalid date or time zone."
+msgstr "日期或时区无效。"
+
+#: includes/class-ecd-plugin.php:28
+msgid "Tickloom timers"
+msgstr "Tickloom 倒计时"
+
+#: includes/class-ecd-plugin.php:56
+msgid ""
+"This form version is no longer supported. Reload Tickloom Countdown Timers "
+"and use the current editor. No timer data was changed."
+msgstr "此表单版本已停止支持。请重新加载 Tickloom 倒计时并使用当前编辑器。倒计时数据未发生更改。"
+
+#: includes/class-ecd-plugin.php:77
+#: includes/class-email-countdown-timer-frame.php:140
+#: includes/class-email-countdown-timer-live.php:25 assets/block-editor.js:105
+msgid "Countdown"
+msgstr "倒计时"
+
+#. translators: %s: existing unnamed timer identifier.
+#: includes/class-email-countdown-timer-admin.php:62
+#: includes/class-email-countdown-timer-block.php:129
+#, php-format
+msgid "Unnamed timer (%s)"
+msgstr "未命名倒计时（%s）"
+
+#. translators: %s: existing unnamed timer identifier.
+#: includes/class-email-countdown-timer-admin.php:62
+msgid "Unnamed timer"
+msgstr "未命名倒计时"
+
+#: includes/class-email-countdown-timer-admin.php:96
+msgid "Classic"
+msgstr "经典"
+
+#: includes/class-email-countdown-timer-admin.php:97
+msgid "Midnight"
+msgstr "午夜"
+
+#: includes/class-email-countdown-timer-admin.php:98
+msgid "Ocean"
+msgstr "海洋"
+
+#: includes/class-email-countdown-timer-admin.php:99
+msgid "Warm"
+msgstr "暖色"
+
+#: includes/class-email-countdown-timer-admin.php:100
+msgid "Christmas"
+msgstr "圣诞节"
+
+#: includes/class-email-countdown-timer-admin.php:101
+msgid "New Year"
+msgstr "新年"
+
+#: includes/class-email-countdown-timer-admin.php:102
+msgid "Easter"
+msgstr "复活节"
+
+#: includes/class-email-countdown-timer-admin.php:103
+msgid "Valentine's Day"
+msgstr "情人节"
+
+#: includes/class-email-countdown-timer-admin.php:104
+msgid "Halloween"
+msgstr "万圣节"
+
+#: includes/class-email-countdown-timer-admin.php:105
+msgid "Black Friday"
+msgstr "黑色星期五"
+
+#: includes/class-email-countdown-timer-admin.php:106
+msgid "Birthday"
+msgstr "生日"
+
+#: includes/class-email-countdown-timer-admin.php:107
+msgid "Wedding"
+msgstr "婚礼"
+
+#: includes/class-email-countdown-timer-admin.php:122
+msgid "English"
+msgstr "英语"
+
+#: includes/class-email-countdown-timer-admin.php:123
+msgid "Polish"
+msgstr "波兰语"
+
+#: includes/class-email-countdown-timer-admin.php:124
+msgid "German"
+msgstr "德语"
+
+#: includes/class-email-countdown-timer-admin.php:125
+msgid "Spanish"
+msgstr "西班牙语"
+
+#: includes/class-email-countdown-timer-admin.php:126
+msgid "French"
+msgstr "法语"
+
+#: includes/class-email-countdown-timer-admin.php:152
+msgid "Countdown preset"
+msgstr "倒计时预设"
+
+#: includes/class-email-countdown-timer-admin.php:157
+msgid ""
+"Colors and an included font for each occasion. Bitmap is used if the font or"
+" FreeType is unavailable."
+msgstr "为不同场合搭配颜色和内置字体。字体或 FreeType 不可用时，将使用位图字体。"
+
+#: includes/class-email-countdown-timer-admin.php:163
+msgid ""
+"Stored with this campaign, independently of the WordPress language. Accented"
+" labels need a font with those characters, such as included Lato with "
+"FreeType."
+msgstr ""
+"标签与此活动一起保存，独立于 WordPress 的界面语言。带重音符号的标签需要包含相应字符的字体，例如在 FreeType 启用时使用内置的 "
+"Lato 字体。"
+
+#: includes/class-email-countdown-timer-admin.php:165
+msgid "Create timer"
+msgstr "创建倒计时"
+
+#: includes/class-email-countdown-timer-admin.php:166
+msgid "Open full editor"
+msgstr "打开完整编辑器"
+
+#: includes/class-email-countdown-timer-admin.php:199
+msgid ""
+"Create a timer from a color preset, then fine-tune it and copy your embeds "
+"in the full editor."
+msgstr "使用配色预设创建倒计时，然后在完整编辑器中调整设置并复制嵌入代码。"
+
+#: includes/class-email-countdown-timer-admin.php:201
+msgid "Edit an existing timer"
+msgstr "编辑现有倒计时"
+
+#: includes/class-email-countdown-timer-admin.php:203
+msgid "No timers yet. Create your first campaign above."
+msgstr "暂无倒计时。请在上方创建第一个活动。"
+
+#: includes/class-email-countdown-timer-admin.php:210
+msgid ""
+"Up to five timers are shown in ID order. Open All timers to search or edit "
+"any campaign."
+msgstr "按 ID 顺序最多显示五个倒计时。打开“所有倒计时”即可搜索或编辑任意活动。"
+
+#: includes/class-email-countdown-timer-admin.php:212
+msgid "All timers"
+msgstr "所有倒计时"
+
+#: includes/class-email-countdown-timer-admin.php:224
+msgid "You are not allowed to manage timers."
+msgstr "你没有管理倒计时的权限。"
+
+#: includes/class-email-countdown-timer-admin.php:228
+msgid "Use the timer form to make this change."
+msgstr "请使用倒计时表单进行此更改。"
+
+#: includes/class-email-countdown-timer-admin.php:235
+msgid "Stored timer data is invalid. Restore a backup before making changes."
+msgstr "已存储的倒计时数据无效。请先从备份恢复，再进行更改。"
+
+#: includes/class-email-countdown-timer-admin.php:255
+msgid ""
+"Quick Create needs a new timer and one of the listed appearance presets. "
+"Review the fields below before saving."
+msgstr "快速创建仅适用于新倒计时，且须选择列表中的一个外观预设。请检查下方字段后保存。"
+
+#: includes/class-email-countdown-timer-admin.php:265
+msgid "Choose one of the listed countdown label languages."
+msgstr "请选择列表中的一种倒计时标签语言。"
+
+#: includes/class-email-countdown-timer-admin.php:278
+msgid "Enter a single value for this field."
+msgstr "请为此字段输入一个值。"
+
+#: includes/class-email-countdown-timer-admin.php:307
+msgid "Choose an existing timer to archive or restore."
+msgstr "请选择要归档或恢复的现有倒计时。"
+
+#: includes/class-email-countdown-timer-admin.php:318
+msgid "Confirm deletion of an existing timer."
+msgstr "请确认删除现有倒计时。"
+
+#: includes/class-email-countdown-timer-admin.php:328
+msgid "Use plain text for the timer name, up to 200 bytes."
+msgstr "倒计时名称须为纯文本，最多 200 字节。"
+
+#: includes/class-email-countdown-timer-admin.php:337
+msgid "Enter a unique timer name."
+msgstr "请输入唯一的倒计时名称。"
+
+#: includes/class-email-countdown-timer-admin.php:342
+msgid "This timer name is already used. Choose a different name."
+msgstr "此倒计时名称已被使用。请选择其他名称。"
+
+#: includes/class-email-countdown-timer-admin.php:349
+msgid "Enter a valid timer ID (maximum 200 bytes)."
+msgstr "请输入有效的倒计时 ID，最多 200 字节。"
+
+#: includes/class-email-countdown-timer-admin.php:351
+msgid ""
+"This ID already exists. Edit the existing timer or choose a different ID."
+msgstr "此 ID 已存在。请编辑现有倒计时或选择其他 ID。"
+
+#: includes/class-email-countdown-timer-admin.php:353
+msgid ""
+"The original timer no longer exists or its ID was changed. Return to Timers."
+msgstr "原倒计时已不存在，或其 ID 已更改。请返回倒计时列表。"
+
+#. translators: 1: minimum value, 2: maximum value.
+#: includes/class-email-countdown-timer-admin.php:359
+#, php-format
+msgid "Enter a whole number from %1$d to %2$d."
+msgstr "请输入介于 %1$d 和 %2$d 之间的整数。"
+
+#: includes/class-email-countdown-timer-admin.php:366
+msgid "Enter a HEX color, for example #135E96."
+msgstr "请输入十六进制颜色值，例如 #135E96。"
+
+#: includes/class-email-countdown-timer-admin.php:373
+msgid "Use at most 256 bytes for this label."
+msgstr "此标签最多可使用 256 字节。"
+
+#: includes/class-email-countdown-timer-admin.php:377
+msgid "Use at most 1000 bytes for alternative text."
+msgstr "替代文本最多可使用 1000 字节。"
+
+#: includes/class-email-countdown-timer-admin.php:382
+msgid "Enter a valid time zone, for example Europe/Warsaw."
+msgstr "请输入有效的时区，例如 Europe/Warsaw。"
+
+#: includes/class-email-countdown-timer-admin.php:395
+msgid ""
+"Choose an accessible local JPEG, PNG, GIF or WebP from the Media Library (up"
+" to 4 MiB and 4 million pixels), or use 0 for no end image."
+msgstr "请从媒体库中选择可访问的本地 JPEG、PNG、GIF 或 WebP 图片，最大 4 MiB、400 万像素。输入 0 则不使用结束图片。"
+
+#: includes/class-email-countdown-timer-admin.php:398
+msgid "Use a whole attachment ID, or 0 for no end image."
+msgstr "请输入整数形式的附件 ID。输入 0 则不使用结束图片。"
+
+#: includes/class-email-countdown-timer-admin.php:427
+msgid "The database could not save this change. No success has been recorded."
+msgstr "数据库未能保存此更改。没有记录成功状态。"
+
+#: includes/class-email-countdown-timer-admin.php:459
+msgid ""
+"The active bitmap fallback supports printable ASCII labels only. Select an "
+"available TTF/OTF with the required characters."
+msgstr "当前使用的备用位图字体仅支持可打印的 ASCII 标签。请选择包含所需字符的可用 TTF 或 OTF 字体。"
+
+#: includes/class-email-countdown-timer-admin.php:466
+msgid ""
+"This font, text and size combination cannot be rendered. Check the font and "
+"reduce text size or width. Maximum: 4000 by 1000 pixels and 400000 pixels "
+"total."
+msgstr ""
+"无法使用此字体、文字和尺寸的组合进行渲染。请检查字体，并缩小文字或减小宽度。最大尺寸为 4000 × 1000 像素，总像素数不得超过 400000。"
+
+#: includes/class-email-countdown-timer-admin.php:507
+msgid "This timer no longer exists. Return to Timers to create a new one."
+msgstr "此倒计时已不存在。请返回倒计时列表创建新的倒计时。"
+
+#: includes/class-email-countdown-timer-admin.php:510
+msgid ""
+"The source timer no longer exists. Return to Timers and choose another "
+"campaign."
+msgstr "用于复制的倒计时已不存在。请返回倒计时列表并选择其他活动。"
+
+#: includes/class-email-countdown-timer-admin.php:516
+msgid ""
+"The saved configuration contains invalid values. Review the fields before "
+"saving."
+msgstr "已保存的设置包含无效值。请检查字段后再保存。"
+
+#: includes/class-email-countdown-timer-admin.php:577
+msgid "Time Zone"
+msgstr "时区"
+
+#: includes/class-email-countdown-timer-admin.php:580
+msgid "Choose a time zone"
+msgstr "选择时区"
+
+#: includes/class-email-countdown-timer-admin.php:583
+msgid ""
+"New timers use your browser time zone when available, otherwise the "
+"WordPress site time zone. Existing timers keep their saved zone. Named zones"
+" follow daylight saving changes; fixed offsets do not."
+msgstr ""
+"新倒计时优先使用浏览器时区，无法获取时则使用 WordPress "
+"站点时区。现有倒计时保留已保存的时区。命名时区会自动处理夏令时变化，固定偏移量不会随之变化。"
+
+#: includes/class-email-countdown-timer-admin.php:597
+msgid "Invalid deadline or time zone"
+msgstr "截止时间或时区无效"
+
+#: includes/class-email-countdown-timer-data-settings.php:36
+msgid "You are not allowed to change these settings."
+msgstr "你没有更改这些设置的权限。"
+
+#: includes/class-email-countdown-timer-data-settings.php:40
+msgid "Use the settings form to make this change."
+msgstr "请使用设置表单进行此更改。"
+
+#: includes/class-email-countdown-timer-data-settings.php:48
+msgid "Invalid data retention setting."
+msgstr "数据保留设置无效。"
+
+#: includes/class-email-countdown-timer-data-settings.php:62
+msgid "Tickloom Countdown Timers: Data Settings"
+msgstr "Tickloom 倒计时：数据设置"
+
+#: includes/class-email-countdown-timer-data-settings.php:65
+msgid "Data settings saved. No timer data has been deleted."
+msgstr "数据设置已保存。倒计时数据未被删除。"
+
+#: includes/class-email-countdown-timer-data-settings.php:71
+msgid "Uninstall policy"
+msgstr "卸载策略"
+
+#: includes/class-email-countdown-timer-data-settings.php:74
+msgid "Delete all plugin data when uninstalling"
+msgstr "卸载时删除插件的所有数据"
+
+#: includes/class-email-countdown-timer-data-settings.php:76
+msgid ""
+"Off by default. When enabled, deleting the plugin through WordPress "
+"permanently removes this site's timers, plugin options, and database image "
+"cache. Deactivation and saving this setting never delete timer data. Back up"
+" your configuration first."
+msgstr ""
+"默认关闭。启用后，通过 WordPress "
+"删除插件时，将永久删除此站点的倒计时、插件选项以及存储在数据库中的图片缓存。停用插件或保存此设置均不会删除倒计时数据。请先备份配置。"
+
+#: includes/class-email-countdown-timer-data-settings.php:77
+msgid ""
+"Existing emails and pages will no longer receive countdown images after the "
+"plugin is removed. Manually deleting files does not run this cleanup."
+msgstr "移除插件后，现有邮件和页面将无法获取倒计时图片。手动删除文件不会执行此清理。"
+
+#: includes/class-email-countdown-timer-data-settings.php:79
+msgid ""
+"Multisite: this choice applies only to this site. Network uninstall removes "
+"data only on sites that have enabled this option."
+msgstr "多站点：此选项仅适用于当前站点。网络卸载只会删除已启用此选项的站点中的数据。"
+
+#: includes/class-email-countdown-timer-data-settings.php:82
+msgid "Save Data Settings"
+msgstr "保存数据设置"
+
+#: includes/class-email-countdown-timer-data-settings.php:85
+msgid "Rendering Diagnostics"
+msgstr "渲染诊断"
+
+#: includes/class-email-countdown-timer-data-settings.php:96
+msgid "Database locking is available."
+msgstr "数据库锁可用。"
+
+#: includes/class-email-countdown-timer-data-settings.php:99
+msgid ""
+"The diagnostic lock is currently busy. Refresh this screen to check again."
+msgstr "诊断锁正在使用中。请刷新此页面后重试。"
+
+#: includes/class-email-countdown-timer-data-settings.php:102
+msgid ""
+"This database interface does not support the configured session-lock "
+"mechanism. Uncached images use static output."
+msgstr "此数据库接口不支持已配置的会话锁机制。未缓存的图片将以静态图片输出。"
+
+#: includes/class-email-countdown-timer-data-settings.php:105
+msgid ""
+"The database lock check failed. Ask your host to check advisory-lock support"
+" and connectivity. Uncached images use static output."
+msgstr "数据库锁检查失败。请联系托管服务商检查建议锁支持和连接情况。未缓存的图片将以静态图片输出。"
+
+#: includes/class-email-countdown-timer-data-settings.php:108
+msgid ""
+"On a cache miss, image requests wait at most one second for a generation "
+"lock. If it is busy or unavailable, a current single-frame image is "
+"generated without replacing the animation cache. This avoids stale "
+"countdowns, but does not replace hosting rate limits. This probe is not a "
+"full database-proxy compatibility test."
+msgstr ""
+"未命中缓存时，图片请求最多等待一秒以获取生成锁。锁被占用或不可用时，将生成一张反映当前时间的单帧图片，现有动画缓存会保留。这样可避免倒计时过时，托管服务仍需配置请求频率限制。此检查仅用于诊断，无法完整验证数据库代理的兼容性。"
+
+#: includes/class-email-countdown-timer-data-settings.php:111
+msgid "Font File Access"
+msgstr "字体文件访问"
+
+#: includes/class-email-countdown-timer-data-settings.php:112
+msgid ""
+"Local fonts may be publicly downloadable unless your host blocks HTTP "
+"access. This tool creates an Apache 2.4 deny rule and a blank index in this "
+"site's persistent font directory under uploads. Existing rules and symlinks "
+"are never replaced. For fonts still in the legacy plugin directory, use the "
+"copy tool and ask your host to protect any originals that remain."
+msgstr ""
+"除非托管服务阻止 HTTP 访问，本地字体可能可以公开下载。此工具会在本站 uploads 目录中的持久字体目录内创建 Apache 2.4 "
+"拒绝访问规则和空白索引文件。现有规则和符号链接会保留。仍在旧版插件目录中的字体可通过复制工具迁移。请联系托管服务商保护剩余的原始文件。"
+
+#: includes/class-email-countdown-timer-data-settings.php:113
+msgid ""
+"Apache must allow the Require directive in .htaccess. nginx ignores "
+".htaccess and needs a host-managed location rule. Writing these files does "
+"not verify protection: ask your host to check that direct GET and HEAD font "
+"requests are denied while timer images still work. No remote probe is "
+"performed."
+msgstr ""
+"Apache 必须允许在 .htaccess 中使用 Require 指令。nginx 会忽略 .htaccess，需要由托管服务商配置 "
+"location 规则。写入文件后，请联系托管服务商确认直接访问字体的 GET 和 HEAD "
+"请求均被拒绝，同时倒计时图片仍可使用。此工具不会发出远程探测请求。"
+
+#: includes/class-email-countdown-timer-data-settings.php:114
+msgid ""
+"Rules are retained on uninstall because manually managed fonts may remain. "
+"Blocking downloads does not grant a font license; verify permission for "
+"server-side rendering."
+msgstr "卸载时会保留规则，因为手动管理的字体可能仍在使用。请确认字体许可允许在服务器端渲染。"
+
+#: includes/class-email-countdown-timer-data-settings.php:119
+msgid ""
+"Rule installation was attempted without overwriting existing files. Check "
+"directory permissions and existing rules with your host; HTTP protection is "
+"not verified."
+msgstr "已尝试安装规则，现有文件保持原样。请与托管服务商核对目录权限和现有规则，并验证 HTTP 访问保护。"
+
+#: includes/class-email-countdown-timer-data-settings.php:124
+msgid "Install Font Access Rules (Apache)"
+msgstr "安装字体访问规则（Apache）"
+
+#: includes/class-email-countdown-timer-data-settings.php:128
+msgid "Local Fonts"
+msgstr "本地字体"
+
+#: includes/class-email-countdown-timer-data-settings.php:129
+msgid ""
+"Use a persistent uploads directory for trusted static TTF/OTF files. No "
+"Google connection or browser upload is provided."
+msgstr "请将可信的静态 TTF 或 OTF 字体文件存放在持久的 uploads 目录中。插件不会连接 Google，也不提供浏览器上传功能。"
+
+#: includes/class-email-countdown-timer-data-settings.php:130
+msgid ""
+"Persistent location: the uploads base directory, then tickloom-countdown-"
+"timers/fonts/. Multisite adds site-ID/ inside fonts/. The directory is "
+"created only when copying fonts, installing access rules, or manually "
+"through your hosting tools."
+msgstr ""
+"持久存储位置为 uploads 根目录下的 tickloom-countdown-timers/fonts/。多站点会在 fonts/ 内添加 "
+"site-ID/ 子目录。此目录仅在复制字体、安装访问规则或通过托管工具手动创建时生成。"
+
+#: includes/class-email-countdown-timer-data-settings.php:133
+msgid ""
+"Copying preserves original files and timer names, never overwrites a "
+"different file, and processes at most 50 new files per request (5 MiB each)."
+" A same-name plugin-local file takes precedence while the old copy remains "
+"installed. Fonts in the previous uploads directory remain available. Copy "
+"font license notices manually."
+msgstr ""
+"复制时保留原始文件和倒计时名称，不会覆盖内容不同的文件。每次请求最多处理 50 个新文件，每个文件不超过 5 "
+"MiB。旧版仍安装时，优先使用插件目录内的同名字体。旧 uploads 目录中的字体仍可使用。请手动复制字体许可证声明。"
+
+#: includes/class-email-countdown-timer-data-settings.php:134
+msgid ""
+"Before the first upgrade from an older version, back up or copy plugin-local"
+" fonts manually: this version cannot recover files already deleted by an "
+"earlier updater. On multisite, prepare each site before a network update."
+msgstr ""
+"首次从较早版本升级前，请手动备份或复制插件目录内的字体。此版本无法恢复已被旧版更新程序删除的文件。多站点环境下，请在网络更新前准备好每个站点。"
+
+#: includes/class-email-countdown-timer-data-settings.php:135
+msgid ""
+"With uninstall cleanup enabled, only unchanged files created by this copy "
+"tool are removed. Manually uploaded or subsequently replaced files remain; "
+"shared directories are never recursively deleted."
+msgstr "启用卸载清理后，仅删除由此工具复制且未经修改的文件。手动上传或之后替换的文件会保留，共享目录也不会被递归删除。"
+
+#. translators: 1: copied files, 2: skipped files.
+#: includes/class-email-countdown-timer-data-settings.php:142
+#, php-format
+msgid ""
+"Copied: %1$d. Skipped or conflicting: %2$d. Original files are unchanged."
+msgstr "已复制：%1$d。跳过或冲突：%2$d。原始文件保持原样。"
+
+#: includes/class-email-countdown-timer-data-settings.php:147
+msgid "Copy Legacy Fonts to Persistent Storage"
+msgstr "将旧版字体复制到持久存储目录"
+
+#: includes/class-email-countdown-timer-font-access.php:62
+msgid "You are not allowed to manage font access."
+msgstr "你没有管理字体访问的权限。"
+
+#: includes/class-email-countdown-timer-font-access.php:68
+msgid "Use the font access form."
+msgstr "请使用字体访问表单。"
+
+#: includes/class-email-countdown-timer-font-access.php:75
+msgid ""
+"Font access rules could not be created. Configure the font directories "
+"through your host. No existing rules were overwritten."
+msgstr "无法创建字体访问规则。请通过托管服务商配置字体目录。现有规则保持原样。"
+
+#: includes/class-email-countdown-timer-fonts.php:44
+msgid "Barlow Condensed Black (included)"
+msgstr "Barlow Condensed Black（内置）"
+
+#: includes/class-email-countdown-timer-fonts.php:45
+msgid "Lato Regular (included)"
+msgstr "Lato Regular（内置）"
+
+#: includes/class-email-countdown-timer-fonts.php:46
+msgid "IBM Plex Mono Regular (included)"
+msgstr "IBM Plex Mono Regular（内置）"
+
+#: includes/class-email-countdown-timer-fonts.php:47
+msgid "Barlow Condensed Regular (included)"
+msgstr "Barlow Condensed Regular（内置）"
+
+#: includes/class-email-countdown-timer-fonts.php:48
+msgid "Crimson Text Regular (included)"
+msgstr "Crimson Text Regular（内置）"
+
+#: includes/class-email-countdown-timer-fonts.php:331
+msgid "You are not allowed to manage fonts."
+msgstr "你没有管理字体的权限。"
+
+#: includes/class-email-countdown-timer-fonts.php:335
+msgid "Use the font copy form."
+msgstr "请使用字体复制表单。"
+
+#: includes/class-email-countdown-timer-fonts.php:342
+msgid ""
+"Local font copying failed. Check directory permissions and database locks, "
+"or use SFTP. Original files were not removed."
+msgstr "本地字体复制失败。请检查目录权限和数据库锁，或使用 SFTP。原始文件仍然保留。"
+
+#: includes/class-email-countdown-timer-frame.php:149
+#: includes/class-email-countdown-timer-live.php:42
+msgid "Deadline:"
+msgstr "截止时间："
+
+#: includes/class-email-countdown-timer-frame.php:160
+msgid "Countdown is temporarily unavailable."
+msgstr "倒计时暂时不可用。"
+
+#: includes/class-email-countdown-timer-live.php:43
+msgid ""
+"Without JavaScript, these digits are a snapshot. Use the deadline above for "
+"the exact end time."
+msgstr "未启用 JavaScript 时，这些数字仅显示一个静态快照。确切的结束时间请参见上方的截止时间。"
+
+#: includes/class-email-countdown-timer-privacy.php:12
+msgid ""
+"Review this suggestion against your hosting, email and optimization "
+"services. Add their actual logging, retention and processor details. Do not "
+"put personal data or recipient identifiers in public timer fields or image "
+"URLs."
+msgstr ""
+"请根据使用的托管、邮件和优化服务审阅此建议，并补充实际日志记录、保留期限和数据处理方信息。公开的倒计时字段或图片 URL "
+"中不得包含个人数据或收件人标识。"
+
+#: includes/class-email-countdown-timer-privacy.php:13
+msgid ""
+"We serve countdown images from our WordPress server. The countdown plugin "
+"does not set tracking cookies, count individual views or email opens, "
+"profile visitors, or send telemetry to its developer. It stores "
+"administrator-entered timer settings and temporary shared image caches "
+"locally."
+msgstr ""
+"倒计时图片由我们的 WordPress 服务器提供。倒计时插件不会设置跟踪 "
+"Cookie、统计个人浏览或邮件打开次数、分析访客行为，或向开发者发送遥测数据。管理员填写的倒计时设置和临时共享图片缓存保存在本地。"
+
+#: includes/class-email-countdown-timer-privacy.php:14
+msgid ""
+"Delivering an image requires an HTTP request. Our hosting, email-image "
+"proxies and other services may process connection data under their own "
+"logging and retention policies. Local fonts are read on the server; this "
+"plugin does not contact Google Fonts."
+msgstr ""
+"加载图片需要发出 HTTP 请求。我们的托管服务、邮件图片代理及其他服务可能按各自的日志和数据保留政策处理连接数据。本地字体由服务器读取，插件不会连接 "
+"Google Fonts。"
+
+#: includes/class-email-countdown-timer-status.php:14
+msgid "Status & Troubleshooting"
+msgstr "状态与故障排除"
+
+#: includes/class-email-countdown-timer-status.php:39
+msgid "GD image functions are available."
+msgstr "GD 图片处理功能可用。"
+
+#: includes/class-email-countdown-timer-status.php:39
+msgid ""
+"Countdown image generation is unavailable. Live text blocks can still work."
+msgstr "无法生成倒计时图片。实时文本区块仍可运行。"
+
+#: includes/class-email-countdown-timer-status.php:39
+msgid ""
+"Test a public image below; function availability alone does not verify "
+"codecs or hosting capacity."
+msgstr "请在下方测试公开图片。函数可用只能表明基础功能存在，仍需验证编解码器和托管容量。"
+
+#: includes/class-email-countdown-timer-status.php:39
+msgid ""
+"Ask your host to enable GD with PNG/GIF support, then test a public image "
+"below."
+msgstr "请联系托管服务商启用支持 PNG 和 GIF 的 GD，然后在下方测试公开图片。"
+
+#: includes/class-email-countdown-timer-status.php:40
+msgid "FreeType text functions are available."
+msgstr "FreeType 文本渲染功能可用。"
+
+#: includes/class-email-countdown-timer-status.php:40
+msgid ""
+"Images use bitmap text without FreeType; accented labels may not render."
+msgstr "缺少 FreeType 时，图片使用位图文字，带重音符号的标签可能无法显示。"
+
+#: includes/class-email-countdown-timer-status.php:40
+msgid ""
+"Use available local fonts with FreeType, or printable ASCII bitmap labels. "
+"Check the actual image for glyph coverage."
+msgstr "请使用 FreeType 和可用的本地字体，或使用可打印的 ASCII 位图标签。请查看实际图片以确认所需字符可显示。"
+
+#: includes/class-email-countdown-timer-status.php:41
+msgid "Imagick is available for GIF animation."
+msgstr "Imagick 可用于生成 GIF 动画。"
+
+#: includes/class-email-countdown-timer-status.php:41
+msgid "Imagick is unavailable; image requests use a static frame."
+msgstr "Imagick 不可用，图片请求将返回静态帧。"
+
+#: includes/class-email-countdown-timer-status.php:41
+msgid ""
+"If GIFs stay static, check advisory locks, GIF codec policy and hosting "
+"memory. Test the actual image."
+msgstr "如果 GIF 仍然静止，请检查建议锁、GIF 编解码器策略和托管内存。请测试实际图片。"
+
+#: includes/class-email-countdown-timer-status.php:41
+msgid ""
+"For animated email GIFs, ask your host to enable Imagick with GIF support."
+msgstr "如需在邮件中使用 GIF 动画，请联系托管服务商启用支持 GIF 的 Imagick。"
+
+#: includes/class-email-countdown-timer-status.php:47
+msgid ""
+"A zero-wait database advisory lock was acquired; its cleanup was requested "
+"immediately."
+msgstr "已成功获取无需等待的数据库建议锁，并立即发出释放请求。"
+
+#: includes/class-email-countdown-timer-status.php:48
+msgid "The diagnostic lock is busy."
+msgstr "诊断锁正在使用中。"
+
+#: includes/class-email-countdown-timer-status.php:49
+msgid ""
+"This database interface does not support the session-lock mechanism. "
+"Uncached images use static output."
+msgstr "此数据库接口不支持会话锁机制。未缓存的图片将以静态图片输出。"
+
+#: includes/class-email-countdown-timer-status.php:50
+msgid "The advisory-lock check failed. Uncached images use static output."
+msgstr "建议锁检查失败。未缓存的图片将以静态图片输出。"
+
+#: includes/class-email-countdown-timer-status.php:53
+msgid "Database locking"
+msgstr "数据库锁"
+
+#: includes/class-email-countdown-timer-status.php:53
+msgid ""
+"No lock configuration change is indicated. This probe does not certify "
+"database proxies or multiple primaries."
+msgstr "当前没有迹象表明需要更改锁配置。此检查无法验证数据库代理或多主库环境的兼容性。"
+
+#: includes/class-email-countdown-timer-status.php:53
+msgid ""
+"Retry a busy check. Otherwise ask your host about advisory locks and "
+"connection affinity."
+msgstr "如果诊断锁正被占用，请重试。其他情况请向托管服务商咨询数据库建议锁和连接亲和性。"
+
+#: includes/class-email-countdown-timer-status.php:54
+#: includes/class-email-countdown-timer-status.php:57
+#: includes/class-email-countdown-timer-status.php:68
+#: includes/class-email-countdown-timer-status.php:70
+msgid "Campaign font"
+msgstr "活动字体"
+
+#: includes/class-email-countdown-timer-status.php:54
+msgid "No campaign was selected."
+msgstr "未选择活动。"
+
+#: includes/class-email-countdown-timer-status.php:54
+msgid ""
+"Enter a saved campaign ID and run local checks to verify its font "
+"resolution."
+msgstr "请输入已保存的活动 ID 并运行本地检查，以确认该活动实际使用的字体。"
+
+#: includes/class-email-countdown-timer-status.php:57
+msgid "The campaign ID is invalid or no longer saved."
+msgstr "活动 ID 无效，或该活动已被移除。"
+
+#: includes/class-email-countdown-timer-status.php:57
+msgid "Choose an existing campaign and try again."
+msgstr "请选择现有活动后重试。"
+
+#: includes/class-email-countdown-timer-status.php:68
+msgid "The campaign selects built-in bitmap text."
+msgstr "此活动使用内置位图字体。"
+
+#: includes/class-email-countdown-timer-status.php:68
+msgid ""
+"The selected local font resolves to a readable file with FreeType support."
+msgstr "已找到所选本地字体，文件可读取且支持 FreeType。"
+
+#: includes/class-email-countdown-timer-status.php:68
+msgid ""
+"The selected font is missing or FreeType is unavailable. Images fall back to"
+" bitmap text."
+msgstr "所选字体缺失或 FreeType 不可用。图片将使用备用位图字体。"
+
+#: includes/class-email-countdown-timer-status.php:68
+msgid ""
+"Inspect the actual image: file availability does not certify glyph coverage "
+"or layout."
+msgstr "请检查实际图片。还需确认所用字体覆盖所需字符，版式也符合预期。"
+
+#: includes/class-email-countdown-timer-status.php:68
+msgid ""
+"Restore the selected local font or choose an available font in the campaign "
+"editor, then inspect the image."
+msgstr "请恢复所选本地字体，或在活动编辑器中选择一种可用字体，然后检查图片。"
+
+#: includes/class-email-countdown-timer-status.php:70
+msgid "The saved campaign could not be validated."
+msgstr "无法验证已保存的活动。"
+
+#: includes/class-email-countdown-timer-status.php:70
+msgid ""
+"Open the campaign editor, check its settings and restore or reselect its "
+"font before testing the image."
+msgstr "请打开活动编辑器检查设置，并恢复或重新选择字体，然后测试图片。"
+
+#: includes/class-email-countdown-timer-status.php:94
+msgid "Passed"
+msgstr "通过"
+
+#: includes/class-email-countdown-timer-status.php:94
+msgid "Warning"
+msgstr "警告"
+
+#: includes/class-email-countdown-timer-status.php:94
+msgid "Information"
+msgstr "信息"
+
+#: includes/class-email-countdown-timer-status.php:97
+msgid "Tickloom Countdown Timers: Status & Troubleshooting"
+msgstr "Tickloom 倒计时：状态与故障排除"
+
+#: includes/class-email-countdown-timer-status.php:98
+msgid ""
+"Checks run only when requested. They do not change campaigns or settings, "
+"send a report, or run background image requests."
+msgstr "检查只在手动运行时执行，不会更改活动或设置、发送报告或在后台请求图片。"
+
+#: includes/class-email-countdown-timer-status.php:101
+msgid "Campaign ID (optional)"
+msgstr "活动 ID（选填）"
+
+#: includes/class-email-countdown-timer-status.php:113
+msgid ""
+"Enter a saved ID to check its font and enable the separate image test. The "
+"first 250 IDs are suggested; other saved IDs may be typed."
+msgstr "输入已保存的活动 ID 以检查其字体并启用独立的图片测试。下方建议前 250 个 ID，也可手动输入其他已保存的 ID。"
+
+#: includes/class-email-countdown-timer-status.php:114
+msgid "Run local checks"
+msgstr "运行本地检查"
+
+#: includes/class-email-countdown-timer-status.php:118
+msgid "Local checks"
+msgstr "本地检查"
+
+#: includes/class-email-countdown-timer-status.php:127
+msgid "Public image test"
+msgstr "公开图片测试"
+
+#: includes/class-email-countdown-timer-status.php:128
+msgid ""
+"The button makes one anonymous request from this browser, without WordPress "
+"cookies. It does not test a remote network, email provider or recipient "
+"client. A different image hostname must allow browser CORS access for this "
+"test."
+msgstr ""
+"点击按钮会从当前浏览器发出一次匿名请求，且不携带 WordPress "
+"Cookie。此操作不测试远程网络、邮件服务商或收件人的客户端。若图片使用不同的主机名，该主机必须允许浏览器通过 CORS 访问。"
+
+#: includes/class-email-countdown-timer-status.php:131
+msgid "Testing public image…"
+msgstr "正在测试公开图片…"
+
+#: includes/class-email-countdown-timer-status.php:132
+msgid ""
+"The anonymous image request loaded successfully. Test your real sender and "
+"recipients separately."
+msgstr "匿名图片请求已成功加载。请另行使用实际的发件服务与收件客户端进行测试。"
+
+#: includes/class-email-countdown-timer-status.php:133
+msgid "The anonymous image test failed."
+msgstr "匿名图片测试失败。"
+
+#: includes/class-email-countdown-timer-status.php:134
+msgid "The 15-second limit was reached. Check host responsiveness and retry."
+msgstr "已超过 15 秒时限。请检查主机响应速度后重试。"
+
+#: includes/class-email-countdown-timer-status.php:135
+msgid ""
+"The browser could not reach or read the response. Check the network, "
+"firewall and cross-host CORS access; this alone does not indicate a GD "
+"failure."
+msgstr "浏览器无法访问或读取响应。请检查网络、防火墙及跨主机的 CORS 访问设置。仅凭此结果无法判断 GD 是否故障。"
+
+#: includes/class-email-countdown-timer-status.php:136
+msgid ""
+"The public server rejected the request. Check the HTTP status in the report,"
+" public URL and firewall rules."
+msgstr "公共服务器拒绝了请求。请检查报告中的 HTTP 状态码、公开 URL 和防火墙规则。"
+
+#: includes/class-email-countdown-timer-status.php:137
+msgid ""
+"The response is not a supported image. Check redirects, caching and firewall"
+" challenge pages."
+msgstr "响应内容并非受支持的图片。请检查重定向、缓存和防火墙验证页面。"
+
+#: includes/class-email-countdown-timer-status.php:138
+msgid ""
+"The browser could not decode the image. Check GD, image conversion and proxy"
+" caching."
+msgstr "浏览器无法解码图片。请检查 GD、图片转换和代理缓存。"
+
+#: includes/class-email-countdown-timer-status.php:139
+msgid ""
+"The endpoint returned an error pixel. Check the campaign configuration, GD "
+"and host capacity."
+msgstr "端点返回了错误像素。请检查活动配置、GD 和主机容量。"
+
+#: includes/class-email-countdown-timer-status.php:140
+msgid ""
+"The image target is invalid. Reload this screen and check the site home URL."
+msgstr "图片目标无效。请重新加载此页面，并检查网站首页 URL。"
+
+#: includes/class-email-countdown-timer-status.php:140
+msgid "Test public image"
+msgstr "测试公开图片"
+
+#: includes/class-email-countdown-timer-status.php:141
+msgid "Open image manually (new tab)"
+msgstr "手动打开图片（新标签页）"
+
+#: includes/class-email-countdown-timer-status.php:143
+msgid "Result of the requested public image test."
+msgstr "此次公开图片测试的结果。"
+
+#: includes/class-email-countdown-timer-status.php:147
+msgid "Redacted troubleshooting report"
+msgstr "已隐去敏感信息的故障排除报告"
+
+#: includes/class-email-countdown-timer-status.php:148
+msgid ""
+"Only versions and diagnostic results are included. Site URLs, campaign "
+"IDs/names/settings, font filenames/paths, media IDs, usernames, credentials,"
+" nonces and raw errors are excluded. Review the text before sharing; copying"
+" never sends it."
+msgstr ""
+"仅包含版本和诊断结果。报告不含网站 URL、活动 ID、名称或设置、字体文件名和路径、媒体 ID、用户名、凭据、Nonce "
+"或原始错误消息。分享前请检查内容；复制操作不会发送报告。"
+
+#: includes/class-email-countdown-timer-status.php:149
+msgid "Troubleshooting report"
+msgstr "故障排除报告"
+
+#: includes/class-email-countdown-timer-status.php:151
+msgid "Report copied."
+msgstr "报告已复制。"
+
+#: includes/class-email-countdown-timer-status.php:151
+msgid "Report selected. Copy it manually."
+msgstr "报告已选中，请手动复制。"
+
+#: includes/class-email-countdown-timer-status.php:151
+msgid "Copy report"
+msgstr "复制报告"
+
+#: assets/block-editor.js:109
+msgid "Timer"
+msgstr "倒计时"
+
+#: assets/block-editor.js:111
+msgid ""
+"Choose a saved timer. After creating a campaign in another tab, select "
+"Refresh campaigns."
+msgstr "请选择已保存的倒计时。在其他标签页创建活动后，请点击“刷新活动”。"
+
+#: assets/block-editor.js:114
+msgid "Website display"
+msgstr "网站显示方式"
+
+#: assets/block-editor.js:116
+msgid "Image (default)"
+msgstr "图片（默认）"
+
+#: assets/block-editor.js:117
+msgid "Live text"
+msgstr "实时文本"
+
+#: assets/block-editor.js:119
+msgid ""
+"Live text uses the saved deadline, colors and labels with theme typography. "
+"It updates locally without image polling. Reduced-motion visitors see a "
+"snapshot. Image fonts and dimensions apply to Image mode. End-image URLs are"
+" public before expiry."
+msgstr ""
+"实时文本采用主题字体，并使用已保存的截止时间、颜色和标签。倒计时在本地更新，无需反复请求图片。启用减少动态效果的访客会看到静态快照。图片字体和尺寸适用于图片模式。结束图片"
+" URL 在截止前即可公开访问。"
+
+#: assets/block-editor.js:122
+msgid "Alignment"
+msgstr "对齐方式"
+
+#: assets/block-editor.js:124
+msgid "Left"
+msgstr "左对齐"
+
+#: assets/block-editor.js:125
+msgid "Center"
+msgstr "居中"
+
+#: assets/block-editor.js:126
+msgid "Right"
+msgstr "右对齐"
+
+#: assets/block-editor.js:130
+msgid "The first 250 timer IDs are listed. Enter another existing ID below."
+msgstr "此处列出前 250 个倒计时 ID。也可在下方输入其他现有 ID。"
+
+#: assets/block-editor.js:131
+msgid "Timer ID"
+msgstr "倒计时 ID"
+
+#: assets/block-editor.js:132
+msgid "Use timer ID"
+msgstr "使用倒计时 ID"
+
+#: assets/block-editor.js:136
+msgid "Refresh campaigns"
+msgstr "刷新活动"
+
+#: assets/block-editor.js:137
+msgid "Refresh preview"
+msgstr "刷新预览"
+
+#: assets/block-editor.js:139
+msgid "Open timer settings (new tab)"
+msgstr "打开倒计时设置（新标签页）"
+
+#: assets/block-editor.js:147
+msgid "Choose a saved timer in the block settings sidebar."
+msgstr "请在区块设置侧栏选择已保存的倒计时。"
+
+#: assets/block-editor.js:149
+msgid "No campaigns yet"
+msgstr "暂无活动"
+
+#: assets/block-editor.js:150
+msgid ""
+"Create your first campaign in Tickloom Countdown Timers, then return here "
+"and refresh the campaign list."
+msgstr "请在 Tickloom 倒计时中创建第一个活动，然后返回此处刷新活动列表。"
+
+#: assets/block-editor.js:150
+msgid ""
+"Ask a site administrator to create a campaign, then refresh the campaign "
+"list."
+msgstr "请联系网站管理员创建活动，然后刷新活动列表。"
+
+#: assets/block-editor.js:151
+msgid "Create a campaign (new tab)"
+msgstr "创建活动（新标签页）"
+
+#: assets/block-editor.js:152
+msgid "Refreshing campaigns…"
+msgstr "正在刷新活动…"
+
+#: assets/block-editor.js:153
+msgid "Campaign list updated."
+msgstr "活动列表已更新。"
+
+#: assets/block-editor.js:154
+msgid ""
+"The campaign list could not refresh. Check your connection and editor "
+"access, then try again. Your selection has been kept. If your session "
+"expired, save your work before reopening the editor."
+msgstr "无法刷新活动列表。请检查网络连接和编辑器访问权限后重试。当前选择已保留。如果会话已过期，请保存工作后重新打开编辑器。"
+
+#: assets/block-editor.js:155
+msgid ""
+"This timer is no longer in the saved list. Choose another timer or refresh "
+"campaigns. A deleted timer displays nothing on the website."
+msgstr "此倒计时已不在已保存的列表中。请选择其他倒计时，或刷新活动列表。已删除的倒计时不会显示在网站上。"
+
+#: assets/block-editor.js:156
+msgid ""
+"The countdown preview could not load. Check the timer and image cache "
+"settings."
+msgstr "无法加载倒计时预览。请检查倒计时和图片缓存设置。"
+
+#: assets/block-editor.js:159
+msgid "Active countdown preview"
+msgstr "进行中的倒计时预览"
+
+#: blocks/timer/block.json
+msgctxt "block title"
+msgid "Tickloom Countdown Timers"
+msgstr "Tickloom 倒计时"
+
+#: blocks/timer/block.json
+msgctxt "block description"
+msgid "Display an existing countdown with its saved appearance and deadline."
+msgstr "按照已保存的外观和截止时间显示现有倒计时。"
+
+#: blocks/timer/block.json
+msgctxt "block keyword"
+msgid "countdown"
+msgstr "倒计时"
+
+#: blocks/timer/block.json
+msgctxt "block keyword"
+msgid "timer"
+msgstr "计时器"
+
+#: blocks/timer/block.json
+msgctxt "block keyword"
+msgid "campaign"
+msgstr "活动"
