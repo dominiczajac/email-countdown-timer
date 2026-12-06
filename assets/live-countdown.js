@@ -28,6 +28,7 @@
             var serverOffset = 0;
             var rolling = Boolean(scheduleUrl);
             var initialized = false;
+            var storageUnavailable = false;
 
             function evergreenDeadline(now) {
                 if (!storageKey || duration < 60 || duration > 2592000) return null;
@@ -119,16 +120,21 @@
             function update() {
                 clearTimeout(timeout);
                 timeout = null;
-                if (document.visibilityState === 'hidden') return;
+                if (document.visibilityState === 'hidden' || storageUnavailable) return;
                 if (!initialized) {
                     initialized = true;
                     if (duration) {
                         var now = Math.floor(Date.now() / 1000);
                         var local = evergreenDeadline(now);
-                        deadline = local === null ? now : local;
+                        if (local === null) {
+                            // Keep the neutral snapshot, not an expired offer.
+                            storageUnavailable = true;
+                            return;
+                        }
+                        deadline = local;
                         var accessible = root.querySelector('[data-ecd-local-deadline]');
                         var note = root.querySelector('[data-ecd-start-note]');
-                        if (local !== null && accessible && note) {
+                        if (accessible && note) {
                             var expiry = new Date(local * 1000);
                             var time = accessible.querySelector('time');
                             time.dateTime = expiry.toISOString();

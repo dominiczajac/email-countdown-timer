@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 async function run(textMode=false,hiddenStart=false,failSprite=false,rollover=false) {
- let now=1000000, next=0, images=0, swapped=false, reloads=0;
+ let now=1000000, asleep=0, next=0, images=0, swapped=false, reloads=0;
  const statuses=[],parent={postMessage:data=>statuses.push(data)};
  const timers=new Map(),events={},ctx={fillRect(){},drawImage(){},fillText(value){assert.equal(typeof value,"string");},setTransform(...v){assert.ok(v.every(Number.isFinite));}};
  const canvas={dataset:{},hidden:true,getContext:()=>ctx,getAttribute:()=> 'Countdown'};
@@ -13,7 +13,7 @@ async function run(textMode=false,hiddenStart=false,failSprite=false,rollover=fa
  if(rollover) Object.assign(data,{rollover,serverNow:1000});
  const doc={visibilityState:hiddenStart?'hidden':'visible',getElementById:id=>({'ect-frame-data':{textContent:JSON.stringify(data)},'ect-frame-canvas':canvas,'ect-frame-pause':cachedControl,'ect-frame-fallback':fallback})[id],addEventListener:(e,f)=>events[e]=f};
  class Image { constructor(){images++;this.naturalWidth=96;}set src(s){this.source=s;queueMicrotask(()=>failSprite?this.onerror():this.onload());} }
- vm.runInNewContext(fs.readFileSync('assets/frame.js','utf8'),{document:doc,window:{parent,matchMedia:()=>reduced,addEventListener:(e,f)=>events[e]=f,location:{href:'https://test.example/?ecd_action=frame',replace(url){this.href=url;reloads++;}}},Image,URL,Date:{now:()=>now+(rollover?120000:0)},performance:{now:()=>now},setTimeout:(fn,delay)=>{timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
+ vm.runInNewContext(fs.readFileSync('assets/frame.js','utf8'),{document:doc,window:{parent,matchMedia:()=>reduced,addEventListener:(e,f)=>events[e]=f,location:{href:'https://test.example/?ecd_action=frame',replace(url){this.href=url;reloads++;}}},Image,URL,Date:{now:()=>now+(rollover?120000:0)},performance:{now:()=>now-asleep},setTimeout:(fn,delay)=>{timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
  await new Promise(resolve=>setImmediate(resolve));
  if(failSprite) { assert.equal(statuses.at(-1).ready,false);assert.equal(fallback.hidden,false);console.log('FRAME CLOCK PASS: failed sprite retains snapshot and signals failure');return; }
  assert.equal(cachedControl.removed,true,'cached playback control is removed');
@@ -25,7 +25,7 @@ async function run(textMode=false,hiddenStart=false,failSprite=false,rollover=fa
  reduced.matches=true;events['motion-change']();const held=canvas.dataset.remaining;now+=3000;tick();assert.equal(canvas.dataset.remaining,held,'paused snapshot stays unchanged');
  reduced.matches=false;events['motion-change']();assert.equal(canvas.dataset.remaining,'932','resume catches up');
  doc.visibilityState='hidden';events.visibilitychange();assert.equal(timers.size,0);
- now+=500000;doc.visibilityState='visible';events.visibilitychange();assert.equal(canvas.dataset.remaining,'432','device-sleep elapsed time is included');
+ now+=500000;asleep+=500000;doc.visibilityState='visible';events.visibilitychange();assert.equal(canvas.dataset.remaining,'432','device-sleep elapsed time is included even if the monotonic clock paused');
  events.pagehide();assert.equal(timers.size,0);events.pageshow({persisted:true});assert.equal(timers.size,1);
  now=2100000;tick();
  if(rollover) {

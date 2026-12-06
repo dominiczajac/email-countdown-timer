@@ -106,8 +106,10 @@ check(!local.localDeadline.hidden && local.note.hidden && Date.parse(local.time.
 evergreen.advance(10000);
 check(Date.parse(local.time.dateTime) === 2000000060000 && harness({ duration: 60, storage }).roots[0].time.dateTime === local.time.dateTime,
     'the accessible expiry remains stable during ticks and after a reload');
-const forged = harness({ duration: 60, storage: new Map([['tickloom-ect:test', '9007199254740990']]) }).roots[0];
-check(forged.localDeadline.hidden && !forged.note.hidden && forged.values.s.textContent === '00', 'an invalid stored timestamp is not presented as an expiry');
+const forged = harness({ duration: 60, end: '/?ecd_action=render&ecd=example&mode=end', storage: new Map([['tickloom-ect:test', '9007199254740990']]) });
+forged.visibility('hidden'); forged.visibility('visible');
+check(forged.roots[0].localDeadline.hidden && !forged.roots[0].note.hidden && forged.timers.size === 0 && forged.images.length === 0,
+    'an invalid stored timestamp keeps the inactive snapshot without showing an expiry image');
 (async () => {
     const schedule = '/?ecd_action=render&ecd=example&mode=static';
     const flush = () => new Promise(resolve => setImmediate(resolve));

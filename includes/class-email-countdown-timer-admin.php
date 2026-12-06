@@ -409,6 +409,9 @@ final class Email_Countdown_Timer_Admin {
             }
             $coupon = (int) ( $data['coupon_id'] ?? 0 );
             $old_coupon = (int) ( $timers[ $original ]['coupon_id'] ?? 0 );
+            if ( $coupon > 0 && ! in_array( $data['schedule_mode'], array( 'fixed', 'sent' ), true ) ) {
+                $errors['coupon_id'] = __( 'A WooCommerce coupon requires a fixed deadline or a planned send time.', 'tickloom-countdown-timers' );
+            }
             // Removing a timer's rule never changes the WooCommerce coupon itself.
             // Only a WooCommerce manager may attach it or change its linked timing.
             $changed_timing = false;

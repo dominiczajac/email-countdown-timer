@@ -16,10 +16,9 @@
             var image = new Image(); image.onload = function () { sprite.image = image; resolve(); }; image.onerror = reject; image.src = sprite.uri;
         });
     }
-    var started = data.rollover ? performance.now() : 0;
+    var serverOffset = data.rollover ? data.serverNow * 1000 - Date.now() : 0;
     function remaining() {
-        if (data.rollover) return Math.max(0, data.deadline - data.serverNow - Math.floor((performance.now() - started) / 1000));
-        return Math.max(0, data.deadline - Math.max(data.notBefore || 0, Math.floor(Date.now() / 1000)));
+        return Math.max(0, data.deadline - Math.max(data.notBefore || 0, Math.floor((Date.now() + serverOffset) / 1000)));
     }
     function draw() {
         clearTimeout(timer); timer = null;
