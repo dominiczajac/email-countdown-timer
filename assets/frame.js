@@ -19,7 +19,7 @@
     var started = performance.now();
     function remaining() {
         if (data.rollover) return Math.max(0, data.deadline - data.serverNow - Math.floor((performance.now() - started) / 1000));
-        return Math.max(0, data.deadline - Math.floor(Date.now() / 1000));
+        return Math.max(0, data.deadline - Math.max(data.notBefore || 0, Math.floor(Date.now() / 1000)));
     }
     function draw() {
         clearTimeout(timer); timer = null;

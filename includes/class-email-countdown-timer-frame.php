@@ -139,6 +139,7 @@ final class Email_Countdown_Timer_Frame {
             // Sandboxed previews can show a sample but share no visitor storage.
             $data['deadline'] = Email_Countdown_Timer_Config::deadline( $raw );
         }
+        if ( 'sent' === $mode ) $data['notBefore'] = $data['deadline'] - (int) $raw['duration_minutes'] * 60;
         $data['rollover'] = in_array( $mode, array( 'repeat', 'dates' ), true )
             && Email_Countdown_Timer_Config::deadline( $raw, $data['deadline'] ) > $data['deadline'];
         if ( $data['rollover'] ) $data['serverNow'] = time();

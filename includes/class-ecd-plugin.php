@@ -200,6 +200,14 @@ class Email_Countdown_Timer_Plugin {
         if ($fmt === 'png' && function_exists('imagewebp') && self::prefersWebp($accept)) $fmt = 'webp';
         if ($head) { $this->outputHeaders($fmt); return; }
         $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
+        if (!$endOnly && ($config['schedule_mode'] ?? '') === 'sent') {
+            $send = $deadline - $config['duration_minutes'] * 60;
+            if (($now ?? time()) < $send) {
+                header('X-Email-Countdown-Mode: static-before-send');
+                $this->outputImage((new Email_Countdown_Timer_Renderer())->render_static($config, $deadline, $send, $fmt), $fmt);
+                return;
+            }
+        }
         $fixedTime = $endOnly ? $deadline : $now;
         $now = $fixedTime ?? time();
         [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $now, $fmt);

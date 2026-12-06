@@ -17,6 +17,8 @@ final class Email_Countdown_Timer_Live {
         wp_enqueue_style( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
         $remaining = max( 0, $deadline - time() );
         $mode = $config['schedule_mode'] ?? 'fixed';
+        $not_before = 'sent' === $mode ? $deadline - $config['duration_minutes'] * 60 : 0;
+        if ( $not_before ) $remaining = min( $remaining, $config['duration_minutes'] * 60 );
         $evergreen = 'evergreen' === $mode;
         $state_url = in_array( $mode, array( 'repeat', 'dates' ), true ) ? add_query_arg(
             array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'deadline' ), home_url( '/' )
@@ -37,6 +39,8 @@ final class Email_Countdown_Timer_Live {
                 data-ecd-duration="<?php echo esc_attr( (string) ( $config['duration_minutes'] * 60 ) ); ?>" data-ecd-storage="<?php echo esc_attr( 'tickloom-ect:' . hash( 'sha256', home_url( '/' ) . '|' . $id . '|' . $config['duration_minutes'] ) ); ?>"
             <?php elseif ( $rollover ) : ?>
                 data-ecd-schedule-url="<?php echo esc_url( $state_url ); ?>"
+            <?php elseif ( $not_before ) : ?>
+                data-ecd-not-before="<?php echo esc_attr( (string) $not_before ); ?>"
             <?php endif; ?>>
             <div class="ecd-live__stage">
                 <div class="ecd-live__digits<?php echo $omit_days ? ' ecd-live__digits--three' : ''; ?>" aria-hidden="true">

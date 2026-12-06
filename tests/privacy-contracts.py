@@ -19,6 +19,14 @@ for path in js:
     if path.name == 'status.js':
         # Explicit administrator image test of the existing public route, no cookies.
         code = code.replace("return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });", 'return reviewed_admin_image_test();', 1)
+    if path.name == 'live-countdown.js':
+        # Optional local deadline and a same-origin timing lookup with no credentials.
+        for call in (
+            'localStorage.getItem(storageKey)',
+            'localStorage.setItem(storageKey, String(now + duration))',
+            "fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })",
+        ):
+            code = code.replace(call, 'timing_api()', 1)
     for pattern in [r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval)\b', r'\b(?:localStorage|sessionStorage|indexedDB)\b', r'document\s*\.\s*cookie', r'navigator\s*\.\s*(?:userAgent|geolocation|hardwareConcurrency|deviceMemory)']:
         assert not re.search(pattern, code), f'New browser data/network API requires review: {path.name}'
 print(f'PASS privacy source tripwire: {len(php)} PHP and {len(js)} JavaScript runtime files')

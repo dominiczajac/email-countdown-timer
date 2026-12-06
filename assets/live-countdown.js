@@ -19,6 +19,7 @@
             var imageAttempted = false;
             var firstUpdate = true;
             var duration = Number(root.getAttribute('data-ecd-duration'));
+            var notBefore = Number(root.getAttribute('data-ecd-not-before')) || 0;
             var storageKey = root.getAttribute('data-ecd-storage');
             var scheduleUrl = root.getAttribute('data-ecd-schedule-url');
             var checking = false;
@@ -43,8 +44,20 @@
 
             function nextDeadline() {
                 if (checking || Date.now() < retryAfter) return;
+                var url;
+                try {
+                    url = new URL(scheduleUrl, document.baseURI);
+                    if (url.origin !== location.origin || url.searchParams.get('ecd_action') !== 'render'
+                        || url.searchParams.get('mode') !== 'deadline' || !url.searchParams.get('ecd')) {
+                        scheduleUrl = '';
+                        return;
+                    }
+                } catch (error) {
+                    scheduleUrl = '';
+                    return;
+                }
                 checking = true;
-                fetch(scheduleUrl, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
+                fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
                     .then(function (response) {
                         if (!response.ok) throw new Error('Deadline unavailable');
                         return response.json();
@@ -104,7 +117,7 @@
                 var paused = reduced && reduced.matches;
                 if (!paused || firstUpdate) {
                     firstUpdate = false;
-                    var remaining = Math.max(0, deadline - Math.floor(Date.now() / 1000));
+                    var remaining = Math.max(0, deadline - Math.max(notBefore, Math.floor(Date.now() / 1000)));
                     var values = { d: Math.floor(remaining / 86400), h: Math.floor(remaining % 86400 / 3600), m: Math.floor(remaining % 3600 / 60), s: remaining % 60 };
                     digits.querySelectorAll('[data-ecd-unit]').forEach(function (node) {
                         var text = String(values[node.getAttribute('data-ecd-unit')]).padStart(2, '0');
