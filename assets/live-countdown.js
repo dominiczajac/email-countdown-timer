@@ -10,10 +10,10 @@
             if (!/^-?\d+$/.test(rawDeadline || '')) return;
             var deadline = Number(rawDeadline);
             var digits = root.querySelector('.ecd-live__digits');
-            var button = root.querySelector('button');
-            if (!Number.isSafeInteger(deadline) || !digits || !button) return;
+            if (!Number.isSafeInteger(deadline) || !digits) return;
+            var cachedControl = root.querySelector('.ecd-live__controls');
+            if (cachedControl) cachedControl.remove();
             var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-            var paused = !!(reduced && reduced.matches);
             var timeout = null;
             var ended = false;
             var imageAttempted = false;
@@ -47,6 +47,7 @@
                 clearTimeout(timeout);
                 timeout = null;
                 if (document.visibilityState === 'hidden') return;
+                var paused = reduced && reduced.matches;
                 if (!paused || firstUpdate) {
                     firstUpdate = false;
                     var remaining = Math.max(0, deadline - Math.floor(Date.now() / 1000));
@@ -63,17 +64,11 @@
                     ended = remaining === 0;
                     if (ended) endImage();
                 }
-                button.textContent = button.getAttribute(ended ? 'data-ecd-ended' : (paused ? 'data-ecd-resume' : 'data-ecd-pause'));
-                button.disabled = ended;
                 if (!paused && !ended) timeout = setTimeout(update, 1000 - Date.now() % 1000);
             }
 
-            button.style.visibility = 'visible';
-            button.addEventListener('click', function () { paused = !paused; update(); });
             document.addEventListener('visibilitychange', update);
-            if (reduced && reduced.addEventListener) reduced.addEventListener('change', function (event) {
-                if (event.matches) { paused = true; update(); }
-            });
+            if (reduced && reduced.addEventListener) reduced.addEventListener('change', update);
             update();
         });
     }

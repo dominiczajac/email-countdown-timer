@@ -1,6 +1,50 @@
 # Changelog
 
-## 12.9.0 (review candidate)
+## 12.9.10
+
+- Explain accepted HEX color formats in the editor and cover validation and shorthand persistence in real WordPress.
+- Verify the physical position of right-aligned Gutenberg countdowns across Chromium versions.
+
+## 12.9.9
+
+- Place a color picker next to each HEX field. Accept three- or six-digit HEX colors with an optional leading hash.
+
+## 12.9.8
+
+- Remove the unused label row from raster and iframe countdowns with all four labels empty. Center the numbers in live blocks.
+
+## 12.9.7
+
+- Keep the accessible deadline inside the iframe viewport to prevent a scrollbar in compact embeds.
+
+## 12.9.6
+
+- Update promo bar digits with reduced motion, without visual transitions.
+
+## 12.9.5
+
+- Add a transparent timer frame for Tickloom Notification & Promo Bars, preserving the saved font and text colors.
+
+## 12.9.4
+
+- Shorten the WordPress admin menu labels to Tickloom timers and Timers.
+
+## 12.9.3
+
+- Remove playback buttons from live website blocks, embedded timers and editor previews.
+- Show a current snapshot in live text and iframe views when reduced motion is enabled.
+
+## 12.9.2 (review candidate)
+
+- Sanitize or strictly validate timer, admin, and block editor request fields at their entry points.
+- Generate `tickloom_timer` shortcodes and `tickloom-timers` admin links. Keep the old shortcode as a compatibility alias and redirect existing admin bookmarks.
+
+## 12.9.1 (prior review candidate)
+
+- Use Tickloom Countdown Timers and `tickloom-countdown-timers` for the updated directory submission.
+- Preserve saved timers, embeds and access to custom fonts from earlier installations. Write new font access rules only to the Tickloom uploads directory.
+
+## 12.9.0 (prior review candidate)
 
 - Rename the display name, package directory and translation domain to ActNow – Countdown Timers. Continue using the persisted block name, saved timer settings and public URLs.
 - Store new fonts and rules under the ActNow uploads directory. Read legacy fonts and restrict opt-in cleanup to each original ownership directory.

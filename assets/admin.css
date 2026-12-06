@@ -21,8 +21,12 @@
 .email-countdown-admin .ect-editor-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
 .email-countdown-admin .ect-editor-grid > *, .email-countdown-admin .ect-two-fields > *, .email-countdown-admin .ect-colors > * { min-width:0; }
 .email-countdown-admin .ect-two-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-.email-countdown-admin .ect-colors { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
-.email-countdown-admin .ect-colors label[data-ect-picker] { font-size:.8125rem; font-weight:400; }
+.email-countdown-admin .ect-colors { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr)); gap:1rem; }
+.email-countdown-admin .ect-color-control { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:.5rem; }
+.email-countdown-admin .ect-color-control .ect-field { display:contents; }
+.email-countdown-admin .ect-color-control .ect-field > label, .email-countdown-admin .ect-color-control .ect-field > p { grid-column:1/-1; }
+.email-countdown-admin .ect-color-control input[type=text] { grid-column:1; grid-row:2; }
+.email-countdown-admin .ect-color-control label[data-ect-picker] { grid-column:2; grid-row:2; width:44px; margin:0; }
 .email-countdown-admin .ect-field { margin-block-end:1rem; }
 .email-countdown-admin input:not([type=checkbox]):not([type=hidden]), .email-countdown-admin select, .email-countdown-admin textarea { font-size:1rem; width:100%; max-width:none; min-width:0; min-height:44px; border:1px solid #787c82; border-radius:4px; background:#fff; color:#1d2327; padding:.5rem .625rem; }
 .email-countdown-admin input[type=color] { cursor:pointer; padding:4px; }

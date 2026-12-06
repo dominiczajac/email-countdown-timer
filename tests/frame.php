@@ -19,6 +19,30 @@ foreach(Email_Countdown_Timer_Fonts::bundled() as $choice=>$face) {
 }
 $empty_frame=Email_Countdown_Timer_Frame::payload('empty',array_replace($base,array('font'=>Email_Countdown_Timer_Fonts::BUNDLED_CHOICE,'label_h'=>'')));
 ok($empty_frame['labels'][1]['w']>=1,'empty labels render safely');
+foreach(array('',Email_Countdown_Timer_Fonts::BUNDLED_CHOICE) as $font) {
+ $raw=array_replace($base,array('font'=>$font,'fixed_width'=>600,'label_d'=>'','label_h'=>'','label_m'=>'','label_s'=>''));
+ $compact=Email_Countdown_Timer_Frame::payload('compact',$raw);
+ $with_label=Email_Countdown_Timer_Frame::payload('labeled',array_replace($raw,array('label_s'=>'0')));
+ $png=imagecreatefromstring(base64_decode(substr($compact['fallback'],strlen('data:image/png;base64,')),true));
+ ok($compact['labels']===array() && $compact['gap']===0,'label-free frames omit the entire label row');
+ ok($compact['w']===$with_label['w'] && $compact['h']<$with_label['h'],'label-free frame is shorter with unchanged width and a zero label still reserves its row');
+ ok(imagesy($png)===$compact['h'],'label-free fallback and live canvas share the compact height');
+}
+$alpha_config=array_replace($base,array('bg'=>'#ffffff','dc'=>'#ffffff','font'=>Email_Countdown_Timer_Fonts::BUNDLED_CHOICE));
+$alpha=Email_Countdown_Timer_Frame::payload('alpha',$alpha_config,null,true);
+ok($alpha['bg']===null,'transparent clock clears its canvas');
+foreach(array($alpha['digits']['8']['uri'],$alpha['labels'][0]['uri'],$alpha['fallback']) as $png) {
+ $im=imagecreatefromstring(base64_decode(substr($png,strlen('data:image/png;base64,')),true));
+ ok(imagecolorsforindex($im,imagecolorat($im,0,0))['alpha']===127,'glyphs and snapshot leave the timer background transparent');
+}
+$digit=imagecreatefromstring(base64_decode(substr($alpha['digits']['8']['uri'],strlen('data:image/png;base64,')),true));
+$white=false;
+for($y=0;$y<imagesy($digit) && !$white;$y++) {
+ for($x=0;$x<imagesx($digit);$x++) {
+  if(imagecolorat($digit,$x,$y)===0xffffff) { $white=true; break; }
+ }
+}
+ok($white,'a saved digit color matching the old background remains visible');
 $wide=Email_Countdown_Timer_Frame::payload('wide',array_replace($base,array('font'=>'','label_d'=>str_repeat('A',139),'label_h'=>str_repeat('A',139),'label_m'=>str_repeat('A',139),'label_s'=>str_repeat('A',139))));
 ok($wide['w']<=4000 && $wide['h']<=1000,'valid boundary canvas stays within the original limits');
 $saved_db=$GLOBALS['wpdb'];$GLOBALS['wpdb']=new stdClass();
@@ -33,6 +57,8 @@ try {
  $busy=Email_Countdown_Timer_Frame::document('busy-frame',$base);
  preg_match('~<script type="application/json" id="ect-frame-data">(.*?)</script>~s',$busy,$matches);
  ok(json_decode($matches[1],true)['text']===true && $writes===$before_writes,'busy lock uses active text without generating or publishing rasters');
+ $busy_transparent=Email_Countdown_Timer_Frame::document('busy-frame',$base,false,true);
+ ok(str_contains($busy_transparent,'transparent=1') && str_contains($busy_transparent,'"bg":null') && $writes===$before_writes,'busy transparent frame keeps its background through the text and static-image fallbacks');
 } finally { $GLOBALS['wpdb']->allow=true; }
 $large=array_replace($base,array('font'=>Email_Countdown_Timer_Fonts::BUNDLED_CHOICE));
 ok(strlen(serialize(Email_Countdown_Timer_Frame::payload('small-budget',$large)))>4096,'budget fixture really exceeds the selected cache ceiling');
@@ -63,6 +89,7 @@ $GLOBALS['ect_ext_cache']=false;
 ok(!str_contains($html,' onload="alert') && !str_contains($html,'PRIVATE-FRAME-NAME'),'frame HTML escapes metadata and excludes private name');
 ok(str_contains($html,'application/json') && str_contains($html,'nonce=') && str_contains($html,'ect-frame-canvas'),'document includes isolated clock and inert escaped data');
 ok(str_contains(Email_Countdown_Timer_Frame::url('frame-test'),'ecd_action=frame'),'external URL is public frame route');
+ok(!str_contains(Email_Countdown_Timer_Frame::url('frame-test'),'transparent') && str_contains(Email_Countdown_Timer_Frame::transparent_url('frame-test'),'transparent=1'),'only the opt-in embed URL requests a transparent background');
 echo 'FRAME PASS: '.($checks-$start)." native assertions\n";
 
 ob_end_flush();

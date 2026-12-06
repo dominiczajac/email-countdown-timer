@@ -10,10 +10,14 @@ ok( str_contains( $html, 'datetime="2035-03-25T03:30:00+02:00"' ), 'accessible d
 ok( ! str_contains( $html, 'PRIVATE-LIVE-NAME' ) && ! str_contains( $html, 'archived' ), 'live output excludes private metadata' );
 ok( ! str_contains( $html, '<script>' ) && str_contains( $html, '&quot; onmouseover=&quot;sentinel' ), 'live labels and accessible name are sanitized and escaped' );
 ok( str_contains( $html, 'title=""></span>' ) && str_contains( $html, 'aria-hidden="true"' ), 'empty custom labels are preserved and digits do not announce every second' );
-ok( str_contains( $html, 'Without JavaScript, these digits are a snapshot.' ) && str_contains( $html, 'data-ecd-resume=' ), 'no-JS warning and accessible pause/resume labels' );
+ok( str_contains( $html, 'Without JavaScript, these digits are a snapshot.' ) && ! str_contains( $html, '<button' ), 'no-JS warning and button-free live markup' );
 ok( isset( $scripts['email-countdown-timer-live'], $styles['email-countdown-timer-live'] ) && ! isset( $scripts['ecd-refresh'] ), 'live loads only its own local assets' );
 ok( ! str_contains( $html, '<img' ) && str_contains( $html, 'mode=end' ), 'end image is deferred to one static request at expiry' );
 ok( $options === $before, 'live render never writes or migrates campaign settings' );
+$options['easy_countdown_timers']['label-free'] = array_replace( $base, array( 'label_d'=>'', 'label_h'=>'', 'label_m'=>'', 'label_s'=>'' ) );
+$compact_html = Email_Countdown_Timer_Block::render( array( 'timerId' => 'label-free', 'displayMode' => 'live' ), $plugin );
+ok( str_contains( $compact_html, 'data-ecd-unit="s"' ) && ! str_contains( $compact_html, 'ecd-live__label' ),
+    'label-free live blocks omit the empty label row' );
 $options['easy_countdown_timers']['live-test']['hide_days'] = 1;
 $html = Email_Countdown_Timer_Block::render( array( 'timerId' => 'live-test', 'displayMode' => 'live' ), $plugin );
 ok( str_contains( $html, 'data-ecd-hide-days="1"' ) && ! str_contains( $html, 'class="ecd-live__unit" hidden' ), 'hide-days retains the days column when at least 24 hours remain' );
