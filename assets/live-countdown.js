@@ -1,4 +1,4 @@
-/* Opt-in local ticking. No polling, storage, font loading or repeating announcements. */
+/* Local ticking. Optional browser deadlines and a lookup at a recurring deadline. */
 (function () {
     'use strict';
     if (window.emailCountdownTimerLiveInstalled) return;
@@ -18,6 +18,80 @@
             var ended = false;
             var imageAttempted = false;
             var firstUpdate = true;
+            var duration = Number(root.getAttribute('data-ecd-duration'));
+            var notBefore = Number(root.getAttribute('data-ecd-not-before')) || 0;
+            var storageKey = root.getAttribute('data-ecd-storage');
+            var scheduleUrl = root.getAttribute('data-ecd-schedule-url');
+            var checking = false;
+            var retryAfter = 0;
+            var attempts = 0;
+            var serverOffset = 0;
+            var rolling = Boolean(scheduleUrl);
+            var initialized = false;
+            var storageUnavailable = false;
+
+            function evergreenDeadline(now) {
+                if (!storageKey || duration < 60 || duration > 2592000) return null;
+                try {
+                    var stored = localStorage.getItem(storageKey);
+                    if (stored === null) {
+                        localStorage.setItem(storageKey, String(now + duration));
+                        return now + duration;
+                    }
+                    var saved = Number(stored);
+                    return Number.isSafeInteger(saved) && saved > 0 && saved <= now + duration ? saved : null;
+                } catch (error) {
+                    // Fail closed rather than restarting an offer on each visit.
+                    return null;
+                }
+            }
+
+            function nextDeadline() {
+                if (checking || Date.now() < retryAfter) return;
+                var url;
+                try {
+                    url = new URL(scheduleUrl, document.baseURI);
+                    if (url.origin !== location.origin || url.searchParams.get('ecd_action') !== 'render'
+                        || url.searchParams.get('mode') !== 'static' || !url.searchParams.get('ecd')) {
+                        scheduleUrl = '';
+                        return;
+                    }
+                } catch (error) {
+                    scheduleUrl = '';
+                    return;
+                }
+                checking = true;
+                attempts++;
+                fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
+                    .then(function (response) {
+                        var schedule = (response.headers.get('X-Email-Countdown-Schedule') || '').split('|');
+                        var next = Number(schedule[0]);
+                        var now = Number(schedule[4]);
+                        if (!Number.isSafeInteger(next) || !Number.isSafeInteger(now) || now < 1
+                            || schedule.length !== 5 || !schedule[1] || !schedule[2] || !/^[01]$/.test(schedule[3])
+                            || (schedule[3] === '1' && next <= now)) return;
+                        deadline = next;
+                        serverOffset = now * 1000 - Date.now();
+                        attempts = 0;
+                        var time = root.querySelector('.ecd-live__deadline time');
+                        if (time) {
+                            time.dateTime = schedule[1];
+                            time.textContent = schedule[2];
+                        }
+                        if (schedule[3] === '0') {
+                            scheduleUrl = '';
+                            rolling = false;
+                        }
+                        firstUpdate = true;
+                    })
+                    .catch(function () {})
+                    .finally(function () {
+                        checking = false;
+                        if (attempts >= 4) scheduleUrl = '';
+                        retryAfter = Date.now() + 15000;
+                        update();
+                    });
+            }
 
             function endImage() {
                 var source = root.getAttribute('data-ecd-end-image');
@@ -46,11 +120,34 @@
             function update() {
                 clearTimeout(timeout);
                 timeout = null;
-                if (document.visibilityState === 'hidden') return;
+                if (document.visibilityState === 'hidden' || storageUnavailable) return;
+                if (!initialized) {
+                    initialized = true;
+                    if (duration) {
+                        var now = Math.floor(Date.now() / 1000);
+                        var local = evergreenDeadline(now);
+                        if (local === null) {
+                            // Keep the neutral snapshot, not an expired offer.
+                            storageUnavailable = true;
+                            return;
+                        }
+                        deadline = local;
+                        var accessible = root.querySelector('[data-ecd-local-deadline]');
+                        var note = root.querySelector('[data-ecd-start-note]');
+                        if (accessible && note) {
+                            var expiry = new Date(local * 1000);
+                            var time = accessible.querySelector('time');
+                            time.dateTime = expiry.toISOString();
+                            time.textContent = expiry.toLocaleString();
+                            accessible.hidden = false;
+                            note.hidden = true;
+                        }
+                    }
+                }
                 var paused = reduced && reduced.matches;
                 if (!paused || firstUpdate) {
                     firstUpdate = false;
-                    var remaining = Math.max(0, deadline - Math.floor(Date.now() / 1000));
+                    var remaining = Math.max(0, deadline - Math.max(notBefore, Math.floor((Date.now() + serverOffset) / 1000)));
                     var values = { d: Math.floor(remaining / 86400), h: Math.floor(remaining % 86400 / 3600), m: Math.floor(remaining % 3600 / 60), s: remaining % 60 };
                     digits.querySelectorAll('[data-ecd-unit]').forEach(function (node) {
                         var text = String(values[node.getAttribute('data-ecd-unit')]).padStart(2, '0');
@@ -62,9 +159,11 @@
                     if (day) day.parentElement.hidden = hideDays;
                     digits.classList.toggle('ecd-live__digits--three', hideDays);
                     ended = remaining === 0;
-                    if (ended) endImage();
+                    if (ended && scheduleUrl) nextDeadline();
+                    else if (ended && !rolling) endImage();
                 }
                 if (!paused && !ended) timeout = setTimeout(update, 1000 - Date.now() % 1000);
+                else if (!paused && ended && scheduleUrl && !checking) timeout = setTimeout(update, Math.max(1000, retryAfter - Date.now()));
             }
 
             document.addEventListener('visibilitychange', update);

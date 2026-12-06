@@ -22,7 +22,7 @@ foreach (glob($root.'/assets/*.js') as $file) {
     $code = file_get_contents($file);
     // Reviewed editor-only exception: explicit POST to core admin-ajax, carrying
     // a context-bound nonce. Server rechecks edit capability and returns <=250 IDs.
-    // Keep all other calls (including any frontend networking) under the guard.
+    // Keep all other calls under the guard.
     if (basename($file) === 'block-editor.js') {
         $call = 'return window.fetch(config.url, {';
         $offset = strpos($code, $call);
@@ -33,6 +33,18 @@ foreach (glob($root.'/assets/*.js') as $file) {
         $call = "return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });";
         $offset = strpos($code, $call);
         if (false !== $offset) $code = substr_replace($code, 'return reviewed_admin_image_test();', $offset, strlen($call));
+    }
+    if (basename($file) === 'live-countdown.js') {
+        // Evergreen stores one numeric, per-timer deadline. A recurring timer's
+        // explicit same-origin lookup omits credentials and does not send the deadline.
+        foreach ([
+            'localStorage.getItem(storageKey)',
+            'localStorage.setItem(storageKey, String(now + duration))',
+            "fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })"
+        ] as $call) {
+            $offset = strpos($code, $call);
+            if (false !== $offset) $code = substr_replace($code, 'timing_api()', $offset, strlen($call));
+        }
     }
     if (preg_match('/\b(localStorage|sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket)\b|document\.cookie|\bfetch\s*\(/',$code)) throw new RuntimeException('Client persistence or network API needs review');
 }

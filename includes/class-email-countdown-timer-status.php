@@ -58,9 +58,11 @@ final class Email_Countdown_Timer_Status {
         } elseif ( null !== $raw ) {
             try {
                 $config = Email_Countdown_Timer_Config::normalize( $raw );
+                $now = time();
+                $deadline = Email_Countdown_Timer_Config::deadline( $config, $now );
                 // Use the renderer's actual choice/metrics without allocating or encoding an image.
                 $path = $gd
-                    ? ( new Email_Countdown_Timer_Renderer() )->measure( $config, Email_Countdown_Timer_Config::deadline( $config ), time() )['font']
+                    ? ( new Email_Countdown_Timer_Renderer() )->measure( $config, $deadline, Email_Countdown_Timer_Config::snapshot_time( $config, $deadline, $now ) )['font']
                     : Email_Countdown_Timer_Config::fontPath( $config['font'] );
                 $valid_campaign = true;
                 $builtin = '' === $config['font'];

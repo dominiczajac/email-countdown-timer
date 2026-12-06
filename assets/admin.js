@@ -42,6 +42,26 @@
         if (!summary.hidden) { summary.querySelectorAll('a').forEach(link => { const field = document.getElementById(link.hash.slice(1)); if (field) { const details = field.closest('details'); if (details) details.open = true; } }); summary.focus(); }
     }
     if (form) {
+        const mode = form.elements.schedule_mode;
+        if (mode) {
+            const fields = {
+                deadline: ['fixed', 'repeat', 'sent'],
+                repeat_every_days: ['repeat'],
+                deadline_list: ['dates'],
+                duration_minutes: ['evergreen', 'sent']
+            };
+            const showTiming = () => Object.entries(fields).forEach(([name, modes]) => {
+                const field = form.elements[name];
+                const wrapper = field?.closest('.ect-field');
+                if (!wrapper) return;
+                const visible = modes.includes(mode.value);
+                wrapper.hidden = !visible;
+                field.disabled = !visible;
+                field.required = visible;
+            });
+            mode.addEventListener('change', showTiming);
+            showTiming();
+        }
         const serialize = () => JSON.stringify(Array.from(new FormData(form).entries()));
         const initial = serialize();
 

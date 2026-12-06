@@ -16,12 +16,25 @@
             var image = new Image(); image.onload = function () { sprite.image = image; resolve(); }; image.onerror = reject; image.src = sprite.uri;
         });
     }
-    function remaining() { return Math.max(0, data.deadline - Math.floor(Date.now() / 1000)); }
+    var serverOffset = data.rollover ? data.serverNow * 1000 - Date.now() : 0;
+    function remaining() {
+        return Math.max(0, data.deadline - Math.max(data.notBefore || 0, Math.floor((Date.now() + serverOffset) / 1000)));
+    }
     function draw() {
         clearTimeout(timer); timer = null;
         if (document.visibilityState === 'hidden' || (drawn && paused())) return;
         var firstDraw = !drawn;
         var left = remaining(), values = [Math.floor(left / 86400), Math.floor(left % 86400 / 3600), Math.floor(left % 3600 / 60), left % 60];
+        if (left === 0 && data.rollover && !paused()) {
+            // A new occurrence can need a different sprite layout. Reload once
+            // for this deadline even if a proxy serves the previous document.
+            var next = new URL(window.location.href);
+            if (next.searchParams.get('ecd_rollover') !== String(data.deadline)) {
+                next.searchParams.set('ecd_rollover', String(data.deadline));
+                window.location.replace(next.href);
+                return;
+            }
+        }
         canvas.dataset.remaining = String(left);
         if (left === 0 && data.end && !ended) {
             ended = true;

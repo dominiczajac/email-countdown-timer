@@ -87,7 +87,8 @@ final class Email_Countdown_Timer_Admin {
         return array( 'deadline' => wp_date( 'Y-12-31\T23:59:59' ), 'tz' => $new_timer ? wp_timezone_string() : 'Europe/Warsaw',
             'bg' => '#FFFFFF', 'dc' => '#000000', 'lc' => '#666666', 'font' => $included ? Email_Countdown_Timer_Fonts::BUNDLED_CHOICE : '',
             'size_digit' => 40, 'size_label' => 12, 'fixed_width' => 0, 'hide_days' => 0,
-            'label_d' => 'Days', 'label_h' => 'Hours', 'label_m' => 'Minutes', 'label_s' => 'Seconds', 'alt' => 'Countdown', 'expiry_image_id' => 0 );
+            'label_d' => 'Days', 'label_h' => 'Hours', 'label_m' => 'Minutes', 'label_s' => 'Seconds', 'alt' => 'Countdown', 'expiry_image_id' => 0 )
+            + Email_Countdown_Timer_Config::TIMING_DEFAULTS + array( 'coupon_id' => 0 );
     }
 
     /** Code-owned styles, shared by quick creation and explicit editor buttons. */
@@ -271,6 +272,10 @@ final class Email_Countdown_Timer_Admin {
         // Missing fields in old edit forms keep that campaign's interpretation.
         if ( '' !== $original ) {
             $defaults['tz'] = Email_Countdown_Timer_Config::text( $timers[ $original ] ?? array(), 'tz', 'Europe/Warsaw' );
+            foreach ( Email_Countdown_Timer_Config::TIMING_DEFAULTS as $field => $default ) {
+                $defaults[ $field ] = $timers[ $original ][ $field ] ?? $default;
+            }
+            $defaults['coupon_id'] = $timers[ $original ]['coupon_id'] ?? 0;
         }
         foreach ( $defaults as $key => $default ) {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above; reject malformed typed input before normalization.
@@ -382,10 +387,14 @@ final class Email_Countdown_Timer_Admin {
                 $errors['tz'] = __( 'Enter a valid time zone, for example Europe/Warsaw.', 'tickloom-countdown-timers' );
             }
             if ( ! isset( $errors['tz'] ) ) {
+                $timing_field = array( 'repeat' => 'repeat_every_days', 'dates' => 'deadline_list', 'sent' => 'duration_minutes', 'evergreen' => 'duration_minutes' );
+                $invalid_timing_field = $timing_field[ $data['schedule_mode'] ] ?? 'schedule_mode';
                 try {
+                    Email_Countdown_Timer_Config::timing( $data );
+                    $invalid_timing_field = 'deadline';
                     Email_Countdown_Timer_Config::deadline( $data );
                 } catch ( InvalidArgumentException $exception ) {
-                    $errors['deadline'] = $exception->getMessage();
+                    $errors[ $invalid_timing_field ] = $exception->getMessage();
                 }
             }
             if ( array_key_exists( 'expiry_image_id', $data ) ) {
@@ -397,6 +406,24 @@ final class Email_Countdown_Timer_Admin {
                 } catch ( InvalidArgumentException $exception ) {
                     $errors['expiry_image_id'] = __( 'Use a whole attachment ID, or 0 for no end image.', 'tickloom-countdown-timers' );
                 }
+            }
+            $coupon = (int) ( $data['coupon_id'] ?? 0 );
+            $old_coupon = (int) ( $timers[ $original ]['coupon_id'] ?? 0 );
+            if ( $coupon > 0 && ! in_array( $data['schedule_mode'], array( 'fixed', 'sent' ), true ) ) {
+                $errors['coupon_id'] = __( 'A WooCommerce coupon requires a fixed deadline or a planned send time.', 'tickloom-countdown-timers' );
+            }
+            // Removing a timer's rule never changes the WooCommerce coupon itself.
+            // Only a WooCommerce manager may attach it or change its linked timing.
+            $changed_timing = false;
+            foreach ( array( 'deadline', 'tz', 'schedule_mode', 'duration_minutes' ) as $key ) {
+                if ( ! $old_coupon ) break;
+                if ( (string) ( $data[ $key ] ?? '' ) !== (string) ( $timers[ $original ][ $key ] ?? Email_Countdown_Timer_Config::TIMING_DEFAULTS[ $key ] ?? '' ) ) {
+                    $changed_timing = true;
+                }
+            }
+            if ( $coupon > 0 && ( $coupon !== $old_coupon || ( $changed_timing && class_exists( 'WooCommerce' ) ) )
+                && ( ! current_user_can( 'manage_woocommerce' ) || 'shop_coupon' !== get_post_type( $coupon ) ) ) {
+                $errors['coupon_id'] = __( 'Choose an existing WooCommerce coupon you can manage.', 'tickloom-countdown-timers' );
             }
             try {
                 $normalized = Email_Countdown_Timer_Config::normalize( $data );
@@ -461,7 +488,9 @@ final class Email_Countdown_Timer_Admin {
             }
         }
         try {
-            ( new Email_Countdown_Timer_Renderer() )->measure( $config, Email_Countdown_Timer_Config::deadline( $config ), time() );
+            $now = time();
+            $deadline = Email_Countdown_Timer_Config::deadline( $config, $now );
+            ( new Email_Countdown_Timer_Renderer() )->measure( $config, $deadline, Email_Countdown_Timer_Config::snapshot_time( $config, $deadline, $now ) );
         } catch ( Throwable $error ) {
             $errors['font'] = __( 'This font, text and size combination cannot be rendered. Check the font and reduce text size or width. Maximum: 4000 by 1000 pixels and 400000 pixels total.', 'tickloom-countdown-timers' );
         }
@@ -588,6 +617,10 @@ final class Email_Countdown_Timer_Admin {
 
     public static function deadline_text( array $data ): string {
         try {
+            if ( 'evergreen' === ( $data['schedule_mode'] ?? '' ) ) {
+                /* translators: %d: duration in minutes. */
+                return sprintf( __( '%d minutes per browser', 'tickloom-countdown-timers' ), (int) $data['duration_minutes'] );
+            }
             $timestamp = Email_Countdown_Timer_Config::deadline( $data );
             $data['tz'] = Email_Countdown_Timer_Config::text( $data, 'tz', 'Europe/Warsaw' );
             $utc = new DateTimeImmutable( '@' . $timestamp );

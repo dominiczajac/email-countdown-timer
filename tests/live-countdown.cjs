@@ -6,18 +6,19 @@ const vm = require('node:vm');
 const code = fs.readFileSync('assets/live-countdown.js', 'utf8');
 let checks = 0;
 function check(value, name) { assert.ok(value, name); checks++; }
-function harness({ remaining = 90061, reduced = false, loading = false, end = '', count = 1, rawDeadline, hideDays = false } = {}) {
+function harness({ remaining = 90061, reduced = false, loading = false, end = '', count = 1, rawDeadline, hideDays = false, schedule = '', header = '', duration = 0, storage = new Map() } = {}) {
     let now = 2000000000000, next = 0;
-    const events = {}, mediaEvents = {}, timers = new Map(), images = [];
+    const events = {}, mediaEvents = {}, timers = new Map(), images = [], requests = [];
     const roots = Array.from({ length: count }, () => {
         const values = Object.fromEntries(['d', 'h', 'm', 's'].map(unit => [unit, { textContent: '99', style: { setProperty() {} }, parentElement: { hidden: false }, getAttribute: () => unit }]));
         const classes = new Set();
         const digits = { hidden: false, classes, classList: { toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); } }, querySelector: () => values.d, querySelectorAll: () => Object.values(values) };
         const cachedControl = { removed: false, remove() { this.removed = true; } };
         const stage = { children: [], appendChild(image) { this.children.push(image); } };
-        return { values, digits, cachedControl, stage,
-            getAttribute(name) { return { 'data-ecd-deadline': rawDeadline === undefined ? String(now / 1000 + remaining) : rawDeadline, 'data-ecd-hide-days': hideDays ? '1' : '0', 'data-ecd-end-image': end, 'aria-label': 'Saved alt' }[name]; },
-            querySelector(selector) { return { '.ecd-live__digits': digits, '.ecd-live__controls': cachedControl, '.ecd-live__stage': stage }[selector]; }
+        const time = {}, localDeadline = { hidden: true, querySelector: () => time }, note = { hidden: false };
+        return { values, digits, cachedControl, stage, time, localDeadline, note,
+            getAttribute(name) { return { 'data-ecd-deadline': rawDeadline === undefined ? String(now / 1000 + remaining) : rawDeadline, 'data-ecd-hide-days': hideDays ? '1' : '0', 'data-ecd-end-image': end, 'data-ecd-schedule-url': schedule, 'data-ecd-duration': String(duration), 'data-ecd-storage': 'tickloom-ect:test', 'aria-label': 'Saved alt' }[name]; },
+            querySelector(selector) { return { '.ecd-live__digits': digits, '.ecd-live__controls': cachedControl, '.ecd-live__stage': stage, '[data-ecd-local-deadline]': localDeadline, '[data-ecd-start-note]': note }[selector]; }
         };
     });
     const document = { visibilityState: 'visible', readyState: loading ? 'loading' : 'complete', baseURI: 'https://example.test/', querySelectorAll: () => roots,
@@ -26,10 +27,14 @@ function harness({ remaining = 90061, reduced = false, loading = false, end = ''
     };
     const media = { matches: reduced, addEventListener(name, fn) { mediaEvents[name] = fn; } };
     const window = { matchMedia: () => media };
-    const context = vm.createContext({ window, document, URL, Date: { now: () => now }, setTimeout(fn, delay) { const id = ++next; timers.set(id, { fn, delay }); return id; }, clearTimeout(id) { timers.delete(id); } });
+    class Clock extends Date { static now() { return now; } }
+    const context = vm.createContext({ window, document, URL, location: { origin: 'https://example.test' },
+        localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+        fetch: async (url, options) => { requests.push([url, options]); return { headers: new Headers({ 'X-Email-Countdown-Schedule': header }) }; },
+        Date: Clock, setTimeout(fn, delay) { const id = ++next; timers.set(id, { fn, delay }); return id; }, clearTimeout(id) { timers.delete(id); } });
     const execute = () => vm.runInContext(code, context);
     execute();
-    return { roots, timers, images, events, document, execute,
+    return { roots, timers, images, events, document, execute, requests,
         fire(name) { (events[name] || []).forEach(fn => fn()); },
         advance(ms) { now += ms; const due = [...timers.values()]; timers.clear(); due.forEach(t => t.fn()); },
         visibility(state) { document.visibilityState = state; (events.visibilitychange || []).forEach(fn => fn()); },
@@ -93,4 +98,32 @@ for (const rawDeadline of ['', 'NaN', 'Infinity', '1e3', '9007199254740992']) {
     const invalid = harness({ rawDeadline });
     check(invalid.timers.size === 0 && invalid.roots[0].values.s.textContent === '99', 'malformed deadline remains an unenhanced snapshot: ' + rawDeadline);
 }
-console.log(`LIVE COUNTDOWN DOUBLES PASS: ${checks} assertions`);
+const storage = new Map();
+const evergreen = harness({ duration: 60, storage });
+const local = evergreen.roots[0];
+check(!local.localDeadline.hidden && local.note.hidden && Date.parse(local.time.dateTime) === 2000000060000,
+    'evergreen exposes the locally initialized expiry without announcing changing digits');
+evergreen.advance(10000);
+check(Date.parse(local.time.dateTime) === 2000000060000 && harness({ duration: 60, storage }).roots[0].time.dateTime === local.time.dateTime,
+    'the accessible expiry remains stable during ticks and after a reload');
+const forged = harness({ duration: 60, end: '/?ecd_action=render&ecd=example&mode=end', storage: new Map([['tickloom-ect:test', '9007199254740990']]) });
+forged.visibility('hidden'); forged.visibility('visible');
+check(forged.roots[0].localDeadline.hidden && !forged.roots[0].note.hidden && forged.timers.size === 0 && forged.images.length === 0,
+    'an invalid stored timestamp keeps the inactive snapshot without showing an expiry image');
+(async () => {
+    const schedule = '/?ecd_action=render&ecd=example&mode=static';
+    const flush = () => new Promise(resolve => setImmediate(resolve));
+    const rolling = harness({ remaining: 1, schedule, header: '2000000010|2033-05-18T03:33:30+00:00|2033-05-18 (UTC)|1|2000000003' });
+    rolling.advance(2000);
+    await flush();
+    check(rolling.requests.length === 1 && rolling.requests[0][1].method === 'HEAD'
+        && rolling.requests[0][1].credentials === 'omit' && rolling.roots[0].values.s.textContent === '07', 'renew via existing image HEAD and use the server clock');
+    const failure = harness({ remaining: 1, schedule, end: '/?ecd_action=render&ecd=example&mode=end' });
+    for (let index = 0; index < 5; index++) {
+        failure.advance(16000);
+        await flush();
+    }
+    check(failure.requests.length === 4 && failure.timers.size === 0 && failure.images.length === 0,
+        'outages stop renewing without prematurely showing a recurring campaign’s expiry image');
+    console.log(`LIVE COUNTDOWN DOUBLES PASS: ${checks} assertions`);
+})().catch(error => { console.error(error); process.exitCode = 1; });

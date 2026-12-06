@@ -1,21 +1,25 @@
 === Tickloom Countdown Timers ===
 Contributors: ddoomm
-Tags: countdown, email, timer, gif
+Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.9.10
+Stable tag: 12.10.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Create one countdown in WordPress and use it in emails and on websites. No external account required.
+Self-host animated email countdown GIFs and expiry images in WordPress, with live timers for websites.
 
 == Description ==
+
+Serve animated countdown GIFs and an optional expiry image from your own WordPress site. Paste the image into email, or use a live block or iframe on the web. No external account is required.
 
 **Features**
 
 * Block editor previews and external website iframes.
-* Required timer names, internal IDs, deadlines and time zones.
+* Named timers and time zones.
+* Recurring deadlines, deadline lists, website evergreen and planned email send times.
+* Optional WooCommerce coupon expiry for fixed and planned-send timers.
 * 60 one-second GIF frames when animation requirements are met.
 * Custom colors, labels, sizes, five local font faces and local TTF/OTF files.
 * Optional, proportionally fitted image after expiry.
@@ -33,6 +37,8 @@ Use a public HTTPS image URL. Email clients/proxies may block, prefetch or cache
 **Privacy**
 
 Tickloom adds no visitor analytics, individual open counters, tracking cookies, fingerprinting or developer telemetry. Settings, media IDs, uninstall preference, font-copy ownership and temporary image/glyph caches stay local. It does not send email or contact Google Fonts.
+
+Evergreen saves its deadline in the visitor’s browser without sending it to the server.
 
 Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs. Privacy Policy Guide text needs your review.
 
@@ -54,10 +60,10 @@ Switching from an earlier version? Back up data and fonts, deactivate the old pl
 Insert Tickloom Countdown Timers and select a timer. Use Refresh campaigns after creating timers in another tab. Image is the default. Live text ticks locally. Live text and iframes show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
 
 = Does the timer start separately for each recipient? =
-Each campaign has one shared, fixed deadline. It does not identify recipients, maintain individual sessions or count email opens.
+Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, the timer cannot start. For email, set the planned send time and a duration shared by all recipients. The GIF cannot read actual delivery times.
 
 = How does the image after expiry work? =
-Choose a local expiry image and save. End-only URLs are public before expiry. New expired requests and GIF frames crossing the deadline use it. JPEG/PNG/GIF/WebP only: max 4 MiB, 4096px per side, 4 million pixels. Output is re-encoded and fitted proportionally; animated sources use frame one. SVG, remote files, symlinks and restricted media are rejected. Attachment/immediate-parent passwords prevent publication regardless of viewer cookies. Missing/restricted images use zeros. Media is never deleted. Previously downloaded/cached images cannot be revoked or refreshed.
+Use a local JPEG, PNG, GIF or WebP up to 4 MiB, 4 million pixels and 4096px per side. SVG, remote, symlink and private media are rejected. Missing images show zeros. End-image URLs are public before expiry. Downloaded images do not refresh.
 
 = Why is the GIF not animated? =
 Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client animation and image-blocking preferences still apply.
@@ -77,13 +83,7 @@ Font files may be publicly downloadable. Data Settings > Font File Access can ad
 When necessary, exclude tickloom-countdown-timers/assets/countdown.js from delayed JavaScript and email-countdown-timer-image from lazy loading. Bypass page/edge caching and image conversion for ecd_action=render. Keep ordinary page optimization enabled. [Optimizer guidance](https://github.com/dominiczajac/email-countdown-timer/blob/main/docs/OPTIMIZATION-COMPATIBILITY.md).
 
 = Troubleshooting: the image is missing or stale behind Cloudflare =
-Create a Cache Rule scoped to your hostname and the render query parameter. Replace example.com with your public image hostname:
-
-(http.host eq "example.com" and any(http.request.uri.args["ecd_action"][*] eq "render"))
-
-Set Cache eligibility to Bypass cache and place this exception after conflicting forced-cache rules. Purge old timer responses and retain the ecd and mode parameters. Do not bypass caching for the entire homepage or every page containing a timer.
-
-Check that repeated GETs return an actual image with no-store/no-transform and a cache status of DYNAMIC or BYPASS. Live Cloudflare settings are site-specific and were not tested.
+Bypass cache and image conversion only for your hostname and requests with `ecd_action=render` or `ecd_action=frame`. Keep the timer parameters and the rest of the site cached. Purge old timer responses and confirm new requests return the expected image and `no-store`.
 
 = Which other plugins and email applications were tested? =
 Named cache, builder, commerce, theme and multisite profiles have [versioned reports](https://github.com/dominiczajac/email-countdown-timer/issues/20), including retained failures. Paid optimizers, Cloudflare zones and real sender/client delivery remain unverified. Local Thunderbird tests covered image blocking, playback and expiry. Test your sender/clients and retain a visible deadline.
@@ -101,6 +101,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.10.0 =
+* Add evergreen, recurring, date-list and planned-send timers, plus WooCommerce coupon expiry.
 
 = 12.9.10 =
 * Clarify the accepted HEX color formats.

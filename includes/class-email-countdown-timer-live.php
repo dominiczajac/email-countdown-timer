@@ -16,6 +16,14 @@ final class Email_Countdown_Timer_Live {
         wp_enqueue_script( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
         wp_enqueue_style( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
         $remaining = max( 0, $deadline - time() );
+        $mode = $config['schedule_mode'] ?? 'fixed';
+        $not_before = 'sent' === $mode ? $deadline - $config['duration_minutes'] * 60 : 0;
+        if ( $not_before ) $remaining = min( $remaining, $config['duration_minutes'] * 60 );
+        $evergreen = 'evergreen' === $mode;
+        $state_url = in_array( $mode, array( 'repeat', 'dates' ), true ) ? add_query_arg(
+            array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'static' ), home_url( '/' )
+        ) : '';
+        $rollover = $state_url && Email_Countdown_Timer_Config::deadline( $config, $deadline ) > $deadline;
         // Match the image: omit days only below 24 hours, without adding days to hours.
         $values = array( 'd' => intdiv( $remaining, 86400 ), 'h' => intdiv( $remaining % 86400, 3600 ), 'm' => intdiv( $remaining % 3600, 60 ), 's' => $remaining % 60 );
         $omit_days = $config['hide_days'] && 0 === $values['d'];
@@ -26,7 +34,14 @@ final class Email_Countdown_Timer_Live {
         $style = '--ecd-bg:' . $config['bg'] . ';--ecd-digit:' . $config['dc'] . ';--ecd-label:' . $config['lc'] . ';';
         ob_start();
         ?>
-        <div class="ecd-live" role="group" aria-label="<?php echo esc_attr( $alt ); ?>" style="<?php echo esc_attr( $style ); ?>" data-ecd-hide-days="<?php echo esc_attr( (string) $config['hide_days'] ); ?>" data-ecd-deadline="<?php echo esc_attr( (string) $deadline ); ?>" data-ecd-end-image="<?php echo esc_url( $end_url ); ?>">
+        <div class="ecd-live" role="group" aria-label="<?php echo esc_attr( $alt ); ?>" style="<?php echo esc_attr( $style ); ?>" data-ecd-hide-days="<?php echo esc_attr( (string) $config['hide_days'] ); ?>" data-ecd-deadline="<?php echo esc_attr( (string) $deadline ); ?>" data-ecd-end-image="<?php echo esc_url( $end_url ); ?>"
+            <?php if ( $evergreen ) : ?>
+                data-ecd-duration="<?php echo esc_attr( (string) ( $config['duration_minutes'] * 60 ) ); ?>" data-ecd-storage="<?php echo esc_attr( 'tickloom-ect:' . hash( 'sha256', home_url( '/' ) . '|' . $id . '|' . $config['duration_minutes'] ) ); ?>"
+            <?php elseif ( $rollover ) : ?>
+                data-ecd-schedule-url="<?php echo esc_url( $state_url ); ?>"
+            <?php elseif ( $not_before ) : ?>
+                data-ecd-not-before="<?php echo esc_attr( (string) $not_before ); ?>"
+            <?php endif; ?>>
             <div class="ecd-live__stage">
                 <div class="ecd-live__digits<?php echo $omit_days ? ' ecd-live__digits--three' : ''; ?>" aria-hidden="true">
                     <?php foreach ( $values as $unit => $value ) : ?>
@@ -39,8 +54,13 @@ final class Email_Countdown_Timer_Live {
                     <?php endforeach; ?>
                 </div>
             </div>
-            <p class="ecd-live__deadline"><?php echo esc_html__( 'Deadline:', 'tickloom-countdown-timers' ); ?> <time datetime="<?php echo esc_attr( $date->format( DATE_ATOM ) ); ?>"><?php echo esc_html( $date->format( 'Y-m-d H:i:s P' ) . ' (' . $config['tz'] . ')' ); ?></time></p>
-            <p class="ecd-live__help"><?php echo esc_html__( 'Without JavaScript, these digits are a snapshot. Use the deadline above for the exact end time.', 'tickloom-countdown-timers' ); ?></p>
+            <?php if ( $evergreen ) : ?>
+                <p class="ecd-live__deadline" data-ecd-start-note><?php echo esc_html__( 'The timer starts in this browser when local storage and JavaScript are available.', 'tickloom-countdown-timers' ); ?></p>
+                <p class="ecd-live__deadline" data-ecd-local-deadline hidden><?php echo esc_html__( 'Deadline:', 'tickloom-countdown-timers' ); ?> <time></time></p>
+            <?php else : ?>
+                <p class="ecd-live__deadline"><?php echo esc_html__( 'Deadline:', 'tickloom-countdown-timers' ); ?> <time datetime="<?php echo esc_attr( $date->format( DATE_ATOM ) ); ?>"><?php echo esc_html( $date->format( 'Y-m-d H:i:s P' ) . ' (' . $config['tz'] . ')' ); ?></time></p>
+                <p class="ecd-live__help"><?php echo esc_html__( 'Without JavaScript, these digits are a snapshot. Use the deadline above for the exact end time.', 'tickloom-countdown-timers' ); ?></p>
+            <?php endif; ?>
         </div>
         <?php
         return (string) ob_get_clean();

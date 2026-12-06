@@ -2,6 +2,7 @@
 /** Validation shared by admin writes and public rendering. */
 if (!defined('ABSPATH')) exit;
 final class Email_Countdown_Timer_Config {
+    public const TIMING_DEFAULTS = ['schedule_mode'=>'fixed', 'repeat_every_days'=>7, 'deadline_list'=>'', 'duration_minutes'=>60];
     private static function invalid(string $message): never {
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain internal exception; the controller escapes messages once at wp_die, while image requests return only a fixed error PNG.
         throw new InvalidArgumentException($message);
@@ -58,6 +59,7 @@ final class Email_Countdown_Timer_Config {
             if (strlen($c[$key]) > 256) self::invalid(__('Label is too long (maximum 256 bytes).', 'tickloom-countdown-timers'));
         }
         if ($c['tz'] === '') $c['tz'] = 'Europe/Warsaw';
+        $c += self::timing($input);
         self::deadline($c);
         // Reject traversal, including a symlink escaping the font directory. Missing fonts retain the legacy fallback.
         if ($c['font'] !== '' && !Email_Countdown_Timer_Fonts::is_bundled($c['font']) && (basename($c['font']) !== $c['font'] || strpos($c['font'], '\\') !== false ||
@@ -77,26 +79,98 @@ final class Email_Countdown_Timer_Config {
             try { $c['expiry_image_id'] = Email_Countdown_Timer_End_Image::id($input['expiry_image_id']); }
             catch (InvalidArgumentException $e) { self::invalid(__('Choose a valid end image attachment ID.', 'tickloom-countdown-timers')); }
         }
+        if (array_key_exists('coupon_id', $input) && self::text($input, 'coupon_id') !== '' && self::text($input, 'coupon_id') !== '0') {
+            $coupon = filter_var(self::text($input, 'coupon_id'), FILTER_VALIDATE_INT);
+            if ($coupon === false || $coupon < 1 || !in_array($c['schedule_mode'] ?? 'fixed', ['fixed','sent'], true)) {
+                self::invalid(__('A WooCommerce coupon requires a fixed deadline or a planned send time and a valid coupon ID.', 'tickloom-countdown-timers'));
+            }
+            $c['coupon_id'] = $coupon;
+        }
         return $c;
     }
     public static function alt(array $config, string $fallback): string {
         return array_key_exists('alt', $config) && is_string($config['alt']) && strlen($config['alt']) <= 1000
             ? sanitize_text_field($config['alt']) : $fallback;
     }
-    public static function deadline(array $c): int {
-        $text = self::text($c, 'deadline');
+    /** Keep fixed timer records compatible and store only the selected timing mode. */
+    public static function timing(array $input): array {
+        if (isset($input['schedule_mode']) && !is_string($input['schedule_mode'])) {
+            self::invalid(__('Choose one of the available timing modes.', 'tickloom-countdown-timers'));
+        }
+        $mode = self::text($input, 'schedule_mode', 'fixed');
+        if ($mode === 'fixed') return [];
+        if (!in_array($mode, ['repeat', 'dates', 'evergreen', 'sent'], true)) {
+            self::invalid(__('Choose one of the available timing modes.', 'tickloom-countdown-timers'));
+        }
+        $timing = ['schedule_mode'=>$mode];
+        if ($mode === 'dates') {
+            $list = self::text($input, 'deadline_list');
+            if (strlen($list) > 1024 || substr_count($list, ',') >= 32) {
+                self::invalid(__('Enter up to 32 dates separated by commas.', 'tickloom-countdown-timers'));
+            }
+            $dates = [];
+            $zone = self::text($input, 'tz') ?: 'Europe/Warsaw';
+            foreach (array_map('trim', explode(',', $list)) as $date) {
+                $dates[self::local_date($date, $zone)->getTimestamp()] ??= $date;
+            }
+            return $timing + ['deadline_list'=>implode(', ', $dates)];
+        }
+        $key = $mode === 'repeat' ? 'repeat_every_days' : 'duration_minutes';
+        $limit = $mode === 'repeat' ? 365 : 43200;
+        $amount = filter_var(self::text($input, $key), FILTER_VALIDATE_INT);
+        if ($amount === false || $amount < 1 || $amount > $limit) {
+            self::invalid($mode === 'repeat'
+                ? __('Choose an interval of 1 to 365 calendar days.', 'tickloom-countdown-timers')
+                : __('Choose a duration of 1 to 43200 minutes.', 'tickloom-countdown-timers'));
+        }
+        return $timing + [$key=>$amount];
+    }
+
+    public static function deadline(array $c, ?int $now = null): int {
+        $now ??= time();
+        $zone = self::text($c, 'tz') ?: 'Europe/Warsaw';
+        $mode = self::text($c, 'schedule_mode', 'fixed');
+        if ($mode === 'evergreen') return $now + (int) self::text($c, 'duration_minutes') * 60;
+        if ($mode === 'dates') {
+            $dates = array_map(static fn(string $value): int => self::local_date(trim($value), $zone)->getTimestamp(),
+                explode(',', self::text($c, 'deadline_list')));
+            sort($dates, SORT_NUMERIC);
+            foreach ($dates as $date) {
+                if ($date > $now) return $date;
+            }
+            return end($dates);
+        }
+        $anchor = self::local_date(self::text($c, 'deadline'), $zone);
+        $stamp = $anchor->getTimestamp();
+        if ($mode === 'sent') return $stamp + (int) self::text($c, 'duration_minutes') * 60;
+        if ($mode !== 'repeat' || $now < $stamp) return $stamp;
+        $interval = (int) self::text($c, 'repeat_every_days');
+        if ($interval < 1 || $interval > 365) self::invalid(__('Choose an interval of 1 to 365 calendar days.', 'tickloom-countdown-timers'));
+        $today = (new DateTimeImmutable('@'.$now))->setTimezone($anchor->getTimezone());
+        $days = (int) $anchor->setTime(12, 0)->diff($today->setTime(12, 0))->days;
+        $offset = intdiv($days, $interval) * $interval;
+        $candidate = $anchor->modify('+'.$offset.' days')->getTimestamp();
+        return $candidate > $now ? $candidate : $anchor->modify('+'.($offset+$interval).' days')->getTimestamp();
+    }
+
+    public static function snapshot_time(array $config, int $deadline, int $now): int {
+        return ($config['schedule_mode'] ?? '') === 'sent'
+            ? max($now, $deadline - (int) $config['duration_minutes'] * 60) : $now;
+    }
+
+    private static function local_date(string $text, string $zone): DateTimeImmutable {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?$/D', $text)) {
             self::invalid(__('Enter a specific deadline date and time.', 'tickloom-countdown-timers'));
         }
         try {
-            $tz = new DateTimeZone(self::text($c, 'tz', 'Europe/Warsaw'));
+            $tz = new DateTimeZone($zone);
             $format = strlen($text) === 16 ? '!Y-m-d H:i' : '!Y-m-d H:i:s';
             $dt = DateTimeImmutable::createFromFormat($format, str_replace('T', ' ', $text), $tz);
             $errors = DateTimeImmutable::getLastErrors();
             if ($dt === false || ($errors !== false && ($errors['warning_count'] || $errors['error_count']))) {
                 self::invalid(__('Invalid date.', 'tickloom-countdown-timers'));
             }
-            return $dt->getTimestamp();
+            return $dt;
         } catch (Exception $e) {
             self::invalid(__('Invalid date or time zone.', 'tickloom-countdown-timers'));
         }
