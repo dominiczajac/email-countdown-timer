@@ -18,6 +18,7 @@ Serve animated countdown GIFs and an optional expiry image from your own WordPre
 
 * Block editor previews and external website iframes.
 * Required timer names, internal IDs, deadlines and time zones.
+* Recurring deadlines, deadline lists, website evergreen and planned email send times.
 * 60 one-second GIF frames when animation requirements are met.
 * Custom colors, labels, sizes, five local font faces and local TTF/OTF files.
 * Optional, proportionally fitted image after expiry.
@@ -35,6 +36,8 @@ Use a public HTTPS image URL. Email clients/proxies may block, prefetch or cache
 **Privacy**
 
 Tickloom adds no visitor analytics, individual open counters, tracking cookies, fingerprinting or developer telemetry. Settings, media IDs, uninstall preference, font-copy ownership and temporary image/glyph caches stay local. It does not send email or contact Google Fonts.
+
+An evergreen website timer saves its deadline in the visitor’s browser. It sends no visitor ID or deadline to the server.
 
 Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs. Privacy Policy Guide text needs your review.
 

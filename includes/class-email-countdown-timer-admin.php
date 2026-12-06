@@ -87,7 +87,8 @@ final class Email_Countdown_Timer_Admin {
         return array( 'deadline' => wp_date( 'Y-12-31\T23:59:59' ), 'tz' => $new_timer ? wp_timezone_string() : 'Europe/Warsaw',
             'bg' => '#FFFFFF', 'dc' => '#000000', 'lc' => '#666666', 'font' => $included ? Email_Countdown_Timer_Fonts::BUNDLED_CHOICE : '',
             'size_digit' => 40, 'size_label' => 12, 'fixed_width' => 0, 'hide_days' => 0,
-            'label_d' => 'Days', 'label_h' => 'Hours', 'label_m' => 'Minutes', 'label_s' => 'Seconds', 'alt' => 'Countdown', 'expiry_image_id' => 0 );
+            'label_d' => 'Days', 'label_h' => 'Hours', 'label_m' => 'Minutes', 'label_s' => 'Seconds', 'alt' => 'Countdown', 'expiry_image_id' => 0 )
+            + Email_Countdown_Timer_Config::TIMING_DEFAULTS + array( 'coupon_id' => 0 );
     }
 
     /** Code-owned styles, shared by quick creation and explicit editor buttons. */
@@ -271,6 +272,10 @@ final class Email_Countdown_Timer_Admin {
         // Missing fields in old edit forms keep that campaign's interpretation.
         if ( '' !== $original ) {
             $defaults['tz'] = Email_Countdown_Timer_Config::text( $timers[ $original ] ?? array(), 'tz', 'Europe/Warsaw' );
+            foreach ( Email_Countdown_Timer_Config::TIMING_DEFAULTS as $field => $default ) {
+                $defaults[ $field ] = $timers[ $original ][ $field ] ?? $default;
+            }
+            $defaults['coupon_id'] = $timers[ $original ]['coupon_id'] ?? 0;
         }
         foreach ( $defaults as $key => $default ) {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above; reject malformed typed input before normalization.
@@ -383,9 +388,10 @@ final class Email_Countdown_Timer_Admin {
             }
             if ( ! isset( $errors['tz'] ) ) {
                 try {
+                    Email_Countdown_Timer_Config::timing( $data );
                     Email_Countdown_Timer_Config::deadline( $data );
                 } catch ( InvalidArgumentException $exception ) {
-                    $errors['deadline'] = $exception->getMessage();
+                    $errors['fixed' === $data['schedule_mode'] ? 'deadline' : 'schedule_mode'] = $exception->getMessage();
                 }
             }
             if ( array_key_exists( 'expiry_image_id', $data ) ) {
@@ -397,6 +403,12 @@ final class Email_Countdown_Timer_Admin {
                 } catch ( InvalidArgumentException $exception ) {
                     $errors['expiry_image_id'] = __( 'Use a whole attachment ID, or 0 for no end image.', 'tickloom-countdown-timers' );
                 }
+            }
+            $coupon = (int) ( $data['coupon_id'] ?? 0 );
+            $old_coupon = (int) ( $timers[ $original ]['coupon_id'] ?? 0 );
+            if ( $coupon !== $old_coupon && ( ! current_user_can( 'manage_woocommerce' )
+                || ( $coupon > 0 && 'shop_coupon' !== get_post_type( $coupon ) ) ) ) {
+                $errors['coupon_id'] = __( 'Choose an existing WooCommerce coupon you can manage.', 'tickloom-countdown-timers' );
             }
             try {
                 $normalized = Email_Countdown_Timer_Config::normalize( $data );
@@ -588,6 +600,10 @@ final class Email_Countdown_Timer_Admin {
 
     public static function deadline_text( array $data ): string {
         try {
+            if ( 'evergreen' === ( $data['schedule_mode'] ?? '' ) ) {
+                /* translators: %d: duration in minutes. */
+                return sprintf( __( '%d minutes per browser', 'tickloom-countdown-timers' ), (int) $data['duration_minutes'] );
+            }
             $timestamp = Email_Countdown_Timer_Config::deadline( $data );
             $data['tz'] = Email_Countdown_Timer_Config::text( $data, 'tz', 'Europe/Warsaw' );
             $utc = new DateTimeImmutable( '@' . $timestamp );

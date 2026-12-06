@@ -16,12 +16,21 @@
             var image = new Image(); image.onload = function () { sprite.image = image; resolve(); }; image.onerror = reject; image.src = sprite.uri;
         });
     }
-    function remaining() { return Math.max(0, data.deadline - Math.floor(Date.now() / 1000)); }
+    var started = performance.now();
+    function remaining() {
+        if (data.rollover) return Math.max(0, data.deadline - data.serverNow - Math.floor((performance.now() - started) / 1000));
+        return Math.max(0, data.deadline - Math.floor(Date.now() / 1000));
+    }
     function draw() {
         clearTimeout(timer); timer = null;
         if (document.visibilityState === 'hidden' || (drawn && paused())) return;
         var firstDraw = !drawn;
         var left = remaining(), values = [Math.floor(left / 86400), Math.floor(left % 86400 / 3600), Math.floor(left % 3600 / 60), left % 60];
+        if (left === 0 && data.rollover && !paused()) {
+            // The new occurrence can change the number of day digits and sprite layout.
+            window.location.reload();
+            return;
+        }
         canvas.dataset.remaining = String(left);
         if (left === 0 && data.end && !ended) {
             ended = true;

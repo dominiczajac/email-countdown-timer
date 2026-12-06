@@ -19,6 +19,9 @@ class Email_Countdown_Timer_Plugin {
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
         add_action('init', [$this, 'listenForImageRequest']);
         add_shortcode(self::SHORTCODE, [$this, 'renderShortcode']);
+        add_action('plugins_loaded', function (): void {
+            if (class_exists('WooCommerce')) add_filter('woocommerce_coupon_is_valid', [$this, 'validCoupon'], 20, 2);
+        });
         // Retain saved embeds during upgrades and defer to an existing handler.
         if (!shortcode_exists('ecd_timer')) add_shortcode('ecd_timer', [$this, 'renderShortcode']);
     }
@@ -40,6 +43,21 @@ class Email_Countdown_Timer_Plugin {
     private function getTimers(): array {
         $timers = get_option(self::OPTION_KEY, []);
         return is_array($timers) ? array_filter($timers, 'is_array') : [];
+    }
+    /** Enforce the linked deadline on WooCommerce's server-side validation path. */
+    public function validCoupon(bool $valid, \WC_Coupon $coupon): bool {
+        if (!$valid) return false;
+        $id = $coupon->get_id();
+        $now = time();
+        foreach ($this->getTimers() as $timer) {
+            if (!$id || (int) Email_Countdown_Timer_Config::text($timer, 'coupon_id') !== $id) continue;
+            try {
+                if ($now >= Email_Countdown_Timer_Config::deadline($timer, $now)) return false;
+            } catch (InvalidArgumentException $error) {
+                return false;
+            }
+        }
+        return true;
     }
     public function handleFormSave(): void {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Selects a handler; capability, POST and nonce are checked before saving.
@@ -74,6 +92,11 @@ class Email_Countdown_Timer_Plugin {
         $id = Email_Countdown_Timer_Config::id(Email_Countdown_Timer_Config::text($a, 'id'));
         if ($id === '') return '';
         $timers = $this->getTimers();
+        $schedule = $timers[$id]['schedule_mode'] ?? 'fixed';
+        if (in_array($schedule, ['evergreen', 'repeat', 'dates'], true)) {
+            require_once __DIR__.'/class-email-countdown-timer-live.php';
+            return Email_Countdown_Timer_Live::render($id, $timers[$id]);
+        }
         $alt = Email_Countdown_Timer_Config::alt($timers[$id] ?? [], __('Countdown', 'tickloom-countdown-timers'));
         $base = add_query_arg(['ecd_action'=>'render', 'ecd'=>$id, 'mode'=>'anim'], home_url('/'));
         wp_enqueue_script('ecd-refresh', plugins_url('assets/countdown.js', EMAIL_COUNTDOWN_TIMER_FILE), [], self::VERSION, true);
@@ -144,7 +167,28 @@ class Email_Countdown_Timer_Plugin {
         if (!function_exists('imagecreatetruecolor')) { $this->pixel(503, $head); return; }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only image endpoint; values are normalized, no user session or state change.
         $mode = isset($_GET['mode']) && is_string($_GET['mode']) ? sanitize_text_field(wp_unslash($_GET['mode'])) : '';
+        if ($mode === 'deadline') {
+            nocache_headers();
+            header('Cache-Control: private, no-store, max-age=0');
+            if ($head) {
+                header('Content-Type: application/json; charset=UTF-8');
+                return;
+            }
+            $schedule = $config['schedule_mode'] ?? 'fixed';
+            if (!in_array($schedule, ['repeat', 'dates'], true)) {
+                wp_send_json(['deadline'=>null], 404);
+            }
+            $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
+            $date = (new DateTimeImmutable('@'.$deadline))->setTimezone(new DateTimeZone($config['tz']));
+            wp_send_json(['deadline'=>$deadline, 'iso'=>$date->format(DATE_ATOM),
+                'label'=>$date->format('Y-m-d H:i:s P').' ('.$config['tz'].')',
+                'rollover'=>Email_Countdown_Timer_Config::deadline($config, $deadline) > $deadline]);
+        }
         $endOnly = $mode === 'end';
+        if (!$endOnly && ($config['schedule_mode'] ?? '') === 'evergreen') {
+            $this->pixel(404, $head);
+            return;
+        }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Boolean presentation flag for public, read-only image requests.
         $transparent = ($endOnly || $mode === 'static') && isset($_GET['transparent']) && is_string($_GET['transparent']) && sanitize_text_field(wp_unslash($_GET['transparent'])) === '1';
         if ($transparent) $config['bg'] = null;
@@ -155,7 +199,7 @@ class Email_Countdown_Timer_Plugin {
         $accept = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_ACCEPT'])) : '';
         if ($fmt === 'png' && function_exists('imagewebp') && self::prefersWebp($accept)) $fmt = 'webp';
         if ($head) { $this->outputHeaders($fmt); return; }
-        $deadline = Email_Countdown_Timer_Config::deadline($config);
+        $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
         $fixedTime = $endOnly ? $deadline : $now;
         $now = $fixedTime ?? time();
         [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $now, $fmt);
@@ -172,6 +216,9 @@ class Email_Countdown_Timer_Plugin {
         try {
             // Another process may have filled the slot while this request waited.
             $renderNow = $fixedTime ?? time();
+            if (!$endOnly && in_array($config['schedule_mode'] ?? '', ['repeat', 'dates'], true)) {
+                $deadline = Email_Countdown_Timer_Config::deadline($config, $renderNow);
+            }
             [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $renderNow, $fmt);
             $blob = $this->cachedImage($key, $signature, $bucket, true);
             if ($blob === null) {

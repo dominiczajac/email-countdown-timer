@@ -1,4 +1,4 @@
-/* Opt-in local ticking. No polling, storage, font loading or repeating announcements. */
+/* Local ticking. Optional browser deadlines and a lookup at a recurring deadline. */
 (function () {
     'use strict';
     if (window.emailCountdownTimerLiveInstalled) return;
@@ -18,6 +18,56 @@
             var ended = false;
             var imageAttempted = false;
             var firstUpdate = true;
+            var duration = Number(root.getAttribute('data-ecd-duration'));
+            var storageKey = root.getAttribute('data-ecd-storage');
+            var scheduleUrl = root.getAttribute('data-ecd-schedule-url');
+            var checking = false;
+            var retryAfter = 0;
+            var initialized = false;
+
+            function evergreenDeadline(now) {
+                if (!storageKey || duration < 60 || duration > 2592000) return now;
+                try {
+                    var stored = localStorage.getItem(storageKey);
+                    if (stored === null) {
+                        localStorage.setItem(storageKey, String(now + duration));
+                        return now + duration;
+                    }
+                    var saved = Number(stored);
+                    return Number.isSafeInteger(saved) && saved <= now + duration ? saved : now;
+                } catch (error) {
+                    // Fail closed rather than restarting an offer on each visit.
+                    return now;
+                }
+            }
+
+            function nextDeadline() {
+                if (checking || Date.now() < retryAfter) return;
+                checking = true;
+                fetch(scheduleUrl, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('Deadline unavailable');
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        if (!Number.isSafeInteger(data.deadline) || typeof data.label !== 'string'
+                            || typeof data.iso !== 'string' || typeof data.rollover !== 'boolean') return;
+                        deadline = data.deadline;
+                        var time = root.querySelector('.ecd-live__deadline time');
+                        if (time) {
+                            time.dateTime = data.iso;
+                            time.textContent = data.label;
+                        }
+                        if (!data.rollover) scheduleUrl = '';
+                        firstUpdate = true;
+                    })
+                    .catch(function () {})
+                    .finally(function () {
+                        checking = false;
+                        retryAfter = Date.now() + 15000;
+                        update();
+                    });
+            }
 
             function endImage() {
                 var source = root.getAttribute('data-ecd-end-image');
@@ -47,6 +97,10 @@
                 clearTimeout(timeout);
                 timeout = null;
                 if (document.visibilityState === 'hidden') return;
+                if (!initialized) {
+                    initialized = true;
+                    if (duration) deadline = evergreenDeadline(Math.floor(Date.now() / 1000));
+                }
                 var paused = reduced && reduced.matches;
                 if (!paused || firstUpdate) {
                     firstUpdate = false;
@@ -62,9 +116,11 @@
                     if (day) day.parentElement.hidden = hideDays;
                     digits.classList.toggle('ecd-live__digits--three', hideDays);
                     ended = remaining === 0;
-                    if (ended) endImage();
+                    if (ended && scheduleUrl) nextDeadline();
+                    else if (ended) endImage();
                 }
                 if (!paused && !ended) timeout = setTimeout(update, 1000 - Date.now() % 1000);
+                else if (!paused && ended && scheduleUrl && !checking) timeout = setTimeout(update, Math.max(1000, retryAfter - Date.now()));
             }
 
             document.addEventListener('visibilitychange', update);

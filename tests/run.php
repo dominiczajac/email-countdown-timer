@@ -92,6 +92,22 @@ require __DIR__.'/accept-header.php';
 $base=ECD_Config::normalize(['deadline'=>'2027-12-31T23:59:59', 'label_d'=>'Dni', 'label_h'=>'Godz', 'label_m'=>'Min', 'label_s'=>'Sek']);
 ok($base['label_d']==='Dni' && $base['label_h']==='Godz' && $base['tz']==='Europe/Warsaw', 'saved legacy labels and time zone preserved');
 ok(ECD_Config::deadline($base)===(new DateTimeImmutable($base['deadline'], new DateTimeZone('Europe/Warsaw')))->getTimestamp(), 'timezone preserved');
+$warsaw = new DateTimeZone('Europe/Warsaw');
+$repeat = ECD_Config::normalize(['schedule_mode'=>'repeat','repeat_every_days'=>1,'deadline'=>'2027-03-27T18:00', 'tz'=>'Europe/Warsaw']);
+$repeatBoundary = (new DateTimeImmutable('2027-03-27 18:00', $warsaw))->getTimestamp();
+ok(ECD_Config::deadline($repeat, $repeatBoundary - 1) === $repeatBoundary, 'repeat holds until the exact boundary');
+ok(ECD_Config::deadline($repeat, $repeatBoundary) === $repeatBoundary + 23 * 3600, 'repeat preserves local time across the spring clock change');
+$dates = ECD_Config::normalize(['schedule_mode'=>'dates','deadline_list'=>'2027-02-02 18:00, 2027-01-15 18:00, 2027-02-02 18:00','tz'=>'UTC']);
+$first = (new DateTimeImmutable('2027-01-15T18:00:00Z'))->getTimestamp();
+$last = (new DateTimeImmutable('2027-02-02T18:00:00Z'))->getTimestamp();
+ok(ECD_Config::deadline($dates, $first - 1) === $first && ECD_Config::deadline($dates, $first) === $last, 'the next deadline is selected from an unordered date list');
+ok(ECD_Config::deadline($dates, $last + 1) === $last, 'a date list ends at its final deadline');
+ok(rejects(fn()=>ECD_Config::normalize(['schedule_mode'=>'dates','deadline_list'=>'2027-02-30 18:00'])) &&
+    rejects(fn()=>ECD_Config::normalize(['schedule_mode'=>'repeat','repeat_every_days'=>0])), 'invalid schedules are rejected');
+$forever = ECD_Config::normalize(['schedule_mode'=>'evergreen','duration_minutes'=>12]);
+ok(ECD_Config::deadline($forever, $first) === $first + 720, 'evergreen resolves a relative preview duration');
+$fromSend = ECD_Config::normalize(['schedule_mode'=>'sent','deadline'=>'2027-01-15 18:00','duration_minutes'=>45,'tz'=>'UTC']);
+ok(ECD_Config::deadline($fromSend, $last) === $first + 2700, 'send mode is calculated from the planned send time independently of opening');
 foreach (['2027-02-30T12:00', '+1 hour', '', '2027-12-31T99:00'] as $date) ok(rejects(fn()=>ECD_Config::normalize(['deadline'=>$date])), 'invalid date');
 foreach (['font'=>'../outside.ttf', 'fixed_width'=>1000000, 'size_digit'=>[], 'lc'=>'red', 'label_s'=>str_repeat('x',257), 'tz'=>'not/a-zone'] as $key=>$value) {
     ok(rejects(fn()=>ECD_Config::normalize(array_replace($base, [$key=>$value]))), 'reject '.$key);

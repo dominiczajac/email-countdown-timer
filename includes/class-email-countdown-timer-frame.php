@@ -52,7 +52,7 @@ final class Email_Countdown_Timer_Frame {
     }
 
     public static function payload( string $id, array $raw, ?int $now = null, bool $transparent = false ): array {
-        $c=Email_Countdown_Timer_Config::normalize($raw); $deadline=Email_Countdown_Timer_Config::deadline($c); $now=$now ?? time();
+        $c=Email_Countdown_Timer_Config::normalize($raw); $now=$now ?? time(); $deadline=Email_Countdown_Timer_Config::deadline($c,$now);
         if ( $transparent ) $c['bg'] = null;
         if(!function_exists('imagecreatetruecolor')) throw new RuntimeException('GD unavailable.');
         $renderer=new Email_Countdown_Timer_Renderer(); $box=$renderer->measure($c,$deadline,$now);
@@ -108,8 +108,9 @@ final class Email_Countdown_Timer_Frame {
     private static function cached_payload(string $id, array $raw, bool $transparent): array {
         require_once __DIR__.'/class-email-countdown-timer-render-lock.php';
         $c=Email_Countdown_Timer_Config::normalize($raw); unset($c['alt']);
-        $deadline=Email_Countdown_Timer_Config::deadline($c); $now=time(); $font=Email_Countdown_Timer_Config::fontPath($c['font']);
-        $signature=hash('sha256',serialize(array($c,$font,$font?filemtime($font):0,EMAIL_COUNTDOWN_TIMER_VERSION,max(2,strlen((string)intdiv(max(0,$deadline-$now),86400))),$now>=$deadline)));
+        $now=time(); $deadline=Email_Countdown_Timer_Config::deadline($c,$now); $font=Email_Countdown_Timer_Config::fontPath($c['font']);
+        $signature=hash('sha256',serialize(array($c,$font,$font?filemtime($font):0,EMAIL_COUNTDOWN_TIMER_VERSION,max(2,strlen((string)intdiv(max(0,$deadline-$now),86400))),$now>=$deadline,
+            ($c['schedule_mode']??'')==='evergreen'?0:$deadline)));
         $key='ecd_v1211_'.hash('sha256',$id.($transparent?'|frame-transparent':'|frame'));
         $entry=self::cache_entry($key);
         if(is_array($entry) && ($entry['signature']??'')===$signature && isset($entry['data'])) { header('X-Email-Countdown-Frame-Cache: hit'); return $entry['data']; }
@@ -133,6 +134,14 @@ final class Email_Countdown_Timer_Frame {
 
     public static function document( string $id, array $raw, bool $paused = false, bool $transparent = false ): string {
         $data=self::cached_payload($id,$raw,$transparent); $data['paused']=$paused;
+        $mode = $raw['schedule_mode'] ?? 'fixed';
+        if ( 'evergreen' === $mode ) {
+            // Sandboxed previews can show a sample but share no visitor storage.
+            $data['deadline'] = Email_Countdown_Timer_Config::deadline( $raw );
+        }
+        $data['rollover'] = in_array( $mode, array( 'repeat', 'dates' ), true )
+            && Email_Countdown_Timer_Config::deadline( $raw, $data['deadline'] ) > $data['deadline'];
+        if ( $data['rollover'] ) $data['serverNow'] = time();
         // Promo bar digits can update instantly without transitions or moving elements.
         $data['updateWithReducedMotion']=$transparent;
         if($data['deadline']<=time() && $data['end']!=='') $data['fallback']=self::image_url($id,'static',$transparent);
@@ -146,7 +155,7 @@ final class Email_Countdown_Timer_Frame {
 <style nonce="<?php echo esc_attr($nonce); ?>">html,body{margin:0;padding:0;background:transparent;font:13px system-ui,sans-serif}main{text-align:center}canvas,img{display:block;max-width:100%;height:auto;margin:auto}[hidden]{display:none!important}.sr{position:absolute;top:0;left:0;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head><body><main>
 <img id="ect-frame-fallback" src="<?php echo esc_attr($fallback); ?>" alt="<?php echo esc_attr($alt); ?>">
 <canvas id="ect-frame-canvas" width="<?php echo esc_attr((string)$data['w']); ?>" height="<?php echo esc_attr((string)$data['h']); ?>" role="img" aria-label="<?php echo esc_attr($alt); ?>" hidden></canvas>
-<p class="sr"><?php echo esc_html__('Deadline:','tickloom-countdown-timers').' '.esc_html(Email_Countdown_Timer_Config::text($raw,'deadline')).' '.esc_html(Email_Countdown_Timer_Config::text($raw,'tz')); ?></p>
+<p class="sr"><?php echo esc_html__('Deadline:','tickloom-countdown-timers').' '.esc_html((new DateTimeImmutable('@'.$data['deadline']))->setTimezone(new DateTimeZone(Email_Countdown_Timer_Config::text($raw,'tz') ?: 'Europe/Warsaw'))->format('Y-m-d H:i:s T')); ?></p>
 <script type="application/json" id="ect-frame-data"><?php echo wp_json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON is hex escaped for this inert data element. ?></script>
 <script nonce="<?php echo esc_attr($nonce); ?>" src="<?php echo esc_url(add_query_arg('ver',EMAIL_COUNTDOWN_TIMER_VERSION,plugins_url('assets/frame.js',EMAIL_COUNTDOWN_TIMER_FILE))); ?>"></script></main></body></html>
 <?php return (string)ob_get_clean();
