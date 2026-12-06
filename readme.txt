@@ -60,10 +60,10 @@ Switching from an earlier version? Back up data and fonts, deactivate the old pl
 Insert Tickloom Countdown Timers and select a timer. Use Refresh campaigns after creating timers in another tab. Image is the default. Live text ticks locally. Live text and iframes show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
 
 = Does the timer start separately for each recipient? =
-Evergreen starts on the first website view in each browser and uses browser storage. Use a block or shortcode. For email, select a planned send time and duration shared by all recipients. The GIF cannot learn the actual delivery time from your mailing platform.
+Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, the timer cannot start. For email, set the planned send time and a duration shared by all recipients. The GIF cannot read actual delivery times.
 
 = How does the image after expiry work? =
-Select a public local JPEG, PNG, GIF or WebP up to 4 MiB and 4 million pixels, with sides up to 4096px. The image is fitted proportionally and uses its first frame. Private media stays private. End-only URLs are public before expiry. Previously downloaded images cannot refresh.
+Use a local JPEG, PNG, GIF or WebP up to 4 MiB, 4 million pixels and 4096px per side. SVG, remote, symlink and private media are rejected. Missing images show zeros. End-image URLs are public before expiry. Downloaded images do not refresh.
 
 = Why is the GIF not animated? =
 Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client animation and image-blocking preferences still apply.

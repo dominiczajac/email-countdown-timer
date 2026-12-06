@@ -192,13 +192,13 @@ class Email_Countdown_Timer_Plugin {
         $accept = isset($_SERVER['HTTP_ACCEPT']) && is_string($_SERVER['HTTP_ACCEPT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_ACCEPT'])) : '';
         if ($fmt === 'png' && function_exists('imagewebp') && self::prefersWebp($accept)) $fmt = 'webp';
         if ($head) { $this->outputHeaders($fmt); return; }
-        $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
         $requestedTime = $now ?? time();
+        $deadline = Email_Countdown_Timer_Config::deadline($config, $requestedTime);
         $snapshotTime = Email_Countdown_Timer_Config::snapshot_time($config, $deadline, $requestedTime);
         $beforeSend = !$endOnly && $snapshotTime > $requestedTime;
         if ($beforeSend) header('X-Email-Countdown-Mode: static-before-send');
         $fixedTime = $endOnly ? $deadline : ($beforeSend ? $snapshotTime : $now);
-        $now = $fixedTime ?? time();
+        $now = $fixedTime ?? $requestedTime;
         [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $now, $fmt);
         $key = $this->cacheKey($id, $fmt.($endOnly ? '-end' : '').($transparent ? '-transparent' : '').($beforeSend ? '-before-send' : ''));
         $blob = $this->cachedImage($key, $signature, $bucket);

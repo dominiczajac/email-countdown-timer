@@ -55,7 +55,9 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php foreach ( $email_countdown_timer_ui['timers'] as $email_countdown_timer_id => $email_countdown_timer_timer ) : ?>
                             <?php
                             try {
-                                $email_countdown_timer_status = Email_Countdown_Timer_Config::deadline( $email_countdown_timer_timer ) > time() ? __( 'Active', 'tickloom-countdown-timers' ) : __( 'Expired', 'tickloom-countdown-timers' );
+                                $email_countdown_timer_status = 'evergreen' === ( $email_countdown_timer_timer['schedule_mode'] ?? '' )
+                                    ? __( 'Per browser', 'tickloom-countdown-timers' )
+                                    : ( Email_Countdown_Timer_Config::deadline( $email_countdown_timer_timer ) > time() ? __( 'Active', 'tickloom-countdown-timers' ) : __( 'Expired', 'tickloom-countdown-timers' ) );
                             } catch ( Exception $email_countdown_timer_exception ) {
                                 $email_countdown_timer_status = __( 'Needs attention', 'tickloom-countdown-timers' );
                             }
@@ -214,6 +216,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <form method="post" action="<?php echo esc_url( Email_Countdown_Timer_Admin::url( array( 'edit' => $email_countdown_timer_ui['original'] ) ) ); ?>" id="ect-delete">
                             <input type="hidden" name="ecd_action" value="email_countdown_timer_delete"><input type="hidden" name="timer_id" value="<?php echo esc_attr( $email_countdown_timer_ui['original'] ); ?>"><?php wp_nonce_field( 'email_countdown_timer_admin' ); ?>
                             <p><?php echo esc_html( sprintf( /* translators: %s: timer ID. */ __( 'Permanently delete %s? Existing emails and pages using this timer will stop receiving countdown images.', 'tickloom-countdown-timers' ), Email_Countdown_Timer_Admin::display_name( $email_countdown_timer_ui['saved'] ?? array(), $email_countdown_timer_ui['original'], $email_countdown_timer_ui['name_collisions'] ) ) ); ?></p>
+                            <?php if ( ! empty( $email_countdown_timer_ui['saved']['coupon_id'] ) ) : ?><p><?php echo esc_html__( 'Deleting this timer also removes its linked WooCommerce coupon expiry rule.', 'tickloom-countdown-timers' ); ?></p><?php endif; ?>
                             <label class="ect-check"><input name="confirm_delete" type="checkbox" value="1" required><?php echo esc_html__( 'I understand this cannot be undone.', 'tickloom-countdown-timers' ); ?></label>
                             <button type="submit" class="button ect-delete-button"><?php echo esc_html__( 'Delete permanently', 'tickloom-countdown-timers' ); ?></button>
                         </form>
