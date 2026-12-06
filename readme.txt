@@ -1,6 +1,6 @@
 === Tickloom Countdown Timers ===
 Contributors: ddoomm
-Tags: countdown, email, timer, gif
+Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -8,9 +8,11 @@ Stable tag: 12.9.10
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Create one countdown in WordPress and use it in emails and on websites. No external account required.
+Self-host animated email countdown GIFs and expiry images in WordPress, with live timers for websites.
 
 == Description ==
+
+Serve animated countdown GIFs and an optional expiry image from your own WordPress site. Paste the image into email, or use a live block or iframe on the web. No external account is required.
 
 **Features**
 
