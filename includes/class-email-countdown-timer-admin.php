@@ -387,11 +387,14 @@ final class Email_Countdown_Timer_Admin {
                 $errors['tz'] = __( 'Enter a valid time zone, for example Europe/Warsaw.', 'tickloom-countdown-timers' );
             }
             if ( ! isset( $errors['tz'] ) ) {
+                $timing_field = array( 'repeat' => 'repeat_every_days', 'dates' => 'deadline_list', 'sent' => 'duration_minutes', 'evergreen' => 'duration_minutes' );
+                $invalid_timing_field = $timing_field[ $data['schedule_mode'] ] ?? 'schedule_mode';
                 try {
                     Email_Countdown_Timer_Config::timing( $data );
+                    $invalid_timing_field = 'deadline';
                     Email_Countdown_Timer_Config::deadline( $data );
                 } catch ( InvalidArgumentException $exception ) {
-                    $errors['fixed' === $data['schedule_mode'] ? 'deadline' : 'schedule_mode'] = $exception->getMessage();
+                    $errors[ $invalid_timing_field ] = $exception->getMessage();
                 }
             }
             if ( array_key_exists( 'expiry_image_id', $data ) ) {
@@ -406,8 +409,17 @@ final class Email_Countdown_Timer_Admin {
             }
             $coupon = (int) ( $data['coupon_id'] ?? 0 );
             $old_coupon = (int) ( $timers[ $original ]['coupon_id'] ?? 0 );
-            if ( $coupon !== $old_coupon && ( ! current_user_can( 'manage_woocommerce' )
-                || ( $coupon > 0 && 'shop_coupon' !== get_post_type( $coupon ) ) ) ) {
+            // Removing a timer's rule never changes the WooCommerce coupon itself.
+            // Only a WooCommerce manager may attach it or change its linked timing.
+            $changed_timing = false;
+            foreach ( array( 'deadline', 'tz', 'schedule_mode', 'duration_minutes' ) as $key ) {
+                if ( ! $old_coupon ) break;
+                if ( (string) ( $data[ $key ] ?? '' ) !== (string) ( $timers[ $original ][ $key ] ?? Email_Countdown_Timer_Config::TIMING_DEFAULTS[ $key ] ?? '' ) ) {
+                    $changed_timing = true;
+                }
+            }
+            if ( $coupon > 0 && ( $coupon !== $old_coupon || ( $changed_timing && class_exists( 'WooCommerce' ) ) )
+                && ( ! current_user_can( 'manage_woocommerce' ) || 'shop_coupon' !== get_post_type( $coupon ) ) ) {
                 $errors['coupon_id'] = __( 'Choose an existing WooCommerce coupon you can manage.', 'tickloom-countdown-timers' );
             }
             try {
@@ -473,7 +485,9 @@ final class Email_Countdown_Timer_Admin {
             }
         }
         try {
-            ( new Email_Countdown_Timer_Renderer() )->measure( $config, Email_Countdown_Timer_Config::deadline( $config ), time() );
+            $now = time();
+            $deadline = Email_Countdown_Timer_Config::deadline( $config, $now );
+            ( new Email_Countdown_Timer_Renderer() )->measure( $config, $deadline, Email_Countdown_Timer_Config::snapshot_time( $config, $deadline, $now ) );
         } catch ( Throwable $error ) {
             $errors['font'] = __( 'This font, text and size combination cannot be rendered. Check the font and reduce text size or width. Maximum: 4000 by 1000 pixels and 400000 pixels total.', 'tickloom-countdown-timers' );
         }

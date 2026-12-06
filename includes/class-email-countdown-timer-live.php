@@ -55,7 +55,8 @@ final class Email_Countdown_Timer_Live {
                 </div>
             </div>
             <?php if ( $evergreen ) : ?>
-                <p class="ecd-live__deadline"><?php echo esc_html__( 'The timer starts in this browser when local storage and JavaScript are available.', 'tickloom-countdown-timers' ); ?></p>
+                <p class="ecd-live__deadline" data-ecd-start-note><?php echo esc_html__( 'The timer starts in this browser when local storage and JavaScript are available.', 'tickloom-countdown-timers' ); ?></p>
+                <p class="ecd-live__deadline" data-ecd-local-deadline hidden><?php echo esc_html__( 'Deadline:', 'tickloom-countdown-timers' ); ?> <time></time></p>
             <?php else : ?>
                 <p class="ecd-live__deadline"><?php echo esc_html__( 'Deadline:', 'tickloom-countdown-timers' ); ?> <time datetime="<?php echo esc_attr( $date->format( DATE_ATOM ) ); ?>"><?php echo esc_html( $date->format( 'Y-m-d H:i:s P' ) . ' (' . $config['tz'] . ')' ); ?></time></p>
                 <p class="ecd-live__help"><?php echo esc_html__( 'Without JavaScript, these digits are a snapshot. Use the deadline above for the exact end time.', 'tickloom-countdown-timers' ); ?></p>

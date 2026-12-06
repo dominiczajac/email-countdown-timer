@@ -24,6 +24,7 @@ function current_user_can($cap, ...$args) {
     }
     return $GLOBALS['admin'];
 }
+function get_post_type($id) { return $GLOBALS['test_post_types'][$id] ?? false; }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
 function get_option($key, $default=[]) { return $GLOBALS['options'][$key] ?? $default; }
 function update_option($key, $value, $autoload=false) { $GLOBALS['options'][$key]=$value; return true; }
@@ -223,6 +224,7 @@ require __DIR__.'/timezone-ui.php';
 require __DIR__.'/campaign-management.php';
 require __DIR__.'/label-presets.php';
 require __DIR__.'/timer-names.php';
+require __DIR__.'/coupon-deadline.php';
 require __DIR__.'/alt-privacy-lock.php';
 $summary='PASS '.$checks.' assertions on PHP '.PHP_VERSION.$skip."\n";
 ob_end_clean(); echo $summary;

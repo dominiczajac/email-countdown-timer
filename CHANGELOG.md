@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.10.0
+
+- Add calendar-day recurrence (1–365 days) and up to 32 calendar dates. The existing static image `HEAD` response carries public schedule metadata for rollover in Live text.
+- Add evergreen website timers and shared planned-send email timers (1–43,200 minutes). Evergreen saves a deadline only in the current browser. Changing the duration starts a new countdown for visitors. Planned-send previews use the shared bounded image cache.
+- Link a WooCommerce coupon expiry to a fixed or planned-send deadline. Saved fixed timers keep their existing IDs and output.
+
 ## 12.9.10
 
 - Explain accepted HEX color formats in the editor and cover validation and shorthand persistence in real WordPress.

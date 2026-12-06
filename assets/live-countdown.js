@@ -26,10 +26,11 @@
             var retryAfter = 0;
             var attempts = 0;
             var serverOffset = 0;
+            var rolling = Boolean(scheduleUrl);
             var initialized = false;
 
             function evergreenDeadline(now) {
-                if (!storageKey || duration < 60 || duration > 2592000) return now;
+                if (!storageKey || duration < 60 || duration > 2592000) return null;
                 try {
                     var stored = localStorage.getItem(storageKey);
                     if (stored === null) {
@@ -37,10 +38,10 @@
                         return now + duration;
                     }
                     var saved = Number(stored);
-                    return Number.isSafeInteger(saved) && saved <= now + duration ? saved : now;
+                    return Number.isSafeInteger(saved) && saved > 0 && saved <= now + duration ? saved : null;
                 } catch (error) {
                     // Fail closed rather than restarting an offer on each visit.
-                    return now;
+                    return null;
                 }
             }
 
@@ -76,7 +77,10 @@
                             time.dateTime = schedule[1];
                             time.textContent = schedule[2];
                         }
-                        if (schedule[3] === '0') scheduleUrl = '';
+                        if (schedule[3] === '0') {
+                            scheduleUrl = '';
+                            rolling = false;
+                        }
                         firstUpdate = true;
                     })
                     .catch(function () {})
@@ -118,7 +122,21 @@
                 if (document.visibilityState === 'hidden') return;
                 if (!initialized) {
                     initialized = true;
-                    if (duration) deadline = evergreenDeadline(Math.floor(Date.now() / 1000));
+                    if (duration) {
+                        var now = Math.floor(Date.now() / 1000);
+                        var local = evergreenDeadline(now);
+                        deadline = local === null ? now : local;
+                        var accessible = root.querySelector('[data-ecd-local-deadline]');
+                        var note = root.querySelector('[data-ecd-start-note]');
+                        if (local !== null && accessible && note) {
+                            var expiry = new Date(local * 1000);
+                            var time = accessible.querySelector('time');
+                            time.dateTime = expiry.toISOString();
+                            time.textContent = expiry.toLocaleString();
+                            accessible.hidden = false;
+                            note.hidden = true;
+                        }
+                    }
                 }
                 var paused = reduced && reduced.matches;
                 if (!paused || firstUpdate) {
@@ -136,7 +154,7 @@
                     digits.classList.toggle('ecd-live__digits--three', hideDays);
                     ended = remaining === 0;
                     if (ended && scheduleUrl) nextDeadline();
-                    else if (ended) endImage();
+                    else if (ended && !rolling) endImage();
                 }
                 if (!paused && !ended) timeout = setTimeout(update, 1000 - Date.now() % 1000);
                 else if (!paused && ended && scheduleUrl && !checking) timeout = setTimeout(update, Math.max(1000, retryAfter - Date.now()));

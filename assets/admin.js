@@ -52,8 +52,10 @@
             };
             const showTiming = () => Object.entries(fields).forEach(([name, modes]) => {
                 const field = form.elements[name];
+                const wrapper = field?.closest('.ect-field');
+                if (!wrapper) return;
                 const visible = modes.includes(mode.value);
-                field.closest('.ect-field').hidden = !visible;
+                wrapper.hidden = !visible;
                 field.disabled = !visible;
                 field.required = visible;
             });
