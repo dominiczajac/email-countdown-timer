@@ -97,7 +97,8 @@ $repeat = ECD_Config::normalize(['schedule_mode'=>'repeat','repeat_every_days'=>
 $repeatBoundary = (new DateTimeImmutable('2027-03-27 18:00', $warsaw))->getTimestamp();
 ok(ECD_Config::deadline($repeat, $repeatBoundary - 1) === $repeatBoundary, 'repeat holds until the exact boundary');
 ok(ECD_Config::deadline($repeat, $repeatBoundary) === $repeatBoundary + 23 * 3600, 'repeat preserves local time across the spring clock change');
-$dates = ECD_Config::normalize(['schedule_mode'=>'dates','deadline_list'=>'2027-02-02 18:00, 2027-01-15 18:00, 2027-02-02 18:00','tz'=>'UTC']);
+$dates = ECD_Config::normalize(['schedule_mode'=>'dates','deadline_list'=>'2027-02-02 18:00, 2027-01-15 18:00, 2027-02-02T18:00:00','tz'=>'UTC']);
+ok(substr_count($dates['deadline_list'], ',') === 1, 'equivalent wall-clock timestamps are deduplicated');
 $first = (new DateTimeImmutable('2027-01-15T18:00:00Z'))->getTimestamp();
 $last = (new DateTimeImmutable('2027-02-02T18:00:00Z'))->getTimestamp();
 ok(ECD_Config::deadline($dates, $first - 1) === $first && ECD_Config::deadline($dates, $first) === $last, 'the next deadline is selected from an unordered date list');

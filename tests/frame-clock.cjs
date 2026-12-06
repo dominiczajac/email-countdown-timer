@@ -13,7 +13,7 @@ async function run(textMode=false,hiddenStart=false,failSprite=false,rollover=fa
  if(rollover) Object.assign(data,{rollover,serverNow:1000});
  const doc={visibilityState:hiddenStart?'hidden':'visible',getElementById:id=>({'ect-frame-data':{textContent:JSON.stringify(data)},'ect-frame-canvas':canvas,'ect-frame-pause':cachedControl,'ect-frame-fallback':fallback})[id],addEventListener:(e,f)=>events[e]=f};
  class Image { constructor(){images++;this.naturalWidth=96;}set src(s){this.source=s;queueMicrotask(()=>failSprite?this.onerror():this.onload());} }
- vm.runInNewContext(fs.readFileSync('assets/frame.js','utf8'),{document:doc,window:{parent,matchMedia:()=>reduced,addEventListener:(e,f)=>events[e]=f,location:{reload(){reloads++;}}},Image,Date:{now:()=>now+(rollover?120000:0)},performance:{now:()=>now},setTimeout:(fn,delay)=>{timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
+ vm.runInNewContext(fs.readFileSync('assets/frame.js','utf8'),{document:doc,window:{parent,matchMedia:()=>reduced,addEventListener:(e,f)=>events[e]=f,location:{href:'https://test.example/?ecd_action=frame',replace(url){this.href=url;reloads++;}}},Image,URL,Date:{now:()=>now+(rollover?120000:0)},performance:{now:()=>now},setTimeout:(fn,delay)=>{timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
  await new Promise(resolve=>setImmediate(resolve));
  if(failSprite) { assert.equal(statuses.at(-1).ready,false);assert.equal(fallback.hidden,false);console.log('FRAME CLOCK PASS: failed sprite retains snapshot and signals failure');return; }
  assert.equal(cachedControl.removed,true,'cached playback control is removed');
@@ -28,8 +28,12 @@ async function run(textMode=false,hiddenStart=false,failSprite=false,rollover=fa
  now+=500000;doc.visibilityState='visible';events.visibilitychange();assert.equal(canvas.dataset.remaining,'432','device-sleep elapsed time is included');
  events.pagehide();assert.equal(timers.size,0);events.pageshow({persisted:true});assert.equal(timers.size,1);
  now=2100000;tick();
- if(rollover) assert.equal(reloads,1,'recurring frame loads the next occurrence only at the server-relative deadline');
- else assert.equal(canvas.dataset.remaining,'0');
+ if(rollover) {
+  assert.equal(reloads,1,'recurring frame loads the next occurrence only at the server-relative deadline');
+  events.visibilitychange();
+  assert.equal(reloads,1,'a repeated response for the same deadline must not loop');
+ }
+ assert.equal(canvas.dataset.remaining,'0');
  assert.equal(timers.size,0);
  assert.equal(swapped,false);console.log('FRAME CLOCK PASS: absolute deadline, 65s, no polling, motion preference, visibility/sleep, bfcache and expiry');
 }

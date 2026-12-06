@@ -27,9 +27,14 @@
         var firstDraw = !drawn;
         var left = remaining(), values = [Math.floor(left / 86400), Math.floor(left % 86400 / 3600), Math.floor(left % 3600 / 60), left % 60];
         if (left === 0 && data.rollover && !paused()) {
-            // The new occurrence can change the number of day digits and sprite layout.
-            window.location.reload();
-            return;
+            // A new occurrence can need a different sprite layout. Reload once
+            // for this deadline even if a proxy serves the previous document.
+            var next = new URL(window.location.href);
+            if (next.searchParams.get('ecd_rollover') !== String(data.deadline)) {
+                next.searchParams.set('ecd_rollover', String(data.deadline));
+                window.location.replace(next.href);
+                return;
+            }
         }
         canvas.dataset.remaining = String(left);
         if (left === 0 && data.end && !ended) {

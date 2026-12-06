@@ -108,9 +108,12 @@ final class Email_Countdown_Timer_Config {
             if (strlen($list) > 1024 || substr_count($list, ',') >= 32) {
                 self::invalid(__('Enter up to 32 dates separated by commas.', 'tickloom-countdown-timers'));
             }
-            $dates = array_map('trim', explode(',', $list));
-            foreach ($dates as $date) self::local_date($date, self::text($input, 'tz') ?: 'Europe/Warsaw');
-            return $timing + ['deadline_list'=>implode(', ', array_unique($dates))];
+            $dates = [];
+            $zone = self::text($input, 'tz') ?: 'Europe/Warsaw';
+            foreach (array_map('trim', explode(',', $list)) as $date) {
+                $dates[self::local_date($date, $zone)->getTimestamp()] ??= $date;
+            }
+            return $timing + ['deadline_list'=>implode(', ', $dates)];
         }
         $key = $mode === 'repeat' ? 'repeat_every_days' : 'duration_minutes';
         $limit = $mode === 'repeat' ? 365 : 43200;

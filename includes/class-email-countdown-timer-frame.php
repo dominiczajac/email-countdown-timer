@@ -154,6 +154,9 @@ final class Email_Countdown_Timer_Frame {
         if($data['deadline']<=time() && $data['end']!=='') $data['fallback']=self::image_url($id,'static',$transparent);
         $fallback=$data['fallback']; unset($data['fallback']);
         $alt=Email_Countdown_Timer_Config::alt($raw,__('Countdown','tickloom-countdown-timers'));
+        $spokenDeadline = in_array($mode, ['repeat', 'dates', 'sent'], true)
+            ? (new DateTimeImmutable('@'.$data['deadline']))->setTimezone(new DateTimeZone(Email_Countdown_Timer_Config::text($raw,'tz') ?: 'Europe/Warsaw'))->format('Y-m-d H:i:s P')
+            : Email_Countdown_Timer_Config::text($raw,'deadline');
         $nonce=base64_encode(random_bytes(18));
         header("Content-Security-Policy: default-src 'none'; script-src 'nonce-$nonce'; style-src 'nonce-$nonce'; img-src 'self' data:; frame-ancestors *; base-uri 'none'; form-action 'none'; sandbox allow-scripts");
         header_remove('X-Frame-Options');
@@ -162,7 +165,9 @@ final class Email_Countdown_Timer_Frame {
 <style nonce="<?php echo esc_attr($nonce); ?>">html,body{margin:0;padding:0;background:transparent;font:13px system-ui,sans-serif}main{text-align:center}canvas,img{display:block;max-width:100%;height:auto;margin:auto}[hidden]{display:none!important}.sr{position:absolute;top:0;left:0;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style></head><body><main>
 <img id="ect-frame-fallback" src="<?php echo esc_attr($fallback); ?>" alt="<?php echo esc_attr($alt); ?>">
 <canvas id="ect-frame-canvas" width="<?php echo esc_attr((string)$data['w']); ?>" height="<?php echo esc_attr((string)$data['h']); ?>" role="img" aria-label="<?php echo esc_attr($alt); ?>" hidden></canvas>
-<p class="sr"><?php echo esc_html__('Deadline:','tickloom-countdown-timers').' '.esc_html((new DateTimeImmutable('@'.$data['deadline']))->setTimezone(new DateTimeZone(Email_Countdown_Timer_Config::text($raw,'tz') ?: 'Europe/Warsaw'))->format('Y-m-d H:i:s T')); ?></p>
+<?php if ( 'evergreen' !== $mode ) : ?>
+<p class="sr"><?php echo esc_html__('Deadline:','tickloom-countdown-timers').' '.esc_html($spokenDeadline).' '.esc_html(Email_Countdown_Timer_Config::text($raw,'tz')); ?></p>
+<?php endif; ?>
 <script type="application/json" id="ect-frame-data"><?php echo wp_json_encode($data, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON is hex escaped for this inert data element. ?></script>
 <script nonce="<?php echo esc_attr($nonce); ?>" src="<?php echo esc_url(add_query_arg('ver',EMAIL_COUNTDOWN_TIMER_VERSION,plugins_url('assets/frame.js',EMAIL_COUNTDOWN_TIMER_FILE))); ?>"></script></main></body></html>
 <?php return (string)ob_get_clean();

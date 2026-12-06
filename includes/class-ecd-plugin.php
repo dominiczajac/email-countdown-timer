@@ -164,26 +164,19 @@ class Email_Countdown_Timer_Plugin {
         unset($imageInput['alt']);
         try { $config = Email_Countdown_Timer_Config::normalize($imageInput); }
         catch (InvalidArgumentException $e) { $this->pixel(422, $head); return; }
-        if (!function_exists('imagecreatetruecolor')) { $this->pixel(503, $head); return; }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only image endpoint; values are normalized, no user session or state change.
         $mode = isset($_GET['mode']) && is_string($_GET['mode']) ? sanitize_text_field(wp_unslash($_GET['mode'])) : '';
-        if ($mode === 'deadline') {
-            nocache_headers();
-            header('Cache-Control: private, no-store, max-age=0');
-            if ($head) {
-                header('Content-Type: application/json; charset=UTF-8');
-                return;
-            }
-            $schedule = $config['schedule_mode'] ?? 'fixed';
-            if (!in_array($schedule, ['repeat', 'dates'], true)) {
-                wp_send_json(['deadline'=>null], 404);
-            }
-            $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
+        // Live text renews from an existing image HEAD response. No new public
+        // route, payload, session or image generation is needed to roll over.
+        if ($head && $mode === 'static' && in_array($config['schedule_mode'] ?? '', ['repeat', 'dates'], true)) {
+            $clock = $now ?? time();
+            $deadline = Email_Countdown_Timer_Config::deadline($config, $clock);
             $date = (new DateTimeImmutable('@'.$deadline))->setTimezone(new DateTimeZone($config['tz']));
-            wp_send_json(['deadline'=>$deadline, 'iso'=>$date->format(DATE_ATOM),
-                'label'=>$date->format('Y-m-d H:i:s P').' ('.$config['tz'].')',
-                'rollover'=>Email_Countdown_Timer_Config::deadline($config, $deadline) > $deadline]);
+            $rollover = Email_Countdown_Timer_Config::deadline($config, $deadline) > $deadline;
+            header('X-Email-Countdown-Schedule: '.implode('|', [$deadline, $date->format(DATE_ATOM),
+                $date->format('Y-m-d H:i:s P').' ('.$config['tz'].')', (int)$rollover, $clock]));
         }
+        if (!function_exists('imagecreatetruecolor')) { $this->pixel(503, $head); return; }
         $endOnly = $mode === 'end';
         if (!$endOnly && ($config['schedule_mode'] ?? '') === 'evergreen') {
             $this->pixel(404, $head);
@@ -202,21 +195,19 @@ class Email_Countdown_Timer_Plugin {
         $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
         $requestedTime = $now ?? time();
         $snapshotTime = Email_Countdown_Timer_Config::snapshot_time($config, $deadline, $requestedTime);
-        if (!$endOnly && $snapshotTime > $requestedTime) {
-            header('X-Email-Countdown-Mode: static-before-send');
-            $this->outputImage((new Email_Countdown_Timer_Renderer())->render_static($config, $deadline, $snapshotTime, $fmt), $fmt);
-            return;
-        }
-        $fixedTime = $endOnly ? $deadline : $now;
+        $beforeSend = !$endOnly && $snapshotTime > $requestedTime;
+        if ($beforeSend) header('X-Email-Countdown-Mode: static-before-send');
+        $fixedTime = $endOnly ? $deadline : ($beforeSend ? $snapshotTime : $now);
         $now = $fixedTime ?? time();
         [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $now, $fmt);
-        $key = $this->cacheKey($id, $fmt.($endOnly ? '-end' : '').($transparent ? '-transparent' : ''));
+        $key = $this->cacheKey($id, $fmt.($endOnly ? '-end' : '').($transparent ? '-transparent' : '').($beforeSend ? '-before-send' : ''));
         $blob = $this->cachedImage($key, $signature, $bucket);
         if ($blob !== null) { header('X-Email-Countdown-Cache: hit'); $this->outputImage($blob, $fmt); return; }
         require_once __DIR__.'/class-email-countdown-timer-render-lock.php';
         $attempt = Email_Countdown_Timer_Render_Lock::attempt($key, 1);
         $lock = $attempt['lock'];
         if ($lock === null) {
+            if ($beforeSend) { $this->pixel(503, $head); return; }
             $this->staticFallback($config, $deadline, $fixedTime ?? time(), $fmt, $attempt['state']);
             return;
         }
@@ -229,7 +220,9 @@ class Email_Countdown_Timer_Plugin {
             [$signature, $bucket, $ending] = $this->imageState($config, $deadline, $renderNow, $fmt);
             $blob = $this->cachedImage($key, $signature, $bucket, true);
             if ($blob === null) {
-                $blob = (new Email_Countdown_Timer_Renderer())->render($config, $deadline, $renderNow, $fmt, $ending);
+                $renderer = new Email_Countdown_Timer_Renderer();
+                $blob = $beforeSend ? $renderer->render_static($config, $deadline, $renderNow, $fmt)
+                    : $renderer->render($config, $deadline, $renderNow, $fmt, $ending);
                 if ($blob === '') {
                     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Internal fixed error; the public controller returns only a fixed PNG with status 503.
                     throw new RuntimeException('Image generation or lock ownership failed.');

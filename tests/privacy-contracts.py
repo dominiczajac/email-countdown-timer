@@ -24,7 +24,7 @@ for path in js:
         for call in (
             'localStorage.getItem(storageKey)',
             'localStorage.setItem(storageKey, String(now + duration))',
-            "fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })",
+            "fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })",
         ):
             code = code.replace(call, 'timing_api()', 1)
     for pattern in [r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval)\b', r'\b(?:localStorage|sessionStorage|indexedDB)\b', r'document\s*\.\s*cookie', r'navigator\s*\.\s*(?:userAgent|geolocation|hardwareConcurrency|deviceMemory)']:

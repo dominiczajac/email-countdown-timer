@@ -21,7 +21,7 @@ final class Email_Countdown_Timer_Live {
         if ( $not_before ) $remaining = min( $remaining, $config['duration_minutes'] * 60 );
         $evergreen = 'evergreen' === $mode;
         $state_url = in_array( $mode, array( 'repeat', 'dates' ), true ) ? add_query_arg(
-            array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'deadline' ), home_url( '/' )
+            array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'static' ), home_url( '/' )
         ) : '';
         $rollover = $state_url && Email_Countdown_Timer_Config::deadline( $config, $deadline ) > $deadline;
         // Match the image: omit days only below 24 hours, without adding days to hours.

@@ -24,6 +24,8 @@
             var scheduleUrl = root.getAttribute('data-ecd-schedule-url');
             var checking = false;
             var retryAfter = 0;
+            var attempts = 0;
+            var serverOffset = 0;
             var initialized = false;
 
             function evergreenDeadline(now) {
@@ -48,7 +50,7 @@
                 try {
                     url = new URL(scheduleUrl, document.baseURI);
                     if (url.origin !== location.origin || url.searchParams.get('ecd_action') !== 'render'
-                        || url.searchParams.get('mode') !== 'deadline' || !url.searchParams.get('ecd')) {
+                        || url.searchParams.get('mode') !== 'static' || !url.searchParams.get('ecd')) {
                         scheduleUrl = '';
                         return;
                     }
@@ -57,26 +59,30 @@
                     return;
                 }
                 checking = true;
-                fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
+                attempts++;
+                fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
                     .then(function (response) {
-                        if (!response.ok) throw new Error('Deadline unavailable');
-                        return response.json();
-                    })
-                    .then(function (data) {
-                        if (!Number.isSafeInteger(data.deadline) || typeof data.label !== 'string'
-                            || typeof data.iso !== 'string' || typeof data.rollover !== 'boolean') return;
-                        deadline = data.deadline;
+                        var schedule = (response.headers.get('X-Email-Countdown-Schedule') || '').split('|');
+                        var next = Number(schedule[0]);
+                        var now = Number(schedule[4]);
+                        if (!Number.isSafeInteger(next) || !Number.isSafeInteger(now) || now < 1
+                            || schedule.length !== 5 || !schedule[1] || !schedule[2] || !/^[01]$/.test(schedule[3])
+                            || (schedule[3] === '1' && next <= now)) return;
+                        deadline = next;
+                        serverOffset = now * 1000 - Date.now();
+                        attempts = 0;
                         var time = root.querySelector('.ecd-live__deadline time');
                         if (time) {
-                            time.dateTime = data.iso;
-                            time.textContent = data.label;
+                            time.dateTime = schedule[1];
+                            time.textContent = schedule[2];
                         }
-                        if (!data.rollover) scheduleUrl = '';
+                        if (schedule[3] === '0') scheduleUrl = '';
                         firstUpdate = true;
                     })
                     .catch(function () {})
                     .finally(function () {
                         checking = false;
+                        if (attempts >= 4) scheduleUrl = '';
                         retryAfter = Date.now() + 15000;
                         update();
                     });
@@ -117,7 +123,7 @@
                 var paused = reduced && reduced.matches;
                 if (!paused || firstUpdate) {
                     firstUpdate = false;
-                    var remaining = Math.max(0, deadline - Math.max(notBefore, Math.floor(Date.now() / 1000)));
+                    var remaining = Math.max(0, deadline - Math.max(notBefore, Math.floor((Date.now() + serverOffset) / 1000)));
                     var values = { d: Math.floor(remaining / 86400), h: Math.floor(remaining % 86400 / 3600), m: Math.floor(remaining % 3600 / 60), s: remaining % 60 };
                     digits.querySelectorAll('[data-ecd-unit]').forEach(function (node) {
                         var text = String(values[node.getAttribute('data-ecd-unit')]).padStart(2, '0');

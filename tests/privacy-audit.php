@@ -40,7 +40,7 @@ foreach (glob($root.'/assets/*.js') as $file) {
         foreach ([
             'localStorage.getItem(storageKey)',
             'localStorage.setItem(storageKey, String(now + duration))',
-            "fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })"
+            "fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })"
         ] as $call) {
             $offset = strpos($code, $call);
             if (false !== $offset) $code = substr_replace($code, 'timing_api()', $offset, strlen($call));
