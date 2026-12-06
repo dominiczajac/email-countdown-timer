@@ -93,7 +93,7 @@ class Email_Countdown_Timer_Plugin {
         if ($id === '') return '';
         $timers = $this->getTimers();
         $schedule = $timers[$id]['schedule_mode'] ?? 'fixed';
-        if (in_array($schedule, ['evergreen', 'repeat', 'dates'], true)) {
+        if ($schedule === 'evergreen') {
             require_once __DIR__.'/class-email-countdown-timer-live.php';
             return Email_Countdown_Timer_Live::render($id, $timers[$id]);
         }
@@ -200,13 +200,12 @@ class Email_Countdown_Timer_Plugin {
         if ($fmt === 'png' && function_exists('imagewebp') && self::prefersWebp($accept)) $fmt = 'webp';
         if ($head) { $this->outputHeaders($fmt); return; }
         $deadline = Email_Countdown_Timer_Config::deadline($config, $now);
-        if (!$endOnly && ($config['schedule_mode'] ?? '') === 'sent') {
-            $send = $deadline - $config['duration_minutes'] * 60;
-            if (($now ?? time()) < $send) {
-                header('X-Email-Countdown-Mode: static-before-send');
-                $this->outputImage((new Email_Countdown_Timer_Renderer())->render_static($config, $deadline, $send, $fmt), $fmt);
-                return;
-            }
+        $requestedTime = $now ?? time();
+        $snapshotTime = Email_Countdown_Timer_Config::snapshot_time($config, $deadline, $requestedTime);
+        if (!$endOnly && $snapshotTime > $requestedTime) {
+            header('X-Email-Countdown-Mode: static-before-send');
+            $this->outputImage((new Email_Countdown_Timer_Renderer())->render_static($config, $deadline, $snapshotTime, $fmt), $fmt);
+            return;
         }
         $fixedTime = $endOnly ? $deadline : $now;
         $now = $fixedTime ?? time();

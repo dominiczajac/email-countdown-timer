@@ -3,6 +3,11 @@
 ob_start();
 require __DIR__.'/run.php';
 $start=$checks;
+$send = array_replace($base, ['schedule_mode'=>'sent','deadline'=>'2030-01-15T12:00:00','duration_minutes'=>25,'tz'=>'UTC']);
+$send_at = strtotime('2030-01-15T12:00:00Z');
+$early = Email_Countdown_Timer_Frame::payload('planned-frame', $send, $send_at - 86400);
+$at_send = Email_Countdown_Timer_Frame::payload('planned-frame', $send, $send_at);
+ok($early['remaining']===1500 && $early['fallback']===$at_send['fallback'], 'planned send snapshots use the configured duration before the send');
 foreach(Email_Countdown_Timer_Fonts::bundled() as $choice=>$face) {
  $raw=array_replace($base,array('font'=>$choice,'deadline'=>'2035-01-01T00:00:00','campaign_name'=>'PRIVATE-FRAME-NAME','label_d'=>'Dni','label_h'=>'Godzin','label_m'=>'Minut','label_s'=>'Sekund'));
  $end=Email_Countdown_Timer_Config::deadline($raw);

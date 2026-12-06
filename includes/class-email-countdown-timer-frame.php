@@ -21,7 +21,9 @@ final class Email_Countdown_Timer_Frame {
     public static function dimensions( array $raw ): array {
         try {
             $c = Email_Countdown_Timer_Config::normalize( $raw );
-            $box = (new Email_Countdown_Timer_Renderer())->measure( $c, Email_Countdown_Timer_Config::deadline($c), time() );
+            $now = time();
+            $deadline = Email_Countdown_Timer_Config::deadline($c, $now);
+            $box = (new Email_Countdown_Timer_Renderer())->measure( $c, $deadline, Email_Countdown_Timer_Config::snapshot_time($c, $deadline, $now) );
             return array( 'width'=>$box['width'], 'height'=>max(160, $box['height'] + 100) );
         } catch ( Throwable $error ) { return array('width'=>600,'height'=>160); }
     }
@@ -53,6 +55,7 @@ final class Email_Countdown_Timer_Frame {
 
     public static function payload( string $id, array $raw, ?int $now = null, bool $transparent = false ): array {
         $c=Email_Countdown_Timer_Config::normalize($raw); $now=$now ?? time(); $deadline=Email_Countdown_Timer_Config::deadline($c,$now);
+        $now=Email_Countdown_Timer_Config::snapshot_time($c,$deadline,$now);
         if ( $transparent ) $c['bg'] = null;
         if(!function_exists('imagecreatetruecolor')) throw new RuntimeException('GD unavailable.');
         $renderer=new Email_Countdown_Timer_Renderer(); $box=$renderer->measure($c,$deadline,$now);
@@ -81,11 +84,13 @@ final class Email_Countdown_Timer_Frame {
 
     /** No glyph generation when a server cannot safely serialize cache misses. */
     private static function text_payload(string $id, array $c, bool $transparent): array {
-        $deadline=Email_Countdown_Timer_Config::deadline($c); $box=(new Email_Countdown_Timer_Renderer())->measure($c,$deadline,time());
+        $now=time(); $deadline=Email_Countdown_Timer_Config::deadline($c,$now);
+        $now=Email_Countdown_Timer_Config::snapshot_time($c,$deadline,$now);
+        $box=(new Email_Countdown_Timer_Renderer())->measure($c,$deadline,$now);
         $labelText=Email_Countdown_Timer_Config::labels($c);
         $labels=Email_Countdown_Timer_Config::has_labels($labelText)?array_values($labelText):array();
         $col=max(1,($box['width']-110)/4); $dh=max(1,$box['height']-($labels?35:20));
-        return array('text'=>true,'deadline'=>$deadline,'remaining'=>max(0,$deadline-time()),'hideDays'=>(bool)$c['hide_days'],'w'=>$box['width'],'h'=>$box['height'],'logicalW'=>$box['width'],'logicalH'=>$box['height'],'scale'=>1,'gap'=>5,'dh'=>$dh,'dw'=>$col/2,'cols'=>array($col,$col,$col,$col),'digits'=>array(':' => array('w'=>10)),'labels'=>$labels,'bg'=>$transparent?null:$c['bg'],'dc'=>$c['dc'],'lc'=>$c['lc'],
+        return array('text'=>true,'deadline'=>$deadline,'remaining'=>max(0,$deadline-$now),'hideDays'=>(bool)$c['hide_days'],'w'=>$box['width'],'h'=>$box['height'],'logicalW'=>$box['width'],'logicalH'=>$box['height'],'scale'=>1,'gap'=>5,'dh'=>$dh,'dw'=>$col/2,'cols'=>array($col,$col,$col,$col),'digits'=>array(':' => array('w'=>10)),'labels'=>$labels,'bg'=>$transparent?null:$c['bg'],'dc'=>$c['dc'],'lc'=>$c['lc'],
             'fallback'=>self::image_url($id,'static',$transparent),
             'end'=>empty($c['expiry_image_id'])?'':self::image_url($id,'end',$transparent));
     }
@@ -109,7 +114,8 @@ final class Email_Countdown_Timer_Frame {
         require_once __DIR__.'/class-email-countdown-timer-render-lock.php';
         $c=Email_Countdown_Timer_Config::normalize($raw); unset($c['alt']);
         $now=time(); $deadline=Email_Countdown_Timer_Config::deadline($c,$now); $font=Email_Countdown_Timer_Config::fontPath($c['font']);
-        $signature=hash('sha256',serialize(array($c,$font,$font?filemtime($font):0,EMAIL_COUNTDOWN_TIMER_VERSION,max(2,strlen((string)intdiv(max(0,$deadline-$now),86400))),$now>=$deadline,
+        $snapshot=Email_Countdown_Timer_Config::snapshot_time($c,$deadline,$now);
+        $signature=hash('sha256',serialize(array($c,$font,$font?filemtime($font):0,EMAIL_COUNTDOWN_TIMER_VERSION,max(2,strlen((string)intdiv(max(0,$deadline-$snapshot),86400))),$now>=$deadline,
             ($c['schedule_mode']??'')==='evergreen'?0:$deadline)));
         $key='ecd_v1211_'.hash('sha256',$id.($transparent?'|frame-transparent':'|frame'));
         $entry=self::cache_entry($key);

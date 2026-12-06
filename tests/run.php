@@ -133,6 +133,9 @@ $_GET=['edit'=>['x']]; ob_start(); $plugin->renderAdminPage(); ob_end_clean(); o
 $short=$plugin->renderShortcode(['id'=>'sale']); $short2=$plugin->renderShortcode(['id'=>'sale']);
 ok(strpos($short,'data-ecd-src=')!==false && strpos($short,'mode=anim')!==false && strpos($short,'<script')===false, 'safe shortcode');
 ok($short!==$short2 && count($scripts)===1, 'unique IDs, single script handle');
+$options['easy_countdown_timers']['cycle']=$repeat;
+ok(str_contains($plugin->renderShortcode(['id'=>'cycle']),'mode=anim'), 'recurring shortcode keeps the styled image path');
+unset($options['easy_countdown_timers']['cycle']);
 ok($plugin->renderShortcode(['id'=>['x']])==='', 'array shortcode input');
 $_POST=['ecd_action'=>'email_countdown_timer_delete','timer_id'=>'sale','confirm_delete'=>'1'];
 try { $plugin->handleFormSave(); } catch (ECD_Test_Stop $e) {}

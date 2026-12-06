@@ -150,6 +150,11 @@ final class Email_Countdown_Timer_Config {
         return $candidate > $now ? $candidate : $anchor->modify('+'.($offset+$interval).' days')->getTimestamp();
     }
 
+    public static function snapshot_time(array $config, int $deadline, int $now): int {
+        return ($config['schedule_mode'] ?? '') === 'sent'
+            ? max($now, $deadline - (int) $config['duration_minutes'] * 60) : $now;
+    }
+
     private static function local_date(string $text, string $zone): DateTimeImmutable {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2})?$/D', $text)) {
             self::invalid(__('Enter a specific deadline date and time.', 'tickloom-countdown-timers'));
