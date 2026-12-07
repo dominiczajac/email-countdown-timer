@@ -25,7 +25,9 @@ function current_user_can($cap, ...$args) {
     return $GLOBALS['admin'];
 }
 function get_post_type($id) { return $GLOBALS['test_post_types'][$id] ?? false; }
-function is_multisite() { return false; }
+if (!function_exists('is_multisite')) {
+    function is_multisite() { return false; }
+}
 function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
 function get_option($key, $default=[]) { return $GLOBALS['options'][$key] ?? $default; }
