@@ -33,6 +33,11 @@ function delete_transient( $key ) {
     if ( $GLOBALS['external'] ) { unset( $GLOBALS['objects'][$GLOBALS['site']][$key] ); return true; }
     delete_option( '_transient_' . $key ); delete_option( '_transient_timeout_' . $key ); return true;
 }
+function delete_metadata( $type, $object, $key, $value, $all ) {
+    expect( 'user' === $type && 0 === $object && $all && $GLOBALS['wpdb']->get_blog_prefix() . 'tickloom_ect_review_prompt' === $key, 'delete only the site review preference on opted-in uninstall' );
+    unset( $GLOBALS['review_preferences'][$GLOBALS['site']] );
+    return true;
+}
 function is_multisite() { return $GLOBALS['multisite']; }
 function get_sites( $args ) {
     expect( 0 === $args['network_id'] && 100 === $args['number'], 'bounded all-network site enumeration' );
@@ -63,6 +68,7 @@ class Database_Double {
     public $queries = 0;
     public $fail_site = 0;
     public $last_error = '';
+    public function get_blog_prefix() { return 'wp_' . $GLOBALS['site'] . '_'; }
     public function esc_like( $value ) { return addcslashes( $value, '_%\\' ); }
     public function prepare( $query, ...$args ) {
         expect( strpos( $query, 'option_id > %d' ) !== false && strpos( $query, 'ORDER BY option_id ASC LIMIT %d' ) !== false, 'keyset pagination in SQL' );
@@ -162,7 +168,7 @@ foreach ( array( false, true ) as $cache_backend ) {
     expect( $before === $db, 'uninstall is idempotent' );
 }
 // Network uninstall: consent is per site, and enumeration must go past 100 sites.
-$multisite = true; $sites = range( 1, 205 ); $db = array();
+$multisite = true; $sites = range( 1, 205 ); $db = array(); $review_preferences = array_fill_keys( $sites, 'dismissed' );
 foreach ( $sites as $site ) {
     put_option( $policy, 0 === $site % 2 ? '1' : '0' ); put_option( 'easy_countdown_timers', $timers ); put_option( 'cron', 'keep' );
 }
@@ -171,6 +177,7 @@ expect( 7 === $site && array() === $stack, 'original blog restored' );
 foreach ( $sites as $id ) {
     expect( isset( $db[$id]['easy_countdown_timers'] ) === ( 1 === $id % 2 ), 'site-specific consent ' . $id );
     expect( isset( $db[$id]['cron'] ), 'network cron untouched ' . $id );
+    expect( isset( $review_preferences[$id] ) === ( 1 === $id % 2 ), 'site review preference follows cleanup consent ' . $id );
 }
 $site = 204; put_option( $policy, '1' ); put_option( 'easy_countdown_timers', $timers );
 $site = 7; $wpdb->fail_site = 204;

@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.11.0
+Stable tag: 12.11.1
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,7 +12,7 @@ Self-host animated email countdown GIFs and expiry images in WordPress, with liv
 
 == Description ==
 
-Serve animated countdown GIFs and an optional expiry image from your own WordPress site. Paste the image into email, or use a live block or iframe on the web. No external account is required.
+Host animated email countdown GIFs and expiry images on your WordPress site, or use a live block or iframe on the web. No external account needed.
 
 **Features**
 
@@ -46,8 +46,8 @@ Hosting, WordPress and email providers keep their own logs. Keep personal data o
 
 == Installation ==
 
-1. Install the Tickloom ZIP through Plugins > Add New > Upload Plugin and activate it.
-2. Use Quick Create in Tickloom or its dashboard widget: name, deadline, time zone, countdown preset and label language. Create Timer opens all settings.
+1. Upload and activate the Tickloom ZIP under Plugins > Add New.
+2. Use Quick Create in Tickloom or the dashboard for the name, deadline, time zone, preset and labels. Create Timer opens all settings.
 3. Adjust the appearance and alternative text. Optionally select a local image in After Countdown.
 4. Embed Codes provides the WordPress block/shortcode, external website iframe and Email HTML/Image URL.
 5. Check the public image while logged out and send a test using your actual mailing platform.
@@ -93,7 +93,7 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 
 = Can I show a shipping cutoff? =
 
-Choose Shipping cutoff (website). The preset is 14:00 Monday–Friday in the timer’s time zone. Set holiday dates, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unaffected. A blocked timing check shows neutral text.
+Choose Shipping cutoff (website). Default: 14:00 Monday–Friday in the timer’s time zone. Set holidays, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unchanged. If the timing check is blocked, the timer shows neutral text.
 
 == Screenshots ==
 
@@ -105,6 +105,9 @@ Choose Shipping cutoff (website). The preset is 14:00 Monday–Friday in the tim
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.11.1 =
+* Show companion status and add a review reminder.
 
 = 12.11.0 =
 * Add a website-only shipping cutoff with weekdays, holidays, special hours and a configurable closed message.

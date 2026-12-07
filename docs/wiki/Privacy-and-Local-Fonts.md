@@ -1,6 +1,6 @@
 # Privacy and local fonts
 
-Scope: plugin source 12.11.0, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
+Scope: plugin source 12.11.1, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
 
 ## What this plugin stores
 
@@ -33,6 +33,8 @@ Uninstall with the existing opt-in removes plugin-owned data; it does not erase 
 Timer names are required in current creation/editing forms and stored as administrator-only metadata. Opaque public IDs are generated independently and hidden from ordinary management fields. Names are excluded from renderer normalization, image caches, shortcode/email HTML. In Gutenberg, only administrators with manage_options receive names as choice labels; other content editors receive IDs. Existing unnamed records are preserved; explicitly submitted blank or duplicate names are rejected. Opt-in uninstall removes names with the timer option.
 
 The editor's explicit **Refresh campaigns** action makes one authenticated request to this site's WordPress admin AJAX handler. It sends a post-context ID and nonce and receives at most 250 campaign IDs and editor URLs. Permissions are rechecked on each request; there is no anonymous catalog, visitor polling or persistent client storage. The dashboard widget uses a native form and links, with no background requests or image generation. These editor/admin actions do not collect email opens or visitor analytics.
+
+The review card appears only on the plugin’s admin pages. If an administrator uses it, WordPress stores a local per-site user option named `tickloom_ect_review_prompt` with a snooze timestamp or a dismissal marker. Following the optional review link opens the ordinary WordPress.org form without a chosen rating. The plugin cannot tell whether a review is submitted and never sends the saved preference to the directory. Opt-in uninstall removes this site’s reminder settings.
 
 ## Manual fonts and persistent storage
 

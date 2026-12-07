@@ -27,6 +27,9 @@ for path in js:
             "fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal })",
         ):
             code = code.replace(call, 'timing_api()', 1)
+    if path.name == 'admin-review.js':
+        code = code.replace("typeof window.fetch !== 'function'", 'missing_admin_preference_api', 1)
+        code = code.replace("fetch(endpoint, {method: 'POST', credentials: 'same-origin', body: data})", 'reviewed_admin_preference()', 1)
     for pattern in [r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval)\b', r'\b(?:localStorage|sessionStorage|indexedDB)\b', r'document\s*\.\s*cookie', r'navigator\s*\.\s*(?:userAgent|geolocation|hardwareConcurrency|deviceMemory)']:
         assert not re.search(pattern, code), f'New browser data/network API requires review: {path.name}'
 print(f'PASS privacy source tripwire: {len(php)} PHP and {len(js)} JavaScript runtime files')

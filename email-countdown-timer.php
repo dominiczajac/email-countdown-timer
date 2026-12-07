@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tickloom Countdown Timers
  * Description: Create one countdown in WordPress and use it in emails and on websites. No external account required.
- * Version: 12.11.0
+ * Version: 12.11.1
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Dominic Zajac
@@ -35,7 +35,7 @@ if (Email_Countdown_Timer_Config::public_action() !== '' && !defined('DONOTCACHE
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard cache-plugin interoperability flag, not a plugin-owned global.
     define('DONOTCACHEPAGE', true);
 }
-define('EMAIL_COUNTDOWN_TIMER_VERSION', '12.11.0');
+define('EMAIL_COUNTDOWN_TIMER_VERSION', '12.11.1');
 define('EMAIL_COUNTDOWN_TIMER_FILE', __FILE__);
 define('EMAIL_COUNTDOWN_TIMER_DIR', __DIR__.'/');
 require_once __DIR__.'/includes/class-email-countdown-timer-fonts.php';
@@ -54,6 +54,8 @@ require_once __DIR__.'/includes/class-ecd-plugin.php';
 } )();
 // Load policy wording only in admin, never during public image rendering.
 add_action('admin_init', static function (): void {
+    require_once __DIR__.'/includes/admin-suite.php';
+    Email_Countdown_Timer_Admin_Suite::register_review();
     require_once __DIR__.'/includes/class-email-countdown-timer-privacy.php';
     Email_Countdown_Timer_Privacy::suggest();
     require_once __DIR__.'/includes/class-email-countdown-timer-font-access.php';

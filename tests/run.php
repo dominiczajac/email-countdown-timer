@@ -8,6 +8,7 @@ set_error_handler(static function ($code, $message, $file, $line) {
 });
 ob_start(); // Endpoint tests intentionally write headers.
 define('ABSPATH', __DIR__.'/');
+define('DAY_IN_SECONDS', 86400);
 $options = $transients = $scripts = [];
 $admin = true; $nonce = true; $writes = 0; $checks = 0; $statusCode = 200;
 class ECD_Test_Stop extends RuntimeException {}
@@ -30,6 +31,11 @@ if (!function_exists('is_multisite')) {
 }
 function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
+function get_current_user_id() { return $GLOBALS['test_current_user_id'] ?? 1; }
+function get_user_option($key, $id) { return $GLOBALS['test_user_options'][$id][$key] ?? false; }
+function update_user_option($id, $key, $value) { $GLOBALS['test_user_options'][$id][$key] = $value; return true; }
+function wp_get_referer() { return false; }
+function sanitize_key($value) { return preg_replace('/[^a-z0-9_\-]/','',strtolower($value)); }
 function get_option($key, $default=[]) { return $GLOBALS['options'][$key] ?? $default; }
 function update_option($key, $value, $autoload=false) { $GLOBALS['options'][$key]=$value; return true; }
 function get_transient($key) { return $GLOBALS['ect_transient_local'][$key] ?? $GLOBALS['transients'][$key] ?? false; }
@@ -46,6 +52,7 @@ function sanitize_hex_color($text) { return preg_match('/^#(?:[0-9a-f]{3}|[0-9a-
 function wp_unslash($text) { return is_array($text) ? array_map('wp_unslash', $text) : (is_string($text) ? stripslashes($text) : $text); }
 function __($text, $domain) { return $GLOBALS['test_translations'][$text] ?? $text; }
 function esc_html__($text, $domain) { return esc_html(__($text, $domain)); }
+function esc_html_e($text, $domain) { echo esc_html__($text, $domain); }
 function esc_attr__($text, $domain) { return esc_attr(__($text, $domain)); }
 function esc_html($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($text) { return esc_html($text); }
@@ -136,6 +143,9 @@ preg_match('/<input\b[^>]*\bid="ect-timer_id"[^>]*>/', $html, $id_control);
 ok(!empty($id_control[0]) && str_contains($id_control[0], 'readonly') && !preg_match('/\sdisabled(?:\s|=|>)/', $id_control[0]), 'editable form submits its enabled readonly ID control');
 ok(strpos($html, '2027-12-31T23:59:59')!==false, 'deadline seconds preserved');
 $_GET=['edit'=>['x']]; ob_start(); $plugin->renderAdminPage(); ob_end_clean(); ok(true,'array edit input');
+require __DIR__.'/admin-review.php';
+// Start a separate public request with a fresh enqueue registry.
+$scripts = [];
 $short=$plugin->renderShortcode(['id'=>'sale']); $short2=$plugin->renderShortcode(['id'=>'sale']);
 ok(strpos($short,'data-ecd-src=')!==false && strpos($short,'mode=anim')!==false && strpos($short,'<script')===false, 'safe shortcode');
 ok($short!==$short2 && count($scripts)===1, 'unique IDs, single script handle');

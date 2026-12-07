@@ -26,6 +26,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
         <div class="notice notice-info"><p><?php echo esc_html__( 'The active renderer uses the bitmap fallback: fixed text sizes and printable ASCII labels. Select an available local TTF/OTF for scalable or multilingual text.', 'tickloom-countdown-timers' ); ?></p></div>
     <?php endif; ?>
     <?php if ( 'list' === $email_countdown_timer_ui['view'] ) : ?>
+        <?php Email_Countdown_Timer_Admin_Suite::review(); ?>
         <section class="ect-card" aria-labelledby="ect-quick-title">
             <h2 id="ect-quick-title"><?php echo esc_html__( 'Quick Create', 'tickloom-countdown-timers' ); ?></h2>
             <p><?php echo esc_html__( 'Choose a unique timer name, deadline and preset. Create the timer to get website and email embeds; you can fine-tune every setting afterwards.', 'tickloom-countdown-timers' ); ?></p>
@@ -264,7 +265,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php endif; ?>
                     <?php else : ?><p class="ect-empty"><?php echo esc_html__( 'Create this timer to see its image and embed codes.', 'tickloom-countdown-timers' ); ?></p><?php endif; ?>
                 </section>
-                <?php Email_Countdown_Timer_Admin_Suite::companions(); ?>
+                <?php Email_Countdown_Timer_Admin_Suite::companions(); Email_Countdown_Timer_Admin_Suite::review(); ?>
                 <section class="ect-card" id="ect-embed" tabindex="-1"><h3><?php echo esc_html__( 'Embed Codes', 'tickloom-countdown-timers' ); ?></h3>
                     <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
                         <?php
