@@ -2,7 +2,8 @@
 /** Validation shared by admin writes and public rendering. */
 if (!defined('ABSPATH')) exit;
 final class Email_Countdown_Timer_Config {
-    public const TIMING_DEFAULTS = ['schedule_mode'=>'fixed', 'repeat_every_days'=>7, 'deadline_list'=>'', 'duration_minutes'=>60];
+    public const TIMING_DEFAULTS = ['schedule_mode'=>'fixed', 'repeat_every_days'=>7, 'deadline_list'=>'', 'duration_minutes'=>60,
+        'shipping_cutoff'=>'14:00', 'shipping_days'=>'1,2,3,4,5', 'shipping_holidays'=>'', 'shipping_exceptions'=>'', 'shipping_closed_text'=>''];
     private static function invalid(string $message): never {
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Plain internal exception; the controller escapes messages once at wp_die, while image requests return only a fixed error PNG.
         throw new InvalidArgumentException($message);
@@ -99,10 +100,11 @@ final class Email_Countdown_Timer_Config {
         }
         $mode = self::text($input, 'schedule_mode', 'fixed');
         if ($mode === 'fixed') return [];
-        if (!in_array($mode, ['repeat', 'dates', 'evergreen', 'sent'], true)) {
+        if (!in_array($mode, ['repeat', 'dates', 'evergreen', 'sent', 'shipping'], true)) {
             self::invalid(__('Choose one of the available timing modes.', 'tickloom-countdown-timers'));
         }
         $timing = ['schedule_mode'=>$mode];
+        if ($mode === 'shipping') return $timing + self::shipping_settings($input);
         if ($mode === 'dates') {
             $list = self::text($input, 'deadline_list');
             if (strlen($list) > 1024 || substr_count($list, ',') >= 32) {
@@ -130,6 +132,7 @@ final class Email_Countdown_Timer_Config {
         $now ??= time();
         $zone = self::text($c, 'tz') ?: 'Europe/Warsaw';
         $mode = self::text($c, 'schedule_mode', 'fixed');
+        if ($mode === 'shipping') return self::shipping_state($c, $now)['until'];
         if ($mode === 'evergreen') return $now + (int) self::text($c, 'duration_minutes') * 60;
         if ($mode === 'dates') {
             $dates = array_map(static fn(string $value): int => self::local_date(trim($value), $zone)->getTimestamp(),
@@ -151,6 +154,58 @@ final class Email_Countdown_Timer_Config {
         $offset = intdiv($days, $interval) * $interval;
         $candidate = $anchor->modify('+'.$offset.' days')->getTimestamp();
         return $candidate > $now ? $candidate : $anchor->modify('+'.($offset+$interval).' days')->getTimestamp();
+    }
+
+    private static function shipping_settings(array $input): array {
+        $clock = '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D';
+        $cutoff = self::text($input, 'shipping_cutoff', '14:00');
+        $days_field = trim(self::text($input, 'shipping_days', '1,2,3,4,5'));
+        $days = strlen($days_field) <= 20 ? preg_split('/\s*,\s*/', $days_field) : [];
+        if (!preg_match($clock, $cutoff) || !$days || count($days) > 7 || array_diff($days, ['1','2','3','4','5','6','7'])) {
+            self::invalid(__('Enter a valid shipping cutoff and at least one weekday (1 to 7, separated by commas).', 'tickloom-countdown-timers'));
+        }
+        $lists = [];
+        foreach (['shipping_holidays', 'shipping_exceptions'] as $key) {
+            $raw = trim(self::text($input, $key));
+            if (strlen($raw) > 2048 || substr_count($raw, ',') >= 64) self::invalid(__('Enter at most 64 dates in each shipping list.', 'tickloom-countdown-timers'));
+            $list = [];
+            foreach ($raw === '' ? [] : preg_split('/\s*,\s*/', $raw) as $entry) {
+                [$date, $special] = array_pad(explode('=', $entry, 2), 2, '');
+                if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+                    || !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]) || isset($list[$date])
+                    || ($key === 'shipping_exceptions' ? !preg_match($clock, $special) : $entry !== $date)) {
+                    self::invalid(__('Use unique YYYY-MM-DD holiday dates and YYYY-MM-DD=HH:MM for special shipping cutoffs.', 'tickloom-countdown-timers'));
+                }
+                $list[$date] = $entry;
+            }
+            ksort($list);
+            $lists[$key] = implode(', ', $list);
+        }
+        $message = sanitize_text_field(self::text($input, 'shipping_closed_text'));
+        if (strlen($message) > 240) self::invalid(__('Use up to 240 bytes for the after-cutoff message.', 'tickloom-countdown-timers'));
+        $days = array_unique($days);
+        sort($days, SORT_NUMERIC);
+        return ['shipping_cutoff'=>$cutoff, 'shipping_days'=>implode(',', $days), 'shipping_closed_text'=>$message] + $lists;
+    }
+
+    /** Local wall-clock cutoff. Explicit exceptional hours override a closure or weekend. */
+    public static function shipping_state(array $input, int $now): array {
+        $c = self::shipping_settings($input);
+        try {
+            $zone = new DateTimeZone(self::text($input, 'tz') ?: 'Europe/Warsaw');
+        } catch (Exception $error) {
+            self::invalid(__('Invalid date or time zone.', 'tickloom-countdown-timers'));
+        }
+        $local = (new DateTimeImmutable('@'.$now))->setTimezone($zone);
+        $today = $local->format('Y-m-d');
+        $time = in_array($local->format('N'), explode(',', $c['shipping_days']), true)
+            && !in_array($today, explode(', ', $c['shipping_holidays']), true) ? $c['shipping_cutoff'] : '';
+        foreach (explode(', ', $c['shipping_exceptions']) as $exception) {
+            if (str_starts_with($exception, $today.'=')) { $time = substr($exception, 11); break; }
+        }
+        $cutoff = $time === '' ? 0 : self::local_date($today.'T'.$time, $zone->getName())->getTimestamp();
+        $active = $now < $cutoff;
+        return ['active'=>$active, 'until'=>$active ? $cutoff : $local->modify('tomorrow')->setTime(0, 0)->getTimestamp()];
     }
 
     public static function snapshot_time(array $config, int $deadline, int $now): int {

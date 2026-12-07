@@ -54,3 +54,8 @@
 .ecd-live .ecd-live__deadline, .ecd-live .ecd-live__help { margin: .5rem 0; font-size: .875rem; overflow-wrap: anywhere; }
 .ecd-live__controls { display: none !important; }
 .ecd-live [hidden] { display: none !important; }
+
+.ecd-shipping__messages { min-height: 3em; }
+.ecd-shipping__messages p { margin: 0; }
+.ecd-shipping:not([data-shipping-active]) [data-shipping-digits] { visibility: hidden; }
+.ecd-shipping [data-shipping-digits] { min-height: 3rem; }

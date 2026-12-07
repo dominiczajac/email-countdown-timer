@@ -128,8 +128,8 @@ final class Email_Countdown_Timer_Block {
                 if ( current_user_can( 'manage_options' ) && '' === trim( $name ) ) {
                     $label = sprintf( /* translators: %s: existing unnamed timer identifier. */ __( 'Unnamed timer (%s)', 'tickloom-countdown-timers' ), $id );
                 }
-                $choices[] = array( 'value' => $id, 'label' => $label );
-                $frame_sizes[$id] = Email_Countdown_Timer_Frame::dimensions($config);
+                $choices[] = array( 'value' => $id, 'label' => $label ) + ( 'shipping' === ( $config['schedule_mode'] ?? '' ) ? array( 'shipping' => true ) : array() );
+                if ( 'shipping' !== ( $config['schedule_mode'] ?? '' ) ) $frame_sizes[$id] = Email_Countdown_Timer_Frame::dimensions($config);
             }
         }
         // Older records can share names. Keep their selectable references distinguishable.

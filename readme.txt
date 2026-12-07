@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.10.1
+Stable tag: 12.11.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -100,7 +100,14 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 5. Run local diagnostics and copy a redacted report.
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
+= Can I show a shipping cutoff? =
+
+Choose Shipping cutoff (website) as the timing mode. The preset is 14:00 Monday to Friday in the timer’s selected time zone. Add local holiday dates and individual date-specific cutoffs, then set the message shown after cutoff and on closed days. Embed using the website shortcode or Countdown block. The browser checks the current window without generating a GIF, and keeps a neutral message until it has a current result. The preset does not claim delivery dates or change WooCommerce shipping or coupon settings. It is not available in email or as an external iframe.
+
 == Changelog ==
+
+= 12.11.0 =
+* Add a website-only shipping cutoff with weekdays, holidays, special hours and a configurable closed message.
 
 = 12.10.1 =
 * Add editor tabs and official companion installs from sidebar banners.

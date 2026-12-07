@@ -83,11 +83,12 @@
         wp.element.useEffect(function () { setFailed(false); setDraft(timerId); }, [timerId]);
         var found = timers.some(function (timer) { return timer.value === timerId; });
         var missing = !!timerId && !found && !settings.truncated;
+        var shipping = timers.some(function (timer) { return timer.value === timerId && timer.shipping === true; });
         var previewRef = wp.element.useRef(null);
         var previewUrl = wp.element.useMemo(function () {
-            if (!timerId || !settings.frameUrl) return '';
+            if (!timerId || !settings.frameUrl || shipping) return '';
             return settings.frameUrl + '&ecd=' + encodeURIComponent(timerId) + '&_t=' + Date.now() + '-' + refresh;
-        }, [timerId, settings.frameUrl, refresh]);
+        }, [timerId, settings.frameUrl, refresh, shipping]);
         wp.element.useEffect(function () {
             var timer;
             function message(event) {
@@ -154,6 +155,7 @@
                 catalog.error ? el(wp.components.Notice, { status: 'warning', isDismissible: false }, __('The campaign list could not refresh. Check your connection and editor access, then try again. Your selection has been kept. If your session expired, save your work before reopening the editor.', 'tickloom-countdown-timers')) : null,
                 missing ? el(wp.components.Notice, { status: 'warning', isDismissible: false }, __('This timer is no longer in the saved list. Choose another timer or refresh campaigns. A deleted timer displays nothing on the website.', 'tickloom-countdown-timers')) : null,
                 failed ? el(wp.components.Notice, { status: 'warning', isDismissible: false }, __('The countdown preview could not load. Check the timer and image cache settings.', 'tickloom-countdown-timers')) : null,
+                shipping ? el('p', {}, __('Shipping cutoff timer. See the saved timer preview or preview this page to view the current dispatch window.', 'tickloom-countdown-timers')) : null,
                 previewUrl && !missing ? el('div', { style: { display: 'flex', justifyContent: positions[alignment] } },
                     el('iframe', {
                         ref: previewRef, key: previewUrl, src: previewUrl, title: __('Active countdown preview', 'tickloom-countdown-timers'),

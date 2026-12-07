@@ -93,7 +93,7 @@ class Email_Countdown_Timer_Plugin {
         if ($id === '') return '';
         $timers = $this->getTimers();
         $schedule = $timers[$id]['schedule_mode'] ?? 'fixed';
-        if ($schedule === 'evergreen') {
+        if (in_array($schedule, ['evergreen', 'shipping'], true)) {
             require_once __DIR__.'/class-email-countdown-timer-live.php';
             return Email_Countdown_Timer_Live::render($id, $timers[$id]);
         }
@@ -166,6 +166,17 @@ class Email_Countdown_Timer_Plugin {
         catch (InvalidArgumentException $e) { $this->pixel(422, $head); return; }
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only image endpoint; values are normalized, no user session or state change.
         $mode = isset($_GET['mode']) && is_string($_GET['mode']) ? sanitize_text_field(wp_unslash($_GET['mode'])) : '';
+        if (($config['schedule_mode'] ?? '') === 'shipping') {
+            if ($head && $mode === 'static') {
+                $clock = $now ?? time();
+                $shipping = Email_Countdown_Timer_Config::shipping_state($config, $clock);
+                header('X-Tickloom-Shipping: '.implode('|', [$clock, $shipping['until'], (int)$shipping['active']]));
+                $this->outputHeaders('png');
+            } else {
+                $this->pixel(404, $head);
+            }
+            return;
+        }
         // Live text renews from an existing image HEAD response. No new public
         // route, payload, session or image generation is needed to roll over.
         if ($head && $mode === 'static' && in_array($config['schedule_mode'] ?? '', ['repeat', 'dates'], true)) {
