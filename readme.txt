@@ -32,7 +32,7 @@ Serve animated countdown GIFs and an optional expiry image from your own WordPre
 
 Requires WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick animates GIFs. Iframes tick without Imagick and use system fonts when raster locks are unavailable. Email GIFs retain a static fallback.
 
-Use a public HTTPS image URL. Email clients/proxies may block, prefetch or cache images, or show a still frame. A downloaded GIF cannot refresh itself. Retain the visible deadline and test your complete campaign.
+Use a public HTTPS image URL. Email clients may block, prefetch, cache or pause images. GIFs cannot refresh themselves. Keep a visible deadline and test your campaign.
 
 **Privacy**
 
@@ -40,7 +40,7 @@ Tickloom adds no visitor analytics, individual open counters, tracking cookies, 
 
 Evergreen saves its deadline in the visitor’s browser without sending it to the server.
 
-Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs. Privacy Policy Guide text needs your review.
+Hosting and email providers keep their own logs. Keep personal data out of public URLs.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -52,12 +52,12 @@ Hosting, WordPress and email providers keep their own logs. Keep personal data o
 4. Embed Codes provides the WordPress block/shortcode, external website iframe and Email HTML/Image URL.
 5. Check the public image while logged out and send a test using your actual mailing platform.
 
-Switching from an earlier version? Back up data and fonts, deactivate the old plugin, then activate Tickloom. Keep the old copy deactivated until custom fonts are copied with Data Settings. Both versions share data. Avoid uninstalling the old copy with data cleanup enabled.
+Upgrading? Back up data and fonts and keep the old copy deactivated until custom fonts are copied. Do not uninstall it with data cleanup enabled.
 
 == Frequently Asked Questions ==
 
 = How do I use the block editor? =
-Insert Tickloom Countdown Timers and select a timer. Use Refresh campaigns after creating timers in another tab. Image is the default. Live text ticks locally. Live text and iframes show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
+Select a saved timer in the block. The default is Image. Live text ticks locally and shows a snapshot with reduced motion or no JavaScript. Clear page caches after campaign changes.
 
 = Does the timer start separately for each recipient? =
 Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, the timer cannot start. For email, set the planned send time and a duration shared by all recipients. The GIF cannot read actual delivery times.
@@ -86,14 +86,14 @@ When necessary, exclude tickloom-countdown-timers/assets/countdown.js from delay
 Bypass cache and image conversion only for your hostname and requests with `ecd_action=render` or `ecd_action=frame`. Keep the timer parameters and the rest of the site cached. Purge old timer responses and confirm new requests return the expected image and `no-store`.
 
 = Which other plugins and email applications were tested? =
-Named cache, builder, commerce, theme and multisite profiles have [versioned reports](https://github.com/dominiczajac/email-countdown-timer/issues/20), including retained failures. Paid optimizers, Cloudflare zones and real sender/client delivery remain unverified. Local Thunderbird tests covered image blocking, playback and expiry. Test your sender/clients and retain a visible deadline.
+See [compatibility reports](https://github.com/dominiczajac/email-countdown-timer/issues/20). Test paid optimizers, Cloudflare and your actual mail sender and clients separately.
 
 = What happens when I deactivate or uninstall? =
 Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned options/cache and unchanged files created by the font-copy tool. Font copies owned by a still-installed previous version are kept. Media, manual/replaced fonts and font-access rules are kept. No cron is scheduled.
 
 = Can I show a shipping cutoff? =
 
-Choose Shipping cutoff (website) as the timing mode. The preset is 14:00 Monday to Friday in the timer’s selected time zone. Add local holiday dates and individual date-specific cutoffs, then set the message shown after cutoff and on closed days. Embed using the website shortcode or Countdown block. The browser checks the current window without generating a GIF, and keeps a neutral message until it has a current result. The preset does not claim delivery dates or change WooCommerce shipping or coupon settings. It is not available in email or as an external iframe.
+Choose Shipping cutoff (website). The preset is 14:00 Monday–Friday in the timer’s time zone. Set holiday dates, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unaffected.
 
 == Screenshots ==
 
@@ -143,9 +143,34 @@ Choose Shipping cutoff (website) as the timing mode. The preset is 14:00 Monday 
 * Validate HTTP request fields at entry and use Tickloom-prefixed names for new shortcodes and timer administration links.
 * Keep the legacy shortcode and existing timer, image, and block references compatible.
 
-[Earlier changes in the source repository](https://github.com/dominiczajac/email-countdown-timer/commits/main/readme.txt).
+= 12.8.0 =
+* Add locally ticking raster previews and a sandboxed external website iframe.
+* Preserve saved fonts without font downloads or per-second server requests.
+* Keep editor controls in the sidebar; align the dashboard title and remove the save badge.
+
+= 12.7.0 =
+* Simplify creation with required unique timer names and internal IDs.
+* Initialize new time zones locally; animate saved previews automatically.
+* Add Barlow Condensed Black for Black Friday; simplify email HTML.
+* Use Polish labels Dni, Godzin, Minut, Sekund.
+
+= 12.6.1 =
+
+* Respect static PNG/WebP preferences and WebP refusal; retain animated GIF.
+* Bundle three more local fonts; appearance presets apply colors and typography.
+* Keep canvas width when days hide below 24h, preventing enlarged email digits.
+
+= 12.6.0 =
+* Add campaign management, local diagnostics, language presets and website live text.
+
+= 12.5.3 =
+* Bundle Lato Regular under SIL OFL 1.1 with verified font/license notices.
+
+= 12.5.2 =
+* Integrate reserved dimensions and the end-image password fix; preserve existing URLs and campaigns.
+* Update contributor, screenshots and Cloudflare guidance.
 
 == Upgrade Notice ==
 
 = 12.9.2 =
-Back up data and fonts, deactivate the old plugin without uninstalling it, then install Tickloom. Existing timers, embed links and blocks carry over. Update path-based asset exclusions to the new slug and clear affected page caches.
+Back up data and fonts, then deactivate the old plugin without uninstalling it. Existing timers, embeds and blocks carry over. Update optimization exclusions for the new slug and clear affected caches.

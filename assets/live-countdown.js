@@ -36,7 +36,7 @@
                         var cutoff = root.querySelector('[data-shipping-cutoff] time');
                         if (cutoff.dateTime !== data[4]) {
                             cutoff.dateTime = data[4];
-                            cutoff.textContent = data[4].slice(11, 16) + ' UTC' + data[4].slice(19);
+                            cutoff.textContent = data[4].slice(11, 16) + ' (UTC' + data[4].slice(19) + ')';
                         }
                     }
                 }).catch(function () {}).finally(function () {
