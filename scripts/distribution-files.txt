@@ -11,10 +11,12 @@ fonts/easy-countdown-crimson-text-regular.ttf
 fonts/OFL-crimson-text.txt
 assets/admin.css
 assets/admin.js
+assets/admin-tabs.js
 assets/end-image.js
 assets/countdown.js
 email-countdown-timer.php
 includes/admin-view.php
+includes/admin-suite.php
 includes/class-ecd-config.php
 includes/class-ecd-plugin.php
 includes/class-ecd-renderer.php

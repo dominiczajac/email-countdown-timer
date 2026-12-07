@@ -35,6 +35,7 @@ with sync_playwright() as p:
     page = context.new_page()
     page.on('dialog', lambda d: d.accept() if d.type == 'beforeunload' else d.dismiss())
     log_in(page, base, 'ci-admin', os.environ['ECD_BROWSER_PASSWORD'])
+    page.add_init_script("if (!location.hash && new URLSearchParams(location.search).get('page') === 'tickloom-timers') history.replaceState(null, '', location.href + '#tickloom-all');")
     page.goto(base + '/wp-admin/admin.php?page=tickloom-timers&view=new')
     custom_alt = 'Offer "summer" & deadline — 2030'
     page.get_by_label('Image alternative text (alt)', exact=True).fill(custom_alt)

@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.10.0
+Stable tag: 12.10.1
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -101,6 +101,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.10.1 =
+* Add editor tabs and companion plugin links in the sidebar.
 
 = 12.10.0 =
 * Add evergreen, recurring, date-list and planned-send timers, plus WooCommerce coupon expiry.

@@ -17,6 +17,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     ctx=browser.new_context();page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
     login(page);check(page.locator('[src*="assets/end-image.js"]').count()==0,'no picker script on Dashboard')
+    page.add_init_script("if (!location.hash && new URLSearchParams(location.search).get('page') === 'tickloom-timers') history.replaceState(null, '', location.href + '#tickloom-all');")
     page.goto(base+'/wp-admin/admin.php?page=tickloom-timers');check(page.locator('[src*="assets/end-image.js"]').count()==0,'no picker script on timer list')
     page.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new');expect(page.get_by_role('heading',name='Tickloom Countdown Timers',exact=True)).to_be_visible()
     check(page.locator('[src*="assets/end-image.js"]').count()==1,'picker script only once on editor')
