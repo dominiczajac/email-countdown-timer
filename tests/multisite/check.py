@@ -132,8 +132,11 @@ def main():
                 fields = original_form if name == 'restored' else {
                     'deadline': datetime.fromtimestamp(target['deadline'], timezone.utc).strftime('%Y-%m-%dT%H:%M:%S'),
                     'bg': target['background'], 'fixed_width': str(target['width'])}
-                proof['operation'] = name + '-fill'
+                proof['operation'] = name + '-fill-general'
+                admin_page.get_by_role('tab', name='General', exact=True).click()
                 form.locator('[name=deadline]').fill(fields['deadline'])
+                proof['operation'] = name + '-fill-appearance'
+                admin_page.get_by_role('tab', name='Appearance', exact=True).click()
                 form.locator('[name=bg]').fill(fields['bg'])
                 proof['operation'] = name + '-open-size'
                 disclosure = form.locator('details:has([name=fixed_width])')

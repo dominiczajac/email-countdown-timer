@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+require_once __DIR__ . '/admin-suite.php';
+
 final class Email_Countdown_Timer_Admin {
     private const OPTION = 'easy_countdown_timers';
     private static array $screens = array();

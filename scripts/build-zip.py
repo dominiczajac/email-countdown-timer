@@ -33,6 +33,7 @@ FONT_HASHES = {
 }
 FONT_FILES = set(FONT_HASHES) | {"fonts/README.txt"}
 ROOT_FILES = {"email-countdown-timer.php", "uninstall.php", "readme.txt", "LICENSE"}
+ADMIN_BANNERS = {"assets/companions/tickloom-notification-promo-bars.webp", "assets/companions/tickloom-popups.webp"}
 
 
 def regular_file(root: Path, relative: str) -> Path:
@@ -50,10 +51,10 @@ def regular_file(root: Path, relative: str) -> Path:
 def sources(root: Path) -> dict[str, bytes]:
     manifest = regular_file(root, "scripts/distribution-files.txt").read_text(encoding="utf-8")
     names = [line.strip() for line in manifest.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-    if len(names) != len(set(names)) or not (ROOT_FILES | FONT_FILES).issubset(names):
+    if len(names) != len(set(names)) or not (ROOT_FILES | FONT_FILES | ADMIN_BANNERS).issubset(names):
         raise ValueError("Duplicate manifest entry or missing required root file")
     for name in names:
-        valid = name in ROOT_FILES | FONT_FILES or name == "blocks/timer/block.json" or re.fullmatch(r"includes/[a-z0-9-]+\.php|assets/[a-z0-9-]+\.(?:css|js)", name)
+        valid = name in ROOT_FILES | FONT_FILES | ADMIN_BANNERS or name == "blocks/timer/block.json" or re.fullmatch(r"includes/[a-z0-9-]+\.php|assets/[a-z0-9-]+\.(?:css|js)", name)
         if not valid:
             raise ValueError(f"Unsupported distribution path: {name}")
     # A newly added runtime file must be deliberately added to the same manifest.

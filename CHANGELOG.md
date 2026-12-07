@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.10.1
+
+- Organize editor settings into tabs. Link companion banners to the native WordPress installer or the companion editor.
+
 ## 12.10.0
 
 - Add calendar-day recurrence (1–365 days) and up to 32 calendar dates. The existing static image `HEAD` response carries public schedule metadata for rollover in Live text.
