@@ -25,6 +25,7 @@ if (($argv[1] ?? '') === 'missing') {
 }
 $policy = $GLOBALS['policy_calls'][0] ?? null;
 if (!$policy || $policy[0] !== 'Tickloom Countdown Timers' || !str_contains($policy[1], 'privacy-policy-tutorial') || !str_contains($policy[1], 'HTTP request')) throw new RuntimeException('Incomplete disclosure');
+if (!str_contains($policy[1], 'current site administrator') || !str_contains($policy[1], 'does not record an actual rating')) throw new RuntimeException('Missing review preference disclosure');
 if (str_contains($policy[1], 'GDPR compliant')) throw new RuntimeException('Unjustified compliance claim');
 $GLOBALS['policy_bad_translation'] = true;
 Email_Countdown_Timer_Privacy::suggest();
