@@ -107,6 +107,7 @@ final class Email_Countdown_Timer_Admin_Suite {
         if ( ! current_user_can( 'manage_options' ) || is_network_admin() || is_user_admin() ) {
             return false;
         }
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- One vendor-prefixed filter shared by the independent Tickloom plugins.
         $participating = apply_filters( 'tickloom_review_prompt_plugins', array() );
         $user = get_current_user_id();
         $now = time();
