@@ -67,8 +67,9 @@ with sync_playwright() as p:
     expect(companion.locator('img')).to_have_count(2)
     companion.scroll_into_view_if_needed()
     assert companion.locator('img').evaluate_all('images => Promise.all(images.map(image => image.decode())).then(() => images.every(image => image.naturalWidth === 640 && image.naturalHeight === 640))')
-    assert all(link.startswith('https://downloads.wordpress.org/plugin/') and link.endswith('.latest-stable.zip')
+    assert all('update.php?action=install-plugin' in link and '_wpnonce=' in link
                for link in companion.get_by_role('link').evaluate_all('links => links.map(link => link.href)'))
+    expect(companion.get_by_role('link').locator('img')).to_have_count(2)
     general.focus()
     general.press('ArrowRight')
     expect(appearance).to_be_focused()

@@ -2,7 +2,7 @@
 
 ## 12.10.1
 
-- Organize editor settings into tabs. Show direct WordPress.org downloads for the other Tickloom plugins beside the preview.
+- Organize editor settings into tabs. Link companion banners to the native WordPress installer or the companion editor.
 
 ## 12.10.0
 

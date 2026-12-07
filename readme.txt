@@ -103,7 +103,7 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 == Changelog ==
 
 = 12.10.1 =
-* Add editor tabs and companion plugin links in the sidebar.
+* Add editor tabs and official companion installs from sidebar banners.
 
 = 12.10.0 =
 * Add evergreen, recurring, date-list and planned-send timers, plus WooCommerce coupon expiry.
