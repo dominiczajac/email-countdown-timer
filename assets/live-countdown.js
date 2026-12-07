@@ -27,11 +27,17 @@
             url.searchParams.set('_t', Date.now());
             scheduleHead(url, controller.signal)
                 .then(function (response) {
-                    var data = (response.headers.get('X-Tickloom-Shipping') || '').match(/^(\d+)\|(\d+)\|([01])$/);
+                    var data = (response.headers.get('X-Tickloom-Shipping') || '').match(/^(\d+)\|(\d+)\|([01])\|(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})$/);
                     if (!response.ok || !data) return;
+                    if (Date.parse(data[4]) / 1000 !== Number(data[2])) return;
                     var interval = Number(data[2]) - Number(data[1]);
                     if (interval > 0 && interval <= 90000) {
                         state = { active: data[3] === '1', until: start + (interval - 1) * 1000, checkAt: start + 60000 };
+                        var cutoff = root.querySelector('[data-shipping-cutoff] time');
+                        if (cutoff.dateTime !== data[4]) {
+                            cutoff.dateTime = data[4];
+                            cutoff.textContent = data[4].slice(11, 16) + ' UTC' + data[4].slice(19);
+                        }
                     }
                 }).catch(function () {}).finally(function () {
                     inFlight = false;
@@ -50,6 +56,7 @@
             root.toggleAttribute('data-shipping-active', active);
             root.querySelector('[data-shipping-pending]').hidden = !!state;
             root.querySelector('[data-shipping-open]').hidden = !active;
+            root.querySelector('[data-shipping-cutoff]').hidden = !active;
             root.querySelector('[data-shipping-closed]').hidden = !state || active;
             if (active) {
                 var left = Math.max(0, Math.ceil((state.until - now) / 1000));

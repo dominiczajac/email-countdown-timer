@@ -23,6 +23,7 @@ final class Email_Countdown_Timer_Live {
             <div class="ecd-shipping__messages" aria-live="polite">
                 <p data-shipping-pending><?php esc_html_e( 'Check the store’s dispatch schedule.', 'tickloom-countdown-timers' ); ?></p>
                 <p data-shipping-open hidden><?php esc_html_e( 'Order before the cutoff for dispatch today.', 'tickloom-countdown-timers' ); ?></p>
+                <p data-shipping-cutoff hidden><?php esc_html_e( 'Cutoff time:', 'tickloom-countdown-timers' ); ?> <time></time></p>
                 <p data-shipping-closed hidden><?php echo esc_html( $config['shipping_closed_text'] ?: __( 'Today’s dispatch window is closed.', 'tickloom-countdown-timers' ) ); ?></p>
             </div>
             <div class="ecd-live__digits ecd-live__digits--three" data-shipping-digits aria-hidden="true">

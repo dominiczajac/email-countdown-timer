@@ -170,7 +170,8 @@ class Email_Countdown_Timer_Plugin {
             if ($head && $mode === 'static') {
                 $clock = $now ?? time();
                 $shipping = Email_Countdown_Timer_Config::shipping_state($config, $clock);
-                header('X-Tickloom-Shipping: '.implode('|', [$clock, $shipping['until'], (int)$shipping['active']]));
+                $local_cutoff = (new DateTimeImmutable('@'.$shipping['until']))->setTimezone(new DateTimeZone($config['tz']));
+                header('X-Tickloom-Shipping: '.implode('|', [$clock, $shipping['until'], (int)$shipping['active'], $local_cutoff->format(DATE_ATOM)]));
                 $this->outputHeaders('png');
             } else {
                 $this->pixel(404, $head);
