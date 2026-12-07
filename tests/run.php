@@ -34,7 +34,6 @@ function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Te
 function get_current_user_id() { return $GLOBALS['test_current_user_id'] ?? 1; }
 function get_user_option($key, $id) { return $GLOBALS['test_user_options'][$id][$key] ?? false; }
 function update_user_option($id, $key, $value) { $GLOBALS['test_user_options'][$id][$key] = $value; return true; }
-function wp_send_json_success() { throw new ECD_Test_Stop('json:success'); }
 function wp_get_referer() { return false; }
 function sanitize_key($value) { return preg_replace('/[^a-z0-9_\-]/','',strtolower($value)); }
 function get_option($key, $default=[]) { return $GLOBALS['options'][$key] ?? $default; }

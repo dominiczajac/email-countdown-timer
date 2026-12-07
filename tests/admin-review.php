@@ -4,7 +4,7 @@ $review_key = 'tickloom_ect_review_prompt';
 $previous_post = $_POST;
 $previous_method = $_SERVER['REQUEST_METHOD'];
 $submit_review = static function ( $choice ): string {
-    $_POST = array( 'review_choice' => $choice, 'review_response' => 'json' );
+    $_POST = array( 'review_choice' => $choice );
     try { Email_Countdown_Timer_Admin_Suite::review_response(); }
     catch ( ECD_Test_Stop $stop ) { return $stop->getMessage(); }
     throw new RuntimeException( 'Review form returned without a response' );
@@ -26,7 +26,7 @@ ok( $submit_review( 'later' ) === 'nonce' && false === get_user_option( $review_
 $nonce = true;
 ok( str_starts_with( $submit_review( array( 'later' ) ), 'die:' ) && false === get_user_option( $review_key, 1 ), 'an invalid choice does not write a preference' );
 $before = time();
-ok( $submit_review( 'later' ) === 'json:success', 'reminder preferences can be saved without navigating' );
+ok( $submit_review( 'later' ) === 'redirect:https://example.test/wp-admin/admin.php?page=tickloom-timers', 'the native form saves the preference and redirects to the plugin' );
 $until = (int) get_user_option( $review_key, 1 );
 ok( $until >= $before + 30 * DAY_IN_SECONDS && $until <= time() + 30 * DAY_IN_SECONDS && $render_review() === '', 'snooze hides the card for 30 days' );
 $test_current_user_id = 2;
@@ -34,8 +34,8 @@ ok( str_contains( $render_review(), 'Rate plugin' ), 'snoozing is isolated to th
 $test_current_user_id = 1;
 update_user_option( 1, $review_key, (string) ( time() - 1 ) );
 ok( str_contains( $render_review(), 'Maybe later' ), 'a past deadline restores the card' );
-ok( $submit_review( 'rate' ) === 'json:success' && 'dismissed' === get_user_option( $review_key, 1 ), 'following the rating link retires the reminder without recording a rating' );
-ok( $submit_review( 'later' ) === 'json:success' && $render_review() === '', 'a stale snooze does not restore a retired reminder' );
+ok( $submit_review( 'rate' ) === 'redirect:https://example.test/wp-admin/admin.php?page=tickloom-timers' && 'dismissed' === get_user_option( $review_key, 1 ), 'following the rating link retires the reminder without recording a rating' );
+ok( $submit_review( 'later' ) === 'redirect:https://example.test/wp-admin/admin.php?page=tickloom-timers' && $render_review() === '', 'a stale snooze does not restore a retired reminder' );
 unset( $test_current_user_id, $test_user_options );
 $_POST = $previous_post;
 $_SERVER['REQUEST_METHOD'] = $previous_method;
