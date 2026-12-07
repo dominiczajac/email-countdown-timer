@@ -91,6 +91,10 @@ Named cache, builder, commerce, theme and multisite profiles have [versioned rep
 = What happens when I deactivate or uninstall? =
 Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned options/cache and unchanged files created by the font-copy tool. Font copies owned by a still-installed previous version are kept. Media, manual/replaced fonts and font-access rules are kept. No cron is scheduled.
 
+= Can I show a shipping cutoff? =
+
+Choose Shipping cutoff (website) as the timing mode. The preset is 14:00 Monday to Friday in the timer’s selected time zone. Add local holiday dates and individual date-specific cutoffs, then set the message shown after cutoff and on closed days. Embed using the website shortcode or Countdown block. The browser checks the current window without generating a GIF, and keeps a neutral message until it has a current result. The preset does not claim delivery dates or change WooCommerce shipping or coupon settings. It is not available in email or as an external iframe.
+
 == Screenshots ==
 
 1. Use Quick Create on the WordPress dashboard.
@@ -99,10 +103,6 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 4. Select a campaign in the native block and opt into live text.
 5. Run local diagnostics and copy a redacted report.
 6. Read suggested wording in the WordPress Privacy Policy Guide.
-
-= Can I show a shipping cutoff? =
-
-Choose Shipping cutoff (website) as the timing mode. The preset is 14:00 Monday to Friday in the timer’s selected time zone. Add local holiday dates and individual date-specific cutoffs, then set the message shown after cutoff and on closed days. Embed using the website shortcode or Countdown block. The browser checks the current window without generating a GIF, and keeps a neutral message until it has a current result. The preset does not claim delivery dates or change WooCommerce shipping or coupon settings. It is not available in email or as an external iframe.
 
 == Changelog ==
 
@@ -143,32 +143,7 @@ Choose Shipping cutoff (website) as the timing mode. The preset is 14:00 Monday 
 * Validate HTTP request fields at entry and use Tickloom-prefixed names for new shortcodes and timer administration links.
 * Keep the legacy shortcode and existing timer, image, and block references compatible.
 
-= 12.8.0 =
-* Add locally ticking raster previews and a sandboxed external website iframe.
-* Preserve saved fonts without font downloads or per-second server requests.
-* Keep editor controls in the sidebar; align the dashboard title and remove the save badge.
-
-= 12.7.0 =
-* Simplify creation with required unique timer names and internal IDs.
-* Initialize new time zones locally; animate saved previews automatically.
-* Add Barlow Condensed Black for Black Friday; simplify email HTML.
-* Use Polish labels Dni, Godzin, Minut, Sekund.
-
-= 12.6.1 =
-
-* Respect static PNG/WebP preferences and WebP refusal; retain animated GIF.
-* Bundle three more local fonts; appearance presets apply colors and typography.
-* Keep canvas width when days hide below 24h, preventing enlarged email digits.
-
-= 12.6.0 =
-* Add campaign management, local diagnostics, language presets and website live text.
-
-= 12.5.3 =
-* Bundle Lato Regular under SIL OFL 1.1 with verified font/license notices.
-
-= 12.5.2 =
-* Integrate reserved dimensions and the end-image password fix; preserve existing URLs and campaigns.
-* Update contributor, screenshots and Cloudflare guidance.
+[Earlier changes in the source repository](https://github.com/dominiczajac/email-countdown-timer/commits/main/readme.txt).
 
 == Upgrade Notice ==
 
