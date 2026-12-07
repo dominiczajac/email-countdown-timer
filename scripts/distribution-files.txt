@@ -12,6 +12,8 @@ fonts/OFL-crimson-text.txt
 assets/admin.css
 assets/admin.js
 assets/admin-tabs.js
+assets/companions/tickloom-notification-promo-bars.webp
+assets/companions/tickloom-popups.webp
 assets/end-image.js
 assets/countdown.js
 email-countdown-timer.php
