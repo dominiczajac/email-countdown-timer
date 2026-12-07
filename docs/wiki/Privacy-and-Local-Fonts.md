@@ -1,6 +1,6 @@
 # Privacy and local fonts
 
-Scope: plugin source 12.11.1, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
+Scope: plugin source 12.11.2, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
 
 ## What this plugin stores
 
@@ -34,7 +34,7 @@ Timer names are required in current creation/editing forms and stored as adminis
 
 The editor's explicit **Refresh campaigns** action makes one authenticated request to this site's WordPress admin AJAX handler. It sends a post-context ID and nonce and receives at most 250 campaign IDs and editor URLs. Permissions are rechecked on each request; there is no anonymous catalog, visitor polling or persistent client storage. The dashboard widget uses a native form and links, with no background requests or image generation. These editor/admin actions do not collect email opens or visitor analytics.
 
-The review card appears only on the plugin’s admin pages. If an administrator uses it, WordPress stores a local per-site user option named `tickloom_ect_review_prompt` with a snooze timestamp or a dismissal marker. Following the optional review link opens the ordinary WordPress.org form without a chosen rating. The plugin cannot tell whether a review is submitted and never sends the saved preference to the directory. Opt-in uninstall removes this site’s reminder settings.
+The review notice appears only in the site’s WordPress admin. The Tickloom plugins coordinate to display one notice and share a 30-day pause for that site and administrator. If an administrator uses it, WordPress stores a local per-site user option named `tickloom_ect_review_prompt` with a snooze timestamp or a dismissal marker and a timestamp. Following the optional review link opens the ordinary WordPress.org form without a chosen rating. The plugin cannot tell whether a review is submitted and never sends the saved preference to the directory. Opt-in uninstall removes this site’s reminder settings.
 
 ## Manual fonts and persistent storage
 
