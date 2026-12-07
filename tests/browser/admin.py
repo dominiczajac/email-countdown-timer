@@ -405,7 +405,7 @@ with sync_playwright() as p:
     page.locator('#ect-shipping_cutoff').fill('13:30')
     page.locator('#ect-shipping_holidays').fill('2026-12-25')
     page.locator('#ect-shipping_exceptions').fill('2026-12-26=11:00')
-    page.get_by_role('button', name='Save Changes', exact=True).click()
+    page.get_by_role('button', name='Create Timer', exact=True).click()
     expect(page.get_by_text('Timer saved.', exact=True)).to_be_visible()
     shipping_id = saved_id(page)
     expect(page.locator('#ect-shipping_cutoff')).to_have_value('13:30')
