@@ -51,7 +51,9 @@ final class Email_Countdown_Timer_Uninstaller {
         Email_Countdown_Timer_Fonts::delete_owned();
         delete_option( self::TIMERS_OPTION );
         delete_option( self::POLICY_OPTION );
-        // The plugin schedules no cron hooks and creates no custom tables or metadata.
+        global $wpdb;
+        delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'tickloom_ect_review_prompt', '', true );
+        // The plugin schedules no cron hooks and creates no custom tables.
         // Do not delete the shared `cron` option, guess hooks, or flush a global object cache.
     }
 

@@ -10,6 +10,7 @@ fonts/OFL-barlow-condensed.txt
 fonts/easy-countdown-crimson-text-regular.ttf
 fonts/OFL-crimson-text.txt
 assets/admin.css
+assets/admin-review.js
 assets/admin.js
 assets/companions/tickloom-notification-promo-bars.webp
 assets/companions/tickloom-popups.webp
