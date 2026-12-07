@@ -389,11 +389,11 @@ final class Email_Countdown_Timer_Admin {
                 $errors['tz'] = __( 'Enter a valid time zone, for example Europe/Warsaw.', 'tickloom-countdown-timers' );
             }
             if ( ! isset( $errors['tz'] ) ) {
-                $timing_field = array( 'repeat' => 'repeat_every_days', 'dates' => 'deadline_list', 'sent' => 'duration_minutes', 'evergreen' => 'duration_minutes' );
+                $timing_field = array( 'repeat' => 'repeat_every_days', 'dates' => 'deadline_list', 'sent' => 'duration_minutes', 'evergreen' => 'duration_minutes', 'shipping' => 'shipping_cutoff' );
                 $invalid_timing_field = $timing_field[ $data['schedule_mode'] ] ?? 'schedule_mode';
                 try {
                     Email_Countdown_Timer_Config::timing( $data );
-                    $invalid_timing_field = 'deadline';
+                    $invalid_timing_field = 'shipping' === $data['schedule_mode'] ? 'shipping_cutoff' : 'deadline';
                     Email_Countdown_Timer_Config::deadline( $data );
                 } catch ( InvalidArgumentException $exception ) {
                     $errors[ $invalid_timing_field ] = $exception->getMessage();
@@ -474,6 +474,7 @@ final class Email_Countdown_Timer_Admin {
 
     /** Only save-time checks: do not retroactively invalidate existing public images. */
     public static function preflight( array $config ): array {
+        if ( 'shipping' === ( $config['schedule_mode'] ?? '' ) ) return array();
         // Missing GD is surfaced in the panel. Settings remain editable on a temporarily
         // unavailable backend; never claim that geometry was verified in that case.
         if ( ! function_exists( 'imagecreatetruecolor' ) ) {
@@ -619,6 +620,7 @@ final class Email_Countdown_Timer_Admin {
 
     public static function deadline_text( array $data ): string {
         try {
+            if ( 'shipping' === ( $data['schedule_mode'] ?? '' ) ) return __( 'Shipping cutoff in the selected time zone', 'tickloom-countdown-timers' );
             if ( 'evergreen' === ( $data['schedule_mode'] ?? '' ) ) {
                 /* translators: %d: duration in minutes. */
                 return sprintf( __( '%d minutes per browser', 'tickloom-countdown-timers' ), (int) $data['duration_minutes'] );

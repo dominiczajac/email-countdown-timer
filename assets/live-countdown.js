@@ -4,7 +4,75 @@
     if (window.emailCountdownTimerLiveInstalled) return;
     window.emailCountdownTimerLiveInstalled = true;
 
+    function scheduleHead(url, signal) {
+        if (url.origin !== location.origin || url.searchParams.get('ecd_action') !== 'render'
+            || url.searchParams.get('mode') !== 'static' || !url.searchParams.get('ecd')) {
+            return Promise.reject(new Error('Invalid timer state URL'));
+        }
+        return fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal });
+    }
+
+    function installShipping(root) {
+        var url;
+        try { url = new URL(root.dataset.ecdShipping, location.href); } catch (error) { return; }
+        if (url.origin !== location.origin) return;
+        var state = null, timer = null, inFlight = false, retryAt = 0;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+        function refresh() {
+            if (inFlight || performance.now() < retryAt) return;
+            inFlight = true;
+            var start = performance.now();
+            var controller = new AbortController();
+            var timeout = setTimeout(function () { controller.abort(); }, 6000);
+            url.searchParams.set('_t', Date.now());
+            scheduleHead(url, controller.signal)
+                .then(function (response) {
+                    var data = (response.headers.get('X-Tickloom-Shipping') || '').match(/^(\d+)\|(\d+)\|([01])\|(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})$/);
+                    if (!response.ok || !data) return;
+                    if (Date.parse(data[4]) / 1000 !== Number(data[2])) return;
+                    var interval = Number(data[2]) - Number(data[1]);
+                    if (interval > 0 && interval <= 90000) {
+                        state = { active: data[3] === '1', until: start + (interval - 1) * 1000, checkAt: start + 60000 };
+                        var cutoff = root.querySelector('[data-shipping-cutoff] time');
+                        if (cutoff.dateTime !== data[4]) {
+                            cutoff.dateTime = data[4];
+                            cutoff.textContent = data[4].slice(11, 16) + ' (UTC' + data[4].slice(19) + ')';
+                        }
+                    }
+                }).catch(function () {}).finally(function () {
+                    inFlight = false;
+                    clearTimeout(timeout);
+                    retryAt = performance.now() + 15000;
+                    update();
+                });
+        }
+        function update() {
+            clearTimeout(timer);
+            if (document.hidden) return;
+            var now = performance.now();
+            if (state && now >= state.until) state = null;
+            if (!state || now >= state.checkAt) refresh();
+            var active = !!(state && state.active);
+            root.toggleAttribute('data-shipping-active', active);
+            root.querySelector('[data-shipping-pending]').hidden = !!state;
+            root.querySelector('[data-shipping-open]').hidden = !active;
+            root.querySelector('[data-shipping-cutoff]').hidden = !active;
+            root.querySelector('[data-shipping-closed]').hidden = !state || active;
+            if (active) {
+                var left = Math.max(0, Math.ceil((state.until - now) / 1000));
+                var values = { h: Math.floor(left / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 };
+                Object.keys(values).forEach(function (unit) { root.querySelector('[data-ecd-unit="' + unit + '"]').textContent = String(values[unit]).padStart(2, '0'); });
+            }
+            var delay = active && !(reduced && reduced.matches) ? 1000 : 15000;
+            if (state) delay = Math.min(delay, Math.max(100, state.until - now));
+            timer = setTimeout(update, delay);
+        }
+        document.addEventListener('visibilitychange', update);
+        update();
+    }
+
     function install() {
+        document.querySelectorAll('[data-ecd-shipping]').forEach(installShipping);
         document.querySelectorAll('.ecd-live[data-ecd-deadline]').forEach(function (root) {
             var rawDeadline = root.getAttribute('data-ecd-deadline');
             if (!/^-?\d+$/.test(rawDeadline || '')) return;
@@ -62,7 +130,7 @@
                 }
                 checking = true;
                 attempts++;
-                fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
+                scheduleHead(url)
                     .then(function (response) {
                         var schedule = (response.headers.get('X-Email-Countdown-Schedule') || '').split('|');
                         var next = Number(schedule[0]);

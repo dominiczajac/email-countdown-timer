@@ -221,6 +221,21 @@ if (function_exists('imagecreatetruecolor')) {
     $skip='; SKIP native image tests (GD not installed)';
     if (getenv('ECD_REQUIRE_GD')==='1') throw new RuntimeException('GD required in CI');
 }
+$dispatch = ['schedule_mode'=>'shipping', 'tz'=>'Europe/Warsaw', 'shipping_cutoff'=>'14:00',
+    'shipping_days'=>'1,2,3,4,5', 'shipping_holidays'=>'2026-12-25',
+    'shipping_exceptions'=>'2026-12-26=11:00', 'shipping_closed_text'=>'Next dispatch window'];
+$shipping=Email_Countdown_Timer_Config::normalize($dispatch);
+$state=static fn(string $at): array => Email_Countdown_Timer_Config::shipping_state($shipping,strtotime($at));
+ok($state('2026-12-24T12:59:59Z')===['active'=>true,'until'=>strtotime('2026-12-24T13:00:00Z')], 'shipping closes at 14:00 in the timer zone, not the browser zone');
+ok(!$state('2026-12-24T13:00:00Z')['active'], 'shipping cutoff is an exclusive boundary');
+ok(!$state('2026-12-25T10:00:00Z')['active'], 'a holiday overrides the working weekdays');
+ok($state('2026-12-26T09:00:00Z')===['active'=>true,'until'=>strtotime('2026-12-26T10:00:00Z')], 'a special cutoff can reopen a Saturday');
+ok(!$state('2026-12-27T09:00:00Z')['active'], 'an ordinary weekend is closed');
+ok($state('2026-06-02T10:00:00Z')['until']===strtotime('2026-06-02T12:00:00Z'), 'shipping follows summer daylight saving offsets');
+try { Email_Countdown_Timer_Config::normalize(['shipping_holidays'=>'2027-02-29'] + $dispatch); ok(false,'invalid holiday rejected'); }
+catch (InvalidArgumentException $expected) { ok(true,'invalid holiday rejected'); }
+try { Email_Countdown_Timer_Config::normalize(['coupon_id'=>'5'] + $dispatch); ok(false,'shipping cannot alter coupons'); }
+catch (InvalidArgumentException $expected) { ok(true,'shipping cannot alter coupons'); }
 require __DIR__.'/english-ui.php';
 require __DIR__.'/internationalization.php';
 require __DIR__.'/admin-ui.php';

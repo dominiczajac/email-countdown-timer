@@ -1,6 +1,6 @@
 # Privacy and local fonts
 
-Scope: plugin source 12.10.0, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
+Scope: plugin source 12.11.0, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
 
 ## What this plugin stores
 
@@ -12,7 +12,7 @@ The rendering lock stores no options, files or scheduled jobs. Its name derives 
 
 No impression/open counters, recipient email addresses, visitor IDs, IP addresses, user-agent strings, referrers, analytics events or fingerprinting data are collected or intentionally logged by the plugin. It does not set cookies or use sessionStorage or IndexedDB. If an administrator chooses an evergreen timer, its website rendering uses `localStorage` to store a numeric deadline under a key shared by every browser displaying that timer. The number never leaves the browser, is not a visitor identifier and can be reset by clearing site data. It does not send telemetry, call an external font service, read the clipboard or send email. Copy buttons write selected embed code to the clipboard only after an explicit action. The refresher's temporary in-memory boolean only prevents duplicate listeners; `_t` is a freshness timestamp, not a visitor identifier.
 
-The only browser resources added are local plugin assets and the timer image URL. A recurring or date-list Live text timer reads the next public deadline through a same-origin `HEAD` request to that existing image URL at rollover. It sends neither cookies nor a stored deadline. The font used to draw the image is read by GD/FreeType on the server; visitors/email readers receive image bytes, not a font download. The admin shell uses system typography. Generated embed markup requests no-referrer where supported, but email clients may strip that attribute.
+The only browser resources added are local plugin assets and the timer image URL. A recurring or date-list Live text timer reads the next public deadline through a same-origin `HEAD` request to that existing image URL at rollover. The web-only shipping cutoff uses the same restricted `HEAD` request to read the current dispatch window. The response exposes only public timing and whether dispatch is open, not the configured holiday list. Neither lookup sends cookies or a stored deadline. The font used to draw the image is read by GD/FreeType on the server; visitors/email readers receive image bytes, not a font download. The admin shell uses system typography. Generated embed markup requests no-referrer where supported, but email clients may strip that attribute.
 
 These statements are supported by code review, a static sensitive-API guardrail, and synthetic HTTP/browser tests. A guardrail is not a complete information-flow proof. Adding an external service later requires a separate review and updated disclosure.
 

@@ -196,6 +196,7 @@ final class Email_Countdown_Timer_Frame {
         $id=Email_Countdown_Timer_Config::request_id($_GET['ecd'] ?? null, true);
         $timers=get_option('easy_countdown_timers',array());
         if($id==='' || !is_array($timers) || !isset($timers[$id]) || !is_array($timers[$id])) { self::failure(404,$method==='HEAD'); exit; }
+        if ( ($timers[$id]['schedule_mode'] ?? '') === 'shipping' ) { self::failure(404, $method === 'HEAD'); exit; }
         try {
             if($method==='HEAD') { Email_Countdown_Timer_Config::normalize($timers[$id]); if(!function_exists('imagecreatetruecolor')) throw new RuntimeException('GD unavailable.'); exit; }
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only initial playback preference, not saved configuration.

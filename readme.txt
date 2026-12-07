@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.10.1
+Stable tag: 12.11.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -32,7 +32,7 @@ Serve animated countdown GIFs and an optional expiry image from your own WordPre
 
 Requires WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick animates GIFs. Iframes tick without Imagick and use system fonts when raster locks are unavailable. Email GIFs retain a static fallback.
 
-Use a public HTTPS image URL. Email clients/proxies may block, prefetch or cache images, or show a still frame. A downloaded GIF cannot refresh itself. Retain the visible deadline and test your complete campaign.
+Use a public HTTPS image URL. Email clients may block, prefetch, cache or pause images. GIFs cannot refresh themselves. Keep a visible deadline and test your campaign.
 
 **Privacy**
 
@@ -40,7 +40,7 @@ Tickloom adds no visitor analytics, individual open counters, tracking cookies, 
 
 Evergreen saves its deadline in the visitor’s browser without sending it to the server.
 
-Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs. Privacy Policy Guide text needs your review.
+Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs and review the Privacy Policy Guide.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -52,12 +52,12 @@ Hosting, WordPress and email providers keep their own logs. Keep personal data o
 4. Embed Codes provides the WordPress block/shortcode, external website iframe and Email HTML/Image URL.
 5. Check the public image while logged out and send a test using your actual mailing platform.
 
-Switching from an earlier version? Back up data and fonts, deactivate the old plugin, then activate Tickloom. Keep the old copy deactivated until custom fonts are copied with Data Settings. Both versions share data. Avoid uninstalling the old copy with data cleanup enabled.
+Upgrading? Back up data and fonts. Keep the old copy deactivated until fonts are copied under Data Settings. Both share data. Do not uninstall with cleanup enabled.
 
 == Frequently Asked Questions ==
 
 = How do I use the block editor? =
-Insert Tickloom Countdown Timers and select a timer. Use Refresh campaigns after creating timers in another tab. Image is the default. Live text ticks locally. Live text and iframes show a snapshot with reduced motion or disabled JavaScript. Clear page caches after campaign changes.
+Select a saved timer in the block. The default is Image. Live text ticks locally and shows a snapshot with reduced motion or no JavaScript. Clear page caches after campaign changes.
 
 = Does the timer start separately for each recipient? =
 Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, the timer cannot start. For email, set the planned send time and a duration shared by all recipients. The GIF cannot read actual delivery times.
@@ -66,7 +66,7 @@ Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, 
 Use a local JPEG, PNG, GIF or WebP up to 4 MiB, 4 million pixels and 4096px per side. SVG, remote, symlink and private media are rejected. Missing images show zeros. End-image URLs are public before expiry. Downloaded images do not refresh.
 
 = Why is the GIF not animated? =
-Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client animation and image-blocking preferences still apply.
+Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client playback rules apply.
 
 = What should I enter in Alternative Text? =
 Describe countdown and expiry: alt stays fixed during GIF playback. Use empty alt only with equivalent nearby text. Recopy Email HTML and purge website HTML caches after edits; changing image bytes cannot rewrite sent HTML.
@@ -86,10 +86,14 @@ When necessary, exclude tickloom-countdown-timers/assets/countdown.js from delay
 Bypass cache and image conversion only for your hostname and requests with `ecd_action=render` or `ecd_action=frame`. Keep the timer parameters and the rest of the site cached. Purge old timer responses and confirm new requests return the expected image and `no-store`.
 
 = Which other plugins and email applications were tested? =
-Named cache, builder, commerce, theme and multisite profiles have [versioned reports](https://github.com/dominiczajac/email-countdown-timer/issues/20), including retained failures. Paid optimizers, Cloudflare zones and real sender/client delivery remain unverified. Local Thunderbird tests covered image blocking, playback and expiry. Test your sender/clients and retain a visible deadline.
+See [compatibility reports](https://github.com/dominiczajac/email-countdown-timer/issues/20), including failures and local Thunderbird playback, blocking and expiry checks. Paid optimizers, Cloudflare and real mailing platforms still need site-specific tests.
 
 = What happens when I deactivate or uninstall? =
 Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned options/cache and unchanged files created by the font-copy tool. Font copies owned by a still-installed previous version are kept. Media, manual/replaced fonts and font-access rules are kept. No cron is scheduled.
+
+= Can I show a shipping cutoff? =
+
+Choose Shipping cutoff (website). The preset is 14:00 Monday–Friday in the timer’s time zone. Set holiday dates, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unaffected. A blocked timing check shows neutral text.
 
 == Screenshots ==
 
@@ -101,6 +105,9 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.11.0 =
+* Add a website-only shipping cutoff with weekdays, holidays, special hours and a configurable closed message.
 
 = 12.10.1 =
 * Add editor tabs and official companion installs from sidebar banners.
@@ -166,4 +173,4 @@ Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned opti
 == Upgrade Notice ==
 
 = 12.9.2 =
-Back up data and fonts, deactivate the old plugin without uninstalling it, then install Tickloom. Existing timers, embed links and blocks carry over. Update path-based asset exclusions to the new slug and clear affected page caches.
+Back up data and fonts, then deactivate the old plugin without uninstalling it. Existing timers, embeds and blocks carry over. Update optimization exclusions for the new slug and clear affected caches.

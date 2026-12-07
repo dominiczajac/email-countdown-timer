@@ -161,7 +161,9 @@
                 deadline: ['fixed', 'repeat', 'sent'],
                 repeat_every_days: ['repeat'],
                 deadline_list: ['dates'],
-                duration_minutes: ['evergreen', 'sent']
+                duration_minutes: ['evergreen', 'sent'],
+                shipping_cutoff: ['shipping'], shipping_days: ['shipping'], shipping_holidays: ['shipping'],
+                shipping_exceptions: ['shipping'], shipping_closed_text: ['shipping']
             };
             const showTiming = () => Object.entries(fields).forEach(([name, modes]) => {
                 const field = form.elements[name];
@@ -170,7 +172,7 @@
                 const visible = modes.includes(mode.value);
                 wrapper.hidden = !visible;
                 field.disabled = !visible;
-                field.required = visible;
+                field.required = visible && !['shipping_holidays', 'shipping_exceptions', 'shipping_closed_text'].includes(name);
             });
             mode.addEventListener('change', showTiming);
             showTiming();

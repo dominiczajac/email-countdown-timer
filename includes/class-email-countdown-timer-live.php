@@ -5,7 +5,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Email_Countdown_Timer_Live {
+    public static function print_shipping( string $id, array $raw ): void {
+        try {
+            $config = Email_Countdown_Timer_Config::normalize( $raw );
+        } catch ( InvalidArgumentException $error ) {
+            return;
+        }
+        wp_enqueue_script( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+        $style_handle = 'email-countdown-timer-live';
+        wp_enqueue_style( $style_handle, plugins_url( 'assets/live-countdown.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
+        if ( is_admin() ) wp_print_styles( array( $style_handle ) );
+        $url = add_query_arg( array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'static' ), home_url( '/' ) );
+        $style = '--ecd-bg:' . $config['bg'] . ';--ecd-digit:' . $config['dc'] . ';--ecd-label:' . $config['lc'] . ';';
+        $labels = Email_Countdown_Timer_Config::labels( $config );
+        ?>
+        <section class="ecd-live ecd-shipping" aria-label="<?php esc_attr_e( 'Shipping cutoff', 'tickloom-countdown-timers' ); ?>" data-ecd-shipping="<?php echo esc_url( $url ); ?>" style="<?php echo esc_attr( $style ); ?>">
+            <div class="ecd-shipping__messages" aria-live="polite">
+                <p data-shipping-pending><?php esc_html_e( 'Check the store’s dispatch schedule.', 'tickloom-countdown-timers' ); ?></p>
+                <p data-shipping-open hidden><?php esc_html_e( 'Order before the cutoff for dispatch today.', 'tickloom-countdown-timers' ); ?></p>
+                <p data-shipping-cutoff hidden><?php esc_html_e( 'Cutoff time:', 'tickloom-countdown-timers' ); ?> <time></time></p>
+                <p data-shipping-closed hidden><?php echo esc_html( $config['shipping_closed_text'] ?: __( 'Today’s dispatch window is closed.', 'tickloom-countdown-timers' ) ); ?></p>
+            </div>
+            <div class="ecd-live__digits ecd-live__digits--three" data-shipping-digits aria-hidden="true">
+                <?php foreach ( array( 'h', 'm', 's' ) as $unit ) : ?>
+                    <div class="ecd-live__unit"><span class="ecd-live__number" data-ecd-unit="<?php echo esc_attr( $unit ); ?>">00</span><span class="ecd-live__label"><?php echo esc_html( $labels[ $unit ] ); ?></span></div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php
+    }
+
     public static function render( string $id, array $raw ): string {
+        if ( 'shipping' === ( $raw['schedule_mode'] ?? '' ) ) {
+            ob_start();
+            self::print_shipping( $id, $raw );
+            return (string) ob_get_clean();
+        }
         try {
             $config = Email_Countdown_Timer_Config::normalize( $raw );
             $deadline = Email_Countdown_Timer_Config::deadline( $config );

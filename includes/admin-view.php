@@ -55,9 +55,13 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php foreach ( $email_countdown_timer_ui['timers'] as $email_countdown_timer_id => $email_countdown_timer_timer ) : ?>
                             <?php
                             try {
-                                $email_countdown_timer_status = 'evergreen' === ( $email_countdown_timer_timer['schedule_mode'] ?? '' )
-                                    ? __( 'Per browser', 'tickloom-countdown-timers' )
-                                    : ( Email_Countdown_Timer_Config::deadline( $email_countdown_timer_timer ) > time() ? __( 'Active', 'tickloom-countdown-timers' ) : __( 'Expired', 'tickloom-countdown-timers' ) );
+                                $email_countdown_timer_status = match ( $email_countdown_timer_timer['schedule_mode'] ?? '' ) {
+                                    'evergreen' => __( 'Per browser', 'tickloom-countdown-timers' ),
+                                    'shipping' => Email_Countdown_Timer_Config::shipping_state( $email_countdown_timer_timer, time() )['active']
+                                        ? __( 'Dispatch window open', 'tickloom-countdown-timers' ) : __( 'Dispatch window closed', 'tickloom-countdown-timers' ),
+                                    default => Email_Countdown_Timer_Config::deadline( $email_countdown_timer_timer ) > time()
+                                        ? __( 'Active', 'tickloom-countdown-timers' ) : __( 'Expired', 'tickloom-countdown-timers' ),
+                                };
                             } catch ( Exception $email_countdown_timer_exception ) {
                                 $email_countdown_timer_status = __( 'Needs attention', 'tickloom-countdown-timers' );
                             }
@@ -129,6 +133,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                                     'repeat' => __( 'Recurring deadline', 'tickloom-countdown-timers' ),
                                     'dates' => __( 'List of deadlines', 'tickloom-countdown-timers' ),
                                     'evergreen' => __( 'Evergreen per browser (website block or shortcode)', 'tickloom-countdown-timers' ),
+                                    'shipping' => __( 'Shipping cutoff (website)', 'tickloom-countdown-timers' ),
                                     'sent' => __( 'Duration from planned email send time', 'tickloom-countdown-timers' ),
                                 ) as $email_countdown_timer_key => $email_countdown_timer_label ) : ?>
                                     <option value="<?php echo esc_attr( $email_countdown_timer_key ); ?>" <?php selected( Email_Countdown_Timer_Admin::value( $email_countdown_timer_ui, 'schedule_mode' ), $email_countdown_timer_key ); ?>><?php echo esc_html( $email_countdown_timer_label ); ?></option>
@@ -139,6 +144,11 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'repeat_every_days', __( 'Repeat every (days)', 'tickloom-countdown-timers' ), 'number', __( 'For recurring deadlines, repeat at the same local time after this many calendar days.', 'tickloom-countdown-timers' ), array( 'min' => '1', 'max' => '365' ) ); ?>
                         <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'deadline_list', __( 'Deadline list', 'tickloom-countdown-timers' ), 'text', __( 'For a list, enter up to 32 dates separated by commas, for example 2027-01-15 18:00, 2027-01-31 18:00.', 'tickloom-countdown-timers' ), array( 'maxlength' => '1024' ) ); ?>
                         <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'duration_minutes', __( 'Duration (minutes)', 'tickloom-countdown-timers' ), 'number', __( 'For evergreen timers and timers based on the planned send time. Evergreen starts when the timer is first shown in this browser.', 'tickloom-countdown-timers' ), array( 'min' => '1', 'max' => '43200' ) ); ?>
+                        <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'shipping_cutoff', __( 'Shipping cutoff', 'tickloom-countdown-timers' ), 'time', __( 'The default preset is 14:00, Monday through Friday, in the selected time zone.', 'tickloom-countdown-timers' ) ); ?>
+                        <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'shipping_days', __( 'Shipping weekdays', 'tickloom-countdown-timers' ), 'text', __( 'Enter numbers separated by commas. Monday is 1 and Sunday is 7.', 'tickloom-countdown-timers' ), array( 'maxlength' => '20' ) ); ?>
+                        <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'shipping_holidays', __( 'Holidays and closures', 'tickloom-countdown-timers' ), 'text', __( 'Optional local dates separated by commas, such as 2027-01-01. No country calendar is added automatically.', 'tickloom-countdown-timers' ), array( 'maxlength' => '2048' ) ); ?>
+                        <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'shipping_exceptions', __( 'Special shipping cutoffs', 'tickloom-countdown-timers' ), 'text', __( 'Optional date and time pairs such as 2027-01-02=11:00. They override holidays and weekends.', 'tickloom-countdown-timers' ), array( 'maxlength' => '2048' ) ); ?>
+                        <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'shipping_closed_text', __( 'After-cutoff message', 'tickloom-countdown-timers' ), 'text', __( 'Shown after cutoff and on closed days. This timer does not promise a delivery date or change WooCommerce.', 'tickloom-countdown-timers' ), array( 'maxlength' => '240' ) ); ?>
                         <?php Email_Countdown_Timer_Admin::timezone_input( 'ect-tz', Email_Countdown_Timer_Admin::value( $email_countdown_timer_ui, 'tz' ), $email_countdown_timer_ui['errors']['tz'] ?? '' ); ?>
                         <?php if ( '' === $email_countdown_timer_ui['original'] && '' === $email_countdown_timer_ui['duplicate_source'] && empty( $email_countdown_timer_ui['errors'] ) ) : ?><input type="hidden" data-ect-auto-timezone="ect-tz"><?php endif; ?>
                         <label class="ect-check"><input id="ect-hide_days" aria-describedby="ect-error-hide_days" type="checkbox" name="hide_days" value="1" <?php checked( ! empty( $email_countdown_timer_ui['data']['hide_days'] ) ); ?>><?php echo esc_html__( 'Hide days when fewer than 24 hours remain', 'tickloom-countdown-timers' ); ?></label>
@@ -243,11 +253,15 @@ if ( ! current_user_can( 'manage_options' ) ) {
                 <section class="ect-card"><h3><?php echo esc_html__( 'Saved Preview', 'tickloom-countdown-timers' ); ?></h3>
                     <p id="ect-preview-help"><?php echo esc_html__( 'Shows the saved configuration, not unsaved changes. Save to update.', 'tickloom-countdown-timers' ); ?></p>
                     <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
+                        <?php if ( 'shipping' === ( $email_countdown_timer_ui['saved']['schedule_mode'] ?? '' ) ) : ?>
+                            <?php require_once __DIR__ . '/class-email-countdown-timer-live.php'; Email_Countdown_Timer_Live::print_shipping( $email_countdown_timer_ui['original'], $email_countdown_timer_ui['saved'] ); ?>
+                        <?php else : ?>
                         <?php $email_countdown_timer_image_url = add_query_arg( array( 'ecd_action' => 'render', 'ecd' => $email_countdown_timer_ui['original'], 'mode' => 'email' ), home_url( '/' ) ); $email_countdown_timer_static_url = add_query_arg( 'mode', 'static', $email_countdown_timer_image_url ); ?>
                         <?php $email_countdown_timer_frame_size = Email_Countdown_Timer_Frame::dimensions($email_countdown_timer_ui['saved']); ?>
                         <iframe id="ect-preview" src="<?php echo esc_url(Email_Countdown_Timer_Frame::url($email_countdown_timer_ui['original'])); ?>" title="<?php echo esc_attr__('Saved countdown preview','tickloom-countdown-timers'); ?>" width="<?php echo esc_attr((string)$email_countdown_timer_frame_size['width']); ?>" height="<?php echo esc_attr((string)$email_countdown_timer_frame_size['height']); ?>" style="border:0;max-width:100%" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
                         <p id="ect-image-error" class="ect-error" role="alert" hidden><?php echo esc_html__('Countdown preview is unavailable. Reload or check rendering diagnostics.','tickloom-countdown-timers'); ?></p>
                         <p><strong><?php echo esc_html__('Ends:','tickloom-countdown-timers'); ?></strong> <?php echo esc_html(Email_Countdown_Timer_Admin::deadline_text($email_countdown_timer_ui['saved'])); ?></p>
+                        <?php endif; ?>
                     <?php else : ?><p class="ect-empty"><?php echo esc_html__( 'Create this timer to see its image and embed codes.', 'tickloom-countdown-timers' ); ?></p><?php endif; ?>
                 </section>
                 <?php Email_Countdown_Timer_Admin_Suite::companions(); ?>
@@ -255,9 +269,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                     <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
                         <?php
                         $email_countdown_timer_deadline = Email_Countdown_Timer_Admin::deadline_text( $email_countdown_timer_ui['saved'] );
-                        $email_countdown_timer_evergreen = 'evergreen' === ( $email_countdown_timer_ui['saved']['schedule_mode'] ?? '' );
-                        $email_countdown_timer_email_html = '<img class="email-countdown-timer-image" loading="eager" data-no-lazy="1" referrerpolicy="no-referrer" src="' . esc_url( $email_countdown_timer_image_url ) . '" alt="' . esc_attr( Email_Countdown_Timer_Config::alt( $email_countdown_timer_ui['saved'], sprintf( /* translators: %s: absolute deadline and time zone. */ __( 'Countdown ends %s', 'tickloom-countdown-timers' ), $email_countdown_timer_deadline ) ) ) . '" style="display:block;max-width:100%;height:auto;border:0;">';
-                        $email_countdown_timer_email_html = Email_Countdown_Timer_Embed::reserve( $email_countdown_timer_email_html, $email_countdown_timer_ui['saved'], true );
+                        $email_countdown_timer_evergreen = in_array( $email_countdown_timer_ui['saved']['schedule_mode'] ?? '', array( 'evergreen', 'shipping' ), true );
                         $email_countdown_timer_shortcode = '[' . Email_Countdown_Timer_Plugin::SHORTCODE . ' id="' . esc_attr( $email_countdown_timer_ui['original'] ) . '"]';
                         ?>
                         <section class="ect-disclosure" aria-labelledby="ect-website-title">
@@ -267,6 +279,10 @@ if ( ! current_user_can( 'manage_options' ) ) {
                             <button type="button" class="button" data-ect-copy="ect-manual-shortcode" hidden data-success="<?php echo esc_attr__( 'Copied to clipboard.', 'tickloom-countdown-timers' ); ?>" data-fallback="<?php echo esc_attr__( 'Copy was unavailable. The code is selected; use your keyboard or device copy command.', 'tickloom-countdown-timers' ); ?>"><?php echo esc_html__( 'Copy shortcode', 'tickloom-countdown-timers' ); ?></button><p id="ect-manual-shortcode-result" class="description"></p>
                         </section>
                         <?php if ( ! $email_countdown_timer_evergreen ) : ?>
+                        <?php
+                        $email_countdown_timer_email_html = '<img class="email-countdown-timer-image" loading="eager" data-no-lazy="1" referrerpolicy="no-referrer" src="' . esc_url( $email_countdown_timer_image_url ) . '" alt="' . esc_attr( Email_Countdown_Timer_Config::alt( $email_countdown_timer_ui['saved'], sprintf( /* translators: %s: absolute deadline and time zone. */ __( 'Countdown ends %s', 'tickloom-countdown-timers' ), $email_countdown_timer_deadline ) ) ) . '" style="display:block;max-width:100%;height:auto;border:0;">';
+                        $email_countdown_timer_email_html = Email_Countdown_Timer_Embed::reserve( $email_countdown_timer_email_html, $email_countdown_timer_ui['saved'], true );
+                        ?>
                         <section class="ect-disclosure" aria-labelledby="ect-iframe-title">
                             <h4 id="ect-iframe-title"><?php echo esc_html__('External website (iframe)','tickloom-countdown-timers'); ?></h4>
                             <p><?php echo esc_html__('Paste this HTML on another website. The countdown runs locally in the frame with the saved fonts, colors and labels. Iframes are for websites, not email. Your hosting must allow this frame to load on other sites.','tickloom-countdown-timers'); ?></p>
