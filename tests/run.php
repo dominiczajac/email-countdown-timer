@@ -29,6 +29,8 @@ function get_post_type($id) { return $GLOBALS['test_post_types'][$id] ?? false; 
 if (!function_exists('is_multisite')) {
     function is_multisite() { return false; }
 }
+function is_network_admin() { return $GLOBALS['test_network_admin'] ?? false; }
+function is_user_admin() { return false; }
 function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
 function get_current_user_id() { return $GLOBALS['test_current_user_id'] ?? 1; }
@@ -53,6 +55,7 @@ function wp_unslash($text) { return is_array($text) ? array_map('wp_unslash', $t
 function __($text, $domain) { return $GLOBALS['test_translations'][$text] ?? $text; }
 function esc_html__($text, $domain) { return esc_html(__($text, $domain)); }
 function esc_html_e($text, $domain) { echo esc_html__($text, $domain); }
+function esc_attr_e($text, $domain) { echo esc_attr__($text, $domain); }
 function esc_attr__($text, $domain) { return esc_attr(__($text, $domain)); }
 function esc_html($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($text) { return esc_html($text); }

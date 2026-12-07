@@ -18,7 +18,6 @@ foreach ($files as $file) {
             && basename($file)==='admin-suite.php' && in_array(trim(file($file)[$token[2]-1]), [
                 '$user = get_current_user_id();',
                 '$saved = $next === $previous || update_user_option( $user, self::REVIEW_PROMPT, $next );',
-                '$preference = get_user_option( self::REVIEW_PROMPT, get_current_user_id() );',
             ], true)) continue;
         if ($token[0]===T_STRING && in_array(strtolower($token[1]),$deny,true)) throw new RuntimeException('Privacy-sensitive API needs review: '.basename($file).':'.$token[2]);
         if ($token[0]===T_VARIABLE && $token[1]==='$_COOKIE') throw new RuntimeException('Cookie access needs review');

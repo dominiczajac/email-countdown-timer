@@ -4,7 +4,7 @@ Tags: countdown, email, timer, gif, countdown timer
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.11.1
+Stable tag: 12.11.2
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -40,7 +40,7 @@ Tickloom adds no visitor analytics, individual open counters, tracking cookies, 
 
 Evergreen saves its deadline in the visitor’s browser without sending it to the server.
 
-Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs and review the Privacy Policy Guide.
+Hosting and email providers keep their own logs. Keep personal data out of public URLs and check the Privacy Policy Guide.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -98,13 +98,16 @@ Choose Shipping cutoff (website). Default: 14:00 Monday–Friday in the timer’
 == Screenshots ==
 
 1. Use Quick Create on the WordPress dashboard.
-2. Set a deadline, time zone, local font and saved appearance.
-3. Copy Website/Email embeds with image and deadline guidance.
-4. Select a campaign in the native block and opt into live text.
+2. Set the deadline, time zone, font and appearance.
+3. Copy Website or Email embeds.
+4. Select a timer in the block and opt into live text.
 5. Run local diagnostics and copy a redacted report.
 6. Read suggested wording in the WordPress Privacy Policy Guide.
 
 == Changelog ==
+
+= 12.11.2 =
+* Show one dismissible review prompt across the WordPress admin.
 
 = 12.11.1 =
 * Show companion status and add a review reminder.
