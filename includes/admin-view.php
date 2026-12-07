@@ -55,9 +55,13 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php foreach ( $email_countdown_timer_ui['timers'] as $email_countdown_timer_id => $email_countdown_timer_timer ) : ?>
                             <?php
                             try {
-                                $email_countdown_timer_status = 'evergreen' === ( $email_countdown_timer_timer['schedule_mode'] ?? '' )
-                                    ? __( 'Per browser', 'tickloom-countdown-timers' )
-                                    : ( Email_Countdown_Timer_Config::deadline( $email_countdown_timer_timer ) > time() ? __( 'Active', 'tickloom-countdown-timers' ) : __( 'Expired', 'tickloom-countdown-timers' ) );
+                                $email_countdown_timer_status = match ( $email_countdown_timer_timer['schedule_mode'] ?? '' ) {
+                                    'evergreen' => __( 'Per browser', 'tickloom-countdown-timers' ),
+                                    'shipping' => Email_Countdown_Timer_Config::shipping_state( $email_countdown_timer_timer, time() )['active']
+                                        ? __( 'Dispatch window open', 'tickloom-countdown-timers' ) : __( 'Dispatch window closed', 'tickloom-countdown-timers' ),
+                                    default => Email_Countdown_Timer_Config::deadline( $email_countdown_timer_timer ) > time()
+                                        ? __( 'Active', 'tickloom-countdown-timers' ) : __( 'Expired', 'tickloom-countdown-timers' ),
+                                };
                             } catch ( Exception $email_countdown_timer_exception ) {
                                 $email_countdown_timer_status = __( 'Needs attention', 'tickloom-countdown-timers' );
                             }

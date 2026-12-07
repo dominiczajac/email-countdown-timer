@@ -40,7 +40,7 @@ Tickloom adds no visitor analytics, individual open counters, tracking cookies, 
 
 Evergreen saves its deadline in the visitor’s browser without sending it to the server.
 
-Hosting and email providers keep their own logs. Keep personal data out of public URLs.
+Hosting, WordPress and email providers keep their own logs. Keep personal data out of public URLs and review the Privacy Policy Guide.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -52,7 +52,7 @@ Hosting and email providers keep their own logs. Keep personal data out of publi
 4. Embed Codes provides the WordPress block/shortcode, external website iframe and Email HTML/Image URL.
 5. Check the public image while logged out and send a test using your actual mailing platform.
 
-Upgrading? Back up data and fonts and keep the old copy deactivated until custom fonts are copied. Do not uninstall it with data cleanup enabled.
+Upgrading? Back up data and fonts. Keep the old copy deactivated until fonts are copied under Data Settings. Both share data. Do not uninstall with cleanup enabled.
 
 == Frequently Asked Questions ==
 
@@ -66,7 +66,7 @@ Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, 
 Use a local JPEG, PNG, GIF or WebP up to 4 MiB, 4 million pixels and 4096px per side. SVG, remote, symlink and private media are rejected. Missing images show zeros. End-image URLs are public before expiry. Downloaded images do not refresh.
 
 = Why is the GIF not animated? =
-Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client animation and image-blocking preferences still apply.
+Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client playback rules apply.
 
 = What should I enter in Alternative Text? =
 Describe countdown and expiry: alt stays fixed during GIF playback. Use empty alt only with equivalent nearby text. Recopy Email HTML and purge website HTML caches after edits; changing image bytes cannot rewrite sent HTML.
@@ -86,14 +86,14 @@ When necessary, exclude tickloom-countdown-timers/assets/countdown.js from delay
 Bypass cache and image conversion only for your hostname and requests with `ecd_action=render` or `ecd_action=frame`. Keep the timer parameters and the rest of the site cached. Purge old timer responses and confirm new requests return the expected image and `no-store`.
 
 = Which other plugins and email applications were tested? =
-See [compatibility reports](https://github.com/dominiczajac/email-countdown-timer/issues/20). Test paid optimizers, Cloudflare and your actual mail sender and clients separately.
+See [compatibility reports](https://github.com/dominiczajac/email-countdown-timer/issues/20), including failures and local Thunderbird playback, blocking and expiry checks. Paid optimizers, Cloudflare and real mailing platforms still need site-specific tests.
 
 = What happens when I deactivate or uninstall? =
 Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned options/cache and unchanged files created by the font-copy tool. Font copies owned by a still-installed previous version are kept. Media, manual/replaced fonts and font-access rules are kept. No cron is scheduled.
 
 = Can I show a shipping cutoff? =
 
-Choose Shipping cutoff (website). The preset is 14:00 Monday–Friday in the timer’s time zone. Set holiday dates, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unaffected.
+Choose Shipping cutoff (website). The preset is 14:00 Monday–Friday in the timer’s time zone. Set holiday dates, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unaffected. A blocked timing check shows neutral text.
 
 == Screenshots ==
 
