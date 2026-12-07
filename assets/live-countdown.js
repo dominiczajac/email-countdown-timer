@@ -4,6 +4,14 @@
     if (window.emailCountdownTimerLiveInstalled) return;
     window.emailCountdownTimerLiveInstalled = true;
 
+    function scheduleHead(url, signal) {
+        if (url.origin !== location.origin || url.searchParams.get('ecd_action') !== 'render'
+            || url.searchParams.get('mode') !== 'static' || !url.searchParams.get('ecd')) {
+            return Promise.reject(new Error('Invalid timer state URL'));
+        }
+        return fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal });
+    }
+
     function installShipping(root) {
         var url;
         try { url = new URL(root.dataset.ecdShipping, location.href); } catch (error) { return; }
@@ -17,7 +25,7 @@
             var controller = new AbortController();
             var timeout = setTimeout(function () { controller.abort(); }, 6000);
             url.searchParams.set('_t', Date.now());
-            fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal })
+            scheduleHead(url, controller.signal)
                 .then(function (response) {
                     var data = (response.headers.get('X-Tickloom-Shipping') || '').match(/^(\d+)\|(\d+)\|([01])$/);
                     if (!response.ok || !data) return;
@@ -115,7 +123,7 @@
                 }
                 checking = true;
                 attempts++;
-                fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' })
+                scheduleHead(url)
                     .then(function (response) {
                         var schedule = (response.headers.get('X-Email-Countdown-Schedule') || '').split('|');
                         var next = Number(schedule[0]);
