@@ -95,8 +95,10 @@ require __DIR__ . '/../includes/class-ecd-config.php';
 require __DIR__ . '/../includes/class-email-countdown-timer-data-settings.php';
 require __DIR__ . '/../includes/class-email-countdown-timer-uninstaller.php';
 $policy = Email_Countdown_Timer_Data_Settings::OPTION;
+$preset_option = 'email_countdown_timer_custom_presets';
+$presets = array( 'custom-fixture' => array( 'label' => 'My saved preset', 'settings' => array( 'label_d' => 'Dni' ) ) );
 $timers = array( 'sale' => array( 'deadline' => '2027-12-31T23:59:59', 'label_d' => 'Dni' ) );
-put_option( 'easy_countdown_timers', $timers );
+put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets );
 $before = $db;
 Email_Countdown_Timer_Data_Settings::register();
 expect( ! isset( $hooks['deactivate_email-countdown-timer/email-countdown-timer.php'] ), 'no destructive deactivation hook' );
@@ -145,7 +147,7 @@ $_GET = array();
 // Both WordPress DB-backed and external-cache paths must remove owned DB rows.
 foreach ( array( false, true ) as $cache_backend ) {
     $site = 1; $db = array(); $objects = array(); $external = $cache_backend;
-    put_option( $policy, '1' ); put_option( 'easy_countdown_timers', $timers );
+    put_option( $policy, '1' ); put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets );
     $sentinels = array( 'cron' => array( 'wp_version_check' => 'keep' ), 'siteurl' => 'https://example.test', 'other_plugin_setting' => 'keep', '_transient_ecd_v1211_not-our-key' => 'keep', '_transient_ecd_img_not-our-key' => 'keep', '_transientXecdXimg_' . str_repeat( 'a', 32 ) => 'keep' );
     foreach ( $sentinels as $key => $value ) { put_option( $key, $value ); }
     foreach ( array( 'png', 'gif', 'webp' ) as $fmt ) {
@@ -170,12 +172,13 @@ foreach ( array( false, true ) as $cache_backend ) {
 // Network uninstall: consent is per site, and enumeration must go past 100 sites.
 $multisite = true; $sites = range( 1, 205 ); $db = array(); $review_preferences = array_fill_keys( $sites, 'dismissed' );
 foreach ( $sites as $site ) {
-    put_option( $policy, 0 === $site % 2 ? '1' : '0' ); put_option( 'easy_countdown_timers', $timers ); put_option( 'cron', 'keep' );
+    put_option( $policy, 0 === $site % 2 ? '1' : '0' ); put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets ); put_option( 'cron', 'keep' );
 }
 $site = 7; Email_Countdown_Timer_Uninstaller::run();
 expect( 7 === $site && array() === $stack, 'original blog restored' );
 foreach ( $sites as $id ) {
     expect( isset( $db[$id]['easy_countdown_timers'] ) === ( 1 === $id % 2 ), 'site-specific consent ' . $id );
+    expect( isset( $db[$id][$preset_option] ) === ( 1 === $id % 2 ), 'site custom presets follow cleanup consent ' . $id );
     expect( isset( $db[$id]['cron'] ), 'network cron untouched ' . $id );
     expect( isset( $review_preferences[$id] ) === ( 1 === $id % 2 ), 'site review preference follows cleanup consent ' . $id );
 }

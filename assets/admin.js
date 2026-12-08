@@ -246,6 +246,106 @@
                 });
             });
         }
+        const custom = form.querySelector('[data-ect-custom-preset-controls]');
+        const savedList = form.querySelector('[data-ect-custom-preset-list]');
+        if (custom && savedList && typeof window.fetch === 'function') {
+            const url = new URL(custom.dataset.url, window.location.href);
+            if (url.origin === window.location.origin) {
+                const keys = ['bg', 'dc', 'lc', 'font', 'size_digit', 'size_label', 'fixed_width', 'hide_days', 'label_d', 'label_h', 'label_m', 'label_s'];
+                const name = custom.querySelector('#ect-preset-name');
+                const save = custom.querySelector('#ect-save-custom-preset');
+                const saved = savedList.querySelector('#ect-custom-preset');
+                const apply = savedList.querySelector('#ect-apply-custom-preset');
+                const remove = savedList.querySelector('#ect-remove-custom-preset');
+                const status = form.querySelector('#ect-custom-preset-status');
+                const listStatus = savedList.querySelector('[data-ect-custom-preset-list-status]');
+                let busy = false;
+                const sync = () => {
+                    apply.disabled = remove.disabled = busy || !saved.value;
+                    save.disabled = busy;
+                };
+                const show = (message, target) => { target.textContent = message; };
+                const edit = async (operation, fields, target, onSuccess) => {
+                    if (busy) return;
+                    busy = true;
+                    sync();
+                    show('', target);
+                    try {
+                        const payload = new URLSearchParams({action: custom.dataset.action, nonce: custom.dataset.nonce, operation, ...fields});
+                        const response = await window.fetch(url.href, { method: 'POST', credentials: 'same-origin', redirect: 'error', body: payload });
+                        const result = await response.json();
+                        if (!result.success || !response.ok) {
+                            show(result?.data?.message || custom.dataset.failed, target);
+                            return;
+                        }
+                        onSuccess(result.data);
+                        show(result.data.message, target);
+                    } catch (error) {
+                        show(custom.dataset.failed, target);
+                    } finally {
+                        busy = false;
+                        sync();
+                    }
+                };
+                const create = () => {
+                    const value = name.value.trim();
+                    if (!value) {
+                        show(custom.dataset.nameRequired, status);
+                        name.focus();
+                        return;
+                    }
+                    const settings = {preset_name: value};
+                    keys.forEach(key => {
+                        const field = form.elements[key];
+                        settings[key] = field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value;
+                    });
+                    edit('save', settings, status, data => {
+                        const option = new Option(data.preset.label, data.id, false, true);
+                        option.dataset.settings = JSON.stringify(data.preset.settings);
+                        saved.add(option);
+                        saved.value = data.id;
+                        if (name.value.trim() === value) name.value = '';
+                    });
+                };
+                custom.hidden = savedList.hidden = false;
+                save.addEventListener('click', create);
+                name.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' && !event.isComposing) {
+                        event.preventDefault();
+                        create();
+                    }
+                });
+                saved.addEventListener('change', () => { sync(); show('', listStatus); });
+                apply.addEventListener('click', () => {
+                    const option = saved.selectedOptions[0];
+                    if (!option?.dataset.settings) return;
+                    const settings = JSON.parse(option.dataset.settings);
+                    keys.forEach(key => {
+                        const field = form.elements[key];
+                        if (field.type === 'checkbox') {
+                            field.checked = Number(settings[key]) === 1;
+                        } else if (key === 'font') {
+                            field.value = Array.from(field.options).some(entry => entry.value === settings[key]) ? settings[key] : '';
+                        } else {
+                            field.value = settings[key];
+                        }
+                        field.dispatchEvent(new Event('input', { bubbles: true }));
+                        field.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    show(presetBox.querySelector('[data-ect-preset-result]').dataset.applied, listStatus);
+                });
+                remove.addEventListener('click', () => {
+                    const option = saved.selectedOptions[0];
+                    if (!saved.value || !window.confirm(remove.dataset.confirm)) return;
+                    edit('remove', {preset_id: option.value}, listStatus, () => {
+                        option.remove();
+                        saved.value = '';
+                        saved.focus();
+                    });
+                });
+                sync();
+            }
+        }
         const labelBox = root.querySelector('[data-ect-label-presets]');
         if (labelBox) {
             const language = labelBox.querySelector('#ect-label-language');

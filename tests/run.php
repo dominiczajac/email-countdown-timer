@@ -31,6 +31,7 @@ if (!function_exists('is_multisite')) {
 }
 function is_network_admin() { return $GLOBALS['test_network_admin'] ?? false; }
 function is_user_admin() { return false; }
+if (!function_exists('wp_create_nonce')) { function wp_create_nonce($action) { return 'test-nonce-'.$action; } }
 function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
 function get_current_user_id() { return $GLOBALS['test_current_user_id'] ?? 1; }
@@ -255,6 +256,7 @@ require __DIR__.'/admin-ui.php';
 require __DIR__.'/timezone-ui.php';
 require __DIR__.'/campaign-management.php';
 require __DIR__.'/label-presets.php';
+require __DIR__.'/custom-presets.php';
 require __DIR__.'/timer-names.php';
 require __DIR__.'/coupon-deadline.php';
 require __DIR__.'/alt-privacy-lock.php';

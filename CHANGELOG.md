@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.12.0
+
+- Save the editor’s current appearance and four labels as a named preset without saving the timer.
+- Apply saved presets in the editor and Quick Create, without copying campaign names, deadlines, coupons or media. Removing a preset leaves existing timers unchanged.
+
 ## 12.10.1
 
 - Organize editor settings into tabs. Link companion banners to the native WordPress installer or the companion editor.
