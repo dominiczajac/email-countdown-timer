@@ -1,6 +1,7 @@
 <?php
 /** Static administrator guide. It does not run diagnostics or contact external services. */
-if ( ! defined( 'ABSPATH' ) || ! current_user_can( 'manage_options' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! current_user_can( 'manage_options' ) ) { return; }
 ?>
 <section id="ect-troubleshooting" aria-labelledby="ect-troubleshooting-title">
     <h2 id="ect-troubleshooting-title"><?php esc_html_e( 'Troubleshooting', 'tickloom-countdown-timers' ); ?></h2>
@@ -32,14 +33,14 @@ if ( ! defined( 'ABSPATH' ) || ! current_user_can( 'manage_options' ) ) { exit; 
             <li><code>assets/frame.js</code> — <?php esc_html_e( 'The standalone iframe countdown if the frame itself is being optimized.', 'tickloom-countdown-timers' ); ?></li>
         </ul>
         <p><?php esc_html_e( 'If lazy-load is the confirmed cause of a missing website image, exclude only the countdown image by its class.', 'tickloom-countdown-timers' ); ?> <code>email-countdown-timer-image</code></p>
-        <p><a href="https://docs.wp-rocket.me/article/1349-delay-javascript-execution"><?php esc_html_e( 'WP Rocket script settings', 'tickloom-countdown-timers' ); ?></a> · <a href="https://docs.flyingpress.com/en/articles/11406701-delay-all-javascript"><?php esc_html_e( 'FlyingPress script settings', 'tickloom-countdown-timers' ); ?></a> · <a href="https://docs.litespeedtech.com/lscache/lscwp/pageopt/"><?php esc_html_e( 'LiteSpeed Cache page optimization', 'tickloom-countdown-timers' ); ?></a></p>
+        <p><a href="<?php echo esc_url( 'https://docs.wp-rocket.me/article/1349-delay-javascript-execution' ); ?>"><?php esc_html_e( 'WP Rocket script settings', 'tickloom-countdown-timers' ); ?></a> · <a href="<?php echo esc_url( 'https://docs.flyingpress.com/en/articles/11406701-delay-all-javascript' ); ?>"><?php esc_html_e( 'FlyingPress script settings', 'tickloom-countdown-timers' ); ?></a> · <a href="<?php echo esc_url( 'https://docs.litespeedtech.com/lscache/lscwp/pageopt/' ); ?>"><?php esc_html_e( 'LiteSpeed Cache page optimization', 'tickloom-countdown-timers' ); ?></a></p>
     </section>
 
     <section class="ect-card" aria-labelledby="ect-troubleshooting-cdn">
         <h3 id="ect-troubleshooting-cdn"><?php esc_html_e( 'Cloudflare and other CDNs', 'tickloom-countdown-timers' ); ?></h3>
         <p><?php esc_html_e( 'If an edge rule overrides the plugin’s response headers, bypass the cache only for the actual countdown host and path when the indicated query parameter matches exactly. Preserve the full query string, including the timer ID and mode. Do not ignore these parameters, convert animated images, or bypass the entire homepage.', 'tickloom-countdown-timers' ); ?> <code>ecd_action=render</code> · <code>ecd_action=frame</code></p>
         <p><?php esc_html_e( 'Email and animated render modes should return HTTP 200 with a GIF, not HTML. Static mode can return PNG or WebP. The standalone frame intentionally returns HTML. If Cloudflare is proxying the request, DYNAMIC or BYPASS is consistent with bypass. A stale HIT suggests an override. A single MISS is not proof of bypass.', 'tickloom-countdown-timers' ); ?></p>
-        <p><a href="https://developers.cloudflare.com/cache/how-to/cache-rules/settings/"><?php esc_html_e( 'Cloudflare cache rule settings', 'tickloom-countdown-timers' ); ?></a> · <a href="https://developers.cloudflare.com/cache/concepts/cache-responses/"><?php esc_html_e( 'Cloudflare cache response codes', 'tickloom-countdown-timers' ); ?></a></p>
+        <p><a href="<?php echo esc_url( 'https://github.com/dominiczajac/email-countdown-timer/blob/main/docs/wiki/Optimization-Compatibility.md#vendor-references' ); ?>"><?php esc_html_e( 'Cloudflare cache documentation references', 'tickloom-countdown-timers' ); ?></a></p>
     </section>
 
     <section class="ect-card" aria-labelledby="ect-troubleshooting-email">

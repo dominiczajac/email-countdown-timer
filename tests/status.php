@@ -26,7 +26,7 @@ ok( ! str_contains( $html, '<img' ) && str_contains( $html, 'Run local checks' )
 ok( str_contains( $html, 'id="ect-troubleshooting-tab"' ) && str_contains( $html, 'tab=troubleshooting' ) && ! str_contains( $html, 'id="ect-troubleshooting"' ), 'local checks link to the distinct guide tab' );
 $_GET = array( 'tab' => 'troubleshooting' );
 $guide = $render_status( 'GET' );
-foreach ( array( 'ect-troubleshooting-start', 'ect-troubleshooting-server', 'ect-troubleshooting-cache-plugins', 'ect-troubleshooting-cdn', 'ect-troubleshooting-email', 'ecd_action=render', 'ecd_action=frame', 'assets/live-countdown.js', 'DYNAMIC or BYPASS' ) as $tip ) {
+foreach ( array( 'ect-troubleshooting-start', 'ect-troubleshooting-server', 'ect-troubleshooting-cache-plugins', 'ect-troubleshooting-cdn', 'ect-troubleshooting-email', 'ecd_action=render', 'ecd_action=frame', 'assets/live-countdown.js', 'DYNAMIC or BYPASS', 'Optimization-Compatibility.md#vendor-references' ) as $tip ) {
     ok( str_contains( $guide, $tip ), 'troubleshooting guide contains the documented section or target: ' . $tip );
 }
 ok( str_contains( $guide, 'aria-current="page"' ) && ! str_contains( $guide, '<form' ) && ! str_contains( $guide, '<img' ) && ! str_contains( $guide, 'private-id-sentinel' ), 'guide is an identified static tab without a probe, campaign data, or images' );
