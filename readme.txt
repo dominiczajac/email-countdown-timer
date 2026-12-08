@@ -1,6 +1,6 @@
 === Tickloom Countdown Timers ===
 Contributors: ddoomm
-Tags: countdown timer, email countdown, evergreen countdown, woocommerce countdown, countdown gif
+Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, evergreen
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -8,7 +8,7 @@ Stable tag: 12.12.1
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Make offer deadlines clear on your website and in email with self-hosted countdown GIFs, evergreen timers, and WooCommerce coupon expiry.
+Create self-hosted email countdown GIFs and live website timers. Set recurring deadlines, shipping cutoffs, and WooCommerce coupon expiry.
 
 == Description ==
 
