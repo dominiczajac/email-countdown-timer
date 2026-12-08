@@ -9,6 +9,7 @@ require_once __DIR__ . '/class-email-countdown-timer-fonts.php';
 final class Email_Countdown_Timer_Data_Settings {
     public const OPTION = 'email_countdown_timer_delete_data_on_uninstall';
     public const DATALAYER_OPTION = 'email_countdown_timer_datalayer';
+    public const REVISION_OPTION = 'email_countdown_timer_data_settings_revision';
 
     public static function register(): void {
         add_action( 'admin_menu', array( self::class, 'add_menu' ) );
@@ -42,6 +43,13 @@ final class Email_Countdown_Timer_Data_Settings {
             return;
         }
         check_admin_referer( 'email_countdown_timer_data_settings' );
+        $revision = max( 0, (int) get_option( self::REVISION_OPTION, 0 ) );
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Strict decimal and revision comparison below.
+        $submitted = $_POST['settings_revision'] ?? null;
+        if ( ! is_string( $submitted ) || ! ctype_digit( $submitted ) || (string) $revision !== $submitted ) {
+            wp_die( esc_html__( 'The settings changed in another tab. Reload and try again.', 'tickloom-countdown-timers' ), '', array( 'response' => 409, 'back_link' => true ) );
+            return;
+        }
         // Validate both independent settings before writing either one. Missing means unchecked.
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Strict string allowlist immediately below validates exact '0'/'1'; no escaped value can become consent.
         $raw = $_POST['delete_data_on_uninstall'] ?? '0';
@@ -57,6 +65,7 @@ final class Email_Countdown_Timer_Data_Settings {
         }
         update_option( self::OPTION, $raw, false );
         update_option( self::DATALAYER_OPTION, $layer, false );
+        update_option( self::REVISION_OPTION, $revision + 1, false );
         wp_safe_redirect( add_query_arg( array( 'page' => 'email-countdown-timer-data', 'updated' => '1' ), admin_url( 'admin.php' ) ) );
         exit;
     }
@@ -76,6 +85,7 @@ final class Email_Countdown_Timer_Data_Settings {
             <?php endif; ?>
             <form class="ect-card" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
                 <input type="hidden" name="action" value="email_countdown_timer_save_data_settings">
+                <input type="hidden" name="settings_revision" value="<?php echo esc_attr( (string) max( 0, (int) get_option( self::REVISION_OPTION, 0 ) ) ); ?>">
                 <?php wp_nonce_field( 'email_countdown_timer_data_settings' ); ?>
                 <fieldset>
                     <legend class="screen-reader-text"><?php echo esc_html__( 'Uninstall policy', 'tickloom-countdown-timers' ); ?></legend>

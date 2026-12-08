@@ -55,11 +55,13 @@ function __( $text, $domain ) { return $text; }
 function sanitize_text_field( $text ) { return trim( strip_tags( $text ) ); }
 function wp_unslash( $text ) { return stripslashes( $text ); }
 function esc_html__( $text, $domain ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
+function esc_html_e( $text, $domain ) { echo esc_html__( $text, $domain ); }
 function esc_url( $text ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $text ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
 function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_nonce_field( $action ) { echo '<input name="_wpnonce" value="test">'; }
-function checked( $value ) { if ( $value ) { echo 'checked="checked"'; } }
+function checked( $value, $current = true ) { if ( (string) $value === (string) $current ) { echo 'checked="checked"'; } }
 function submit_button( $text ) { echo '<button>' . htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ) . '</button>'; }
 function wp_die( $text, $title, $args ) { throw new Test_Stop( 'http:' . $args['response'] ); }
 function wp_safe_redirect( $url ) { throw new Test_Stop( 'redirect:' . $url ); }
@@ -115,7 +117,7 @@ function save_result() {
     catch ( Test_Stop $e ) { return $e->getMessage(); }
     return 'unexpected';
 }
-$_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'delete_data_on_uninstall' => '1' );
+$_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'delete_data_on_uninstall' => '1', 'settings_revision' => '0' );
 $admin = false; $before = $db;
 expect( 'http:403' === save_result() && $before === $db, 'unauthorized settings write denied' );
 $admin = true; $nonce = false;
@@ -127,11 +129,14 @@ foreach ( array( array( '1' ), 'yes', '01', 1 ) as $invalid ) {
     $_POST['delete_data_on_uninstall'] = $invalid;
     expect( 'http:400' === save_result() && $before === $db, 'malformed checkbox rejected' );
 }
-$_POST = array( 'delete_data_on_uninstall' => '1' );
+$_POST = array( 'delete_data_on_uninstall' => '1', 'datalayer' => '1', 'settings_revision' => '0' );
 expect( str_starts_with( save_result(), 'redirect:' ) && Email_Countdown_Timer_Data_Settings::enabled(), 'valid opt-in saved' );
+expect( '1' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION ), 'analytics opt-in saved separately' );
 expect( get_option( 'easy_countdown_timers' ) === $timers, 'saving consent never deletes timers' );
-$_POST = array();
+expect( 'http:409' === save_result() && Email_Countdown_Timer_Data_Settings::enabled(), 'stale form cannot revoke settings' );
+$_POST = array( 'settings_revision' => '1' );
 expect( str_starts_with( save_result(), 'redirect:' ) && ! Email_Countdown_Timer_Data_Settings::enabled(), 'unchecked form revokes consent' );
+expect( '0' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION ), 'unchecked form revokes analytics opt-in' );
 $_GET = array(); ob_start(); Email_Countdown_Timer_Data_Settings::render(); $html = ob_get_clean();
 expect( str_contains( $html, 'Delete all plugin data when uninstalling' ) && ! str_contains( $html, 'checked="checked"' ), 'English opt-in starts unchecked' );
 expect( str_contains( $html, 'aria-describedby=' ) && str_contains( $html, '_wpnonce' ), 'accessible field and nonce' );
