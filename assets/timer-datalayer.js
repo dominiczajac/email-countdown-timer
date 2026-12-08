@@ -15,29 +15,43 @@
     }
 
     function install() {
-        var roots = document.querySelectorAll('[data-ecd-layer-id]');
-        roots.forEach(function (root) {
-            var link = root.closest('a[href]');
-            if (link) link.addEventListener('click', function (event) {
-                if (event.isTrusted) push(root, 'click');
-            });
-            root.addEventListener('tickloom:timer-complete', function () { push(root, 'complete'); });
-        });
-        // Never count an unseen view if this browser cannot measure visibility.
-        if (!window.IntersectionObserver) return;
+        var seen = new WeakSet();
         var pending = new Set();
-        var observer = new IntersectionObserver(function (entries) {
+        var observer = window.IntersectionObserver ? new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (!pending.has(entry.target) || !entry.isIntersecting || entry.intersectionRatio < 0.1 || document.hidden) return;
                 pending.delete(entry.target);
                 observer.unobserve(entry.target);
                 push(entry.target, 'view');
             });
-        }, { threshold: 0.1 });
-        roots.forEach(function (root) {
-            pending.add(root);
-            observer.observe(root);
-        });
+        }, { threshold: 0.1 }) : null;
+        function register(root) {
+            if (seen.has(root)) return;
+            seen.add(root);
+            var link = root.closest('a[href]');
+            if (link) link.addEventListener('click', function (event) {
+                if (event.isTrusted) push(root, 'click');
+            });
+            root.addEventListener('tickloom:timer-complete', function () { push(root, 'complete'); });
+            // Never count an unseen view if this browser cannot measure visibility.
+            if (observer) {
+                pending.add(root);
+                observer.observe(root);
+            }
+        }
+        document.querySelectorAll('[data-ecd-layer-id]').forEach(register);
+        if (window.MutationObserver && document.body) {
+            new MutationObserver(function (changes) {
+                changes.forEach(function (change) {
+                    change.addedNodes.forEach(function (node) {
+                        if (node.nodeType !== 1) return;
+                        if (node.matches('[data-ecd-layer-id]')) register(node);
+                        node.querySelectorAll('[data-ecd-layer-id]').forEach(register);
+                    });
+                });
+            }).observe(document.body, { childList: true, subtree: true });
+        }
+        if (!observer) return;
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) return;
             pending.forEach(function (root) {

@@ -109,6 +109,7 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
+* Keep shipping cutoff visible through its deadline and avoid late completion events after hidden tabs resume.
 
 = 12.12.1 =
 * Clarify the dashboard description.
