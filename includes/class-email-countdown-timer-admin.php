@@ -443,8 +443,11 @@ final class Email_Countdown_Timer_Admin {
                     $changed_timing = true;
                 }
             }
-            if ( $coupon > 0 && ( $coupon !== $old_coupon || ( $changed_timing && class_exists( 'WooCommerce' ) ) )
-                && ( ! current_user_can( 'manage_woocommerce' ) || 'shop_coupon' !== get_post_type( $coupon ) ) ) {
+            $changed_coupon = $coupon !== $old_coupon;
+            $coupon_permission_required = $changed_coupon || $changed_timing;
+            $coupon_type_required = $changed_coupon || ( $changed_timing && class_exists( 'WooCommerce' ) );
+            if ( $coupon > 0 && ( ( $coupon_permission_required && ! current_user_can( 'manage_woocommerce' ) )
+                || ( $coupon_type_required && 'shop_coupon' !== get_post_type( $coupon ) ) ) ) {
                 $errors['coupon_id'] = __( 'Choose an existing WooCommerce coupon you can manage.', 'tickloom-countdown-timers' );
             }
             try {
