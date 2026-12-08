@@ -133,6 +133,7 @@ expect( str_starts_with( save_result(), 'redirect:' ) && ! Email_Countdown_Timer
 $_GET = array(); ob_start(); Email_Countdown_Timer_Data_Settings::render(); $html = ob_get_clean();
 expect( str_contains( $html, 'Delete all plugin data when uninstalling' ) && ! str_contains( $html, 'checked="checked"' ), 'English opt-in starts unchecked' );
 expect( str_contains( $html, 'aria-describedby=' ) && str_contains( $html, '_wpnonce' ), 'accessible field and nonce' );
+expect( str_contains( $html, 'page=email-countdown-timer-status&amp;tab=troubleshooting' ), 'settings link directly to the troubleshooting guide' );
 // Status is read-only and exact-allowlisted, not evidence of HTTP enforcement.
 $status_before = $db;
 foreach ( array( 'written', 'incomplete', 'unknown', '<script>alert(1)</script>', array( 'written' ) ) as $status ) {

@@ -3,6 +3,7 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class Email_Countdown_Timer_Status {
+    private const PAGE = 'email-countdown-timer-status';
     private static string $screen = '';
 
     public static function register(): void {
@@ -11,12 +12,24 @@ final class Email_Countdown_Timer_Status {
     }
 
     public static function add_menu(): void {
-        self::$screen = (string) add_submenu_page( Email_Countdown_Timer_Plugin::MENU_PAGE, __( 'Status & Troubleshooting', 'tickloom-countdown-timers' ), __( 'Status & Troubleshooting', 'tickloom-countdown-timers' ), 'manage_options', 'email-countdown-timer-status', array( self::class, 'render' ) );
+        self::$screen = (string) add_submenu_page( Email_Countdown_Timer_Plugin::MENU_PAGE, __( 'Status & Troubleshooting', 'tickloom-countdown-timers' ), __( 'Status & Troubleshooting', 'tickloom-countdown-timers' ), 'manage_options', self::PAGE, array( self::class, 'render' ) );
+    }
+
+    public static function url( bool $troubleshooting = false ): string {
+        $args = array( 'page' => self::PAGE );
+        if ( $troubleshooting ) { $args['tab'] = 'troubleshooting'; }
+        return add_query_arg( $args, admin_url( 'admin.php' ) );
+    }
+
+    private static function is_troubleshooting(): bool {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only tab navigation; only this exact value selects the static guide.
+        return isset( $_GET['tab'] ) && 'troubleshooting' === $_GET['tab'];
     }
 
     public static function enqueue( string $hook ): void {
         if ( '' !== self::$screen && $hook === self::$screen ) {
             wp_enqueue_style( 'email-countdown-timer-admin', plugins_url( 'assets/admin.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
+            if ( self::is_troubleshooting() ) { return; }
             wp_enqueue_script( 'email-countdown-timer-admin', plugins_url( 'assets/admin.js', EMAIL_COUNTDOWN_TIMER_FILE ), array( 'wp-a11y' ), EMAIL_COUNTDOWN_TIMER_VERSION, true );
             wp_enqueue_script( 'email-countdown-timer-status', plugins_url( 'assets/status.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
         }
@@ -81,11 +94,15 @@ final class Email_Countdown_Timer_Status {
 
     public static function render(): void {
         if ( ! current_user_can( 'manage_options' ) ) { return; }
-        $timers = get_option( 'easy_countdown_timers', array() );
-        $timers = is_array( $timers ) ? $timers : array();
+        $troubleshooting = self::is_troubleshooting();
+        $timers = array();
         $id = '';
         $result = null;
-        if ( 'POST' === Email_Countdown_Timer_Config::request_method() ) {
+        if ( ! $troubleshooting ) {
+            $stored_timers = get_option( 'easy_countdown_timers', array() );
+            $timers = is_array( $stored_timers ) ? $stored_timers : array();
+        }
+        if ( ! $troubleshooting && 'POST' === Email_Countdown_Timer_Config::request_method() ) {
             check_admin_referer( 'email_countdown_timer_status' );
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- request_id unslashes, sanitizes and validates the canonical ID before lookup or output.
             $id = Email_Countdown_Timer_Config::request_id( $_POST['campaign_id'] ?? null, true );
@@ -97,6 +114,13 @@ final class Email_Countdown_Timer_Status {
         ?>
         <div class="wrap email-countdown-admin" data-ect-admin>
             <h1><?php echo esc_html__( 'Tickloom Countdown Timers: Status & Troubleshooting', 'tickloom-countdown-timers' ); ?></h1>
+            <nav class="nav-tab-wrapper" aria-label="<?php echo esc_attr__( 'Countdown status sections', 'tickloom-countdown-timers' ); ?>">
+                <a class="<?php echo esc_attr( $troubleshooting ? 'nav-tab' : 'nav-tab nav-tab-active' ); ?>" href="<?php echo esc_url( self::url() ); ?>" <?php if ( ! $troubleshooting ) : ?>aria-current="page"<?php endif; ?>><?php esc_html_e( 'Local checks', 'tickloom-countdown-timers' ); ?></a>
+                <a class="<?php echo esc_attr( $troubleshooting ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>" id="ect-troubleshooting-tab" href="<?php echo esc_url( self::url( true ) ); ?>" <?php if ( $troubleshooting ) : ?>aria-current="page"<?php endif; ?>><?php esc_html_e( 'Troubleshooting', 'tickloom-countdown-timers' ); ?></a>
+            </nav>
+            <?php if ( $troubleshooting ) : ?>
+                <?php require __DIR__ . '/status-troubleshooting-view.php'; ?>
+            <?php else : ?>
             <p><?php echo esc_html__( 'Checks run only when requested. They do not change campaigns or settings, send a report, or run background image requests.', 'tickloom-countdown-timers' ); ?></p>
             <form class="ect-card" method="post">
                 <?php wp_nonce_field( 'email_countdown_timer_status' ); ?>
@@ -153,6 +177,7 @@ final class Email_Countdown_Timer_Status {
                     <button class="button" type="button" hidden data-ect-copy="ect-status-report" data-success="<?php echo esc_attr__( 'Report copied.', 'tickloom-countdown-timers' ); ?>" data-fallback="<?php echo esc_attr__( 'Report selected. Copy it manually.', 'tickloom-countdown-timers' ); ?>"><?php echo esc_html__( 'Copy report', 'tickloom-countdown-timers' ); ?></button>
                     <span id="ect-status-report-result" role="status"></span>
                 </section>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
         <?php
