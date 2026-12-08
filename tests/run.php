@@ -31,6 +31,7 @@ if (!function_exists('is_multisite')) {
 }
 function is_network_admin() { return $GLOBALS['test_network_admin'] ?? false; }
 function is_user_admin() { return false; }
+function is_admin() { return $GLOBALS['test_is_admin'] ?? false; }
 if (!function_exists('wp_create_nonce')) { function wp_create_nonce($action) { return 'test-nonce-'.$action; } }
 function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
@@ -153,6 +154,17 @@ $scripts = [];
 $short=$plugin->renderShortcode(['id'=>'sale']); $short2=$plugin->renderShortcode(['id'=>'sale']);
 ok(strpos($short,'data-ecd-src=')!==false && strpos($short,'mode=anim')!==false && strpos($short,'<script')===false, 'safe shortcode');
 ok($short!==$short2 && count($scripts)===1, 'unique IDs, single script handle');
+ok(!str_contains($short, 'data-ecd-layer-id=') && !isset($scripts['email-countdown-timer-datalayer']), 'analytics remains off by default');
+$options[Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION] = '1';
+$scripts = [];
+$layer_short = $plugin->renderShortcode(['id'=>'sale']);
+ok(str_contains($layer_short, 'data-ecd-layer-id="sale"') && isset($scripts['email-countdown-timer-datalayer']), 'public shortcode opts in to analytics');
+$GLOBALS['test_is_admin'] = true;
+$scripts = [];
+$admin_short = $plugin->renderShortcode(['id'=>'sale']);
+ok(!str_contains($admin_short, 'data-ecd-layer-id=') && !isset($scripts['email-countdown-timer-datalayer']), 'admin previews do not report analytics');
+$GLOBALS['test_is_admin'] = false;
+unset($options[Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION]);
 $options['easy_countdown_timers']['cycle']=$repeat;
 ok(str_contains($plugin->renderShortcode(['id'=>'cycle']),'mode=anim'), 'recurring shortcode keeps the styled image path');
 unset($options['easy_countdown_timers']['cycle']);
