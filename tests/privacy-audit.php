@@ -58,6 +58,12 @@ foreach (glob($root.'/assets/*.js') as $file) {
         $offset = strpos($code, $call);
         if (false !== $offset) $code = substr_replace($code, 'reviewed_admin_preference()', $offset, strlen($call));
     }
+    if (basename($file) === 'admin.js') {
+        // Explicit admin interaction, only same-origin checked, nonce-gated preset data.
+        $call = "window.fetch(url.href, { method: 'POST', credentials: 'same-origin', redirect: 'error', body: payload })";
+        $offset = strpos($code, $call);
+        if (false !== $offset) $code = substr_replace($code, 'reviewed_preset_save()', $offset, strlen($call));
+    }
     if (preg_match('/\b(localStorage|sessionStorage|indexedDB|sendBeacon|XMLHttpRequest|WebSocket)\b|document\.cookie|\bfetch\s*\(/',$code)) throw new RuntimeException('Client persistence or network API needs review');
 }
 echo 'PASS privacy-sensitive API guardrail for '.count($files)." runtime PHP files and local JS; not a GDPR or security certification\n";

@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/admin-suite.php';
+require_once __DIR__ . '/class-email-countdown-timer-presets.php';
 
 final class Email_Countdown_Timer_Admin {
     private const OPTION = 'easy_countdown_timers';
@@ -136,6 +137,7 @@ final class Email_Countdown_Timer_Admin {
             return;
         }
         $quick = self::defaults();
+        $custom_presets = Email_Countdown_Timer_Presets::all();
         ?>
         <form id="<?php echo esc_attr( $prefix ); ?>-create" method="post" action="<?php echo esc_url( Email_Countdown_Timer_Admin::url( array( 'view' => 'new' ) ) ); ?>">
             <input type="hidden" name="ecd_action" value="email_countdown_timer_save">
@@ -157,13 +159,20 @@ final class Email_Countdown_Timer_Admin {
                         <?php foreach ( Email_Countdown_Timer_Admin::presets() as $email_countdown_timer_key => $email_countdown_timer_preset ) : ?>
                             <option value="<?php echo esc_attr( $email_countdown_timer_key ); ?>"><?php echo esc_html( $email_countdown_timer_preset['label'] ); ?></option>
                         <?php endforeach; ?>
-                    </select><p class="description" id="<?php echo esc_attr( $prefix ); ?>-preset-help"><?php echo esc_html__( 'Colors and an included font for each occasion. Bitmap is used if the font or FreeType is unavailable.', 'tickloom-countdown-timers' ); ?></p></div>
+                        <?php if ( $custom_presets ) : ?>
+                            <optgroup label="<?php esc_attr_e( 'Saved presets', 'tickloom-countdown-timers' ); ?>">
+                                <?php foreach ( $custom_presets as $preset_id => $custom ) : ?>
+                                    <option value="<?php echo esc_attr( $preset_id ); ?>"><?php echo esc_html( $custom['label'] ); ?></option>
+                                <?php endforeach; ?>
+                            </optgroup>
+                        <?php endif; ?>
+                    </select><p class="description" id="<?php echo esc_attr( $prefix ); ?>-preset-help"><?php echo esc_html__( 'Choose a built-in look or a saved preset. Saved presets also include your exact sizes and labels.', 'tickloom-countdown-timers' ); ?></p></div>
                 <div class="ect-field"><label for="<?php echo esc_attr( $prefix ); ?>-language"><?php echo esc_html__( 'Countdown label language', 'tickloom-countdown-timers' ); ?></label>
                     <select id="<?php echo esc_attr( $prefix ); ?>-language" name="label_preset" class="widefat" aria-describedby="<?php echo esc_attr( $prefix ); ?>-language-help">
                         <?php foreach ( self::label_presets() as $language => $labels ) : ?>
                             <option value="<?php echo esc_attr( $language ); ?>"><?php echo esc_html( $labels['label'] ); ?></option>
                         <?php endforeach; ?>
-                    </select><p class="description" id="<?php echo esc_attr( $prefix ); ?>-language-help"><?php echo esc_html__( 'Stored with this campaign, independently of the WordPress language. Accented labels need a font with those characters, such as included Lato with FreeType.', 'tickloom-countdown-timers' ); ?></p></div>
+                    </select><p class="description" id="<?php echo esc_attr( $prefix ); ?>-language-help"><?php echo esc_html__( 'Applies to built-in presets. Saved presets use their own labels. Accented labels need a font with those characters, such as included Lato with FreeType.', 'tickloom-countdown-timers' ); ?></p></div>
             </div>
             <div class="ect-inline"><button type="submit" class="button button-primary"><?php echo esc_html__( 'Create timer', 'tickloom-countdown-timers' ); ?></button>
                 <a href="<?php echo esc_url( Email_Countdown_Timer_Admin::url( array( 'view' => 'new' ) ) ); ?>"><?php echo esc_html__( 'Open full editor', 'tickloom-countdown-timers' ); ?></a></div>
@@ -251,11 +260,18 @@ final class Email_Countdown_Timer_Admin {
         $data = array();
         $defaults = self::defaults( '' === $original );
         $quick_create = 'email_countdown_timer_save' === $action && 'quick' === self::posted( 'creation_mode' );
+        $custom_look = array();
         if ( $quick_create ) {
             $presets = self::presets();
             $preset = self::posted( 'appearance_preset' );
-            if ( '' !== $original || ! isset( $presets[ $preset ] ) ) {
+            $custom = Email_Countdown_Timer_Presets::all()[ $preset ] ?? null;
+            if ( '' !== $original || ( ! isset( $presets[ $preset ] ) && null === $custom ) ) {
                 $errors['form'] = __( 'Quick Create needs a new timer and one of the listed appearance presets. Review the fields below before saving.', 'tickloom-countdown-timers' );
+            } elseif ( null !== $custom ) {
+                $custom_look = $custom['settings'];
+                if ( '' !== $custom_look['font'] && ! in_array( $custom_look['font'], Email_Countdown_Timer_Config::fonts(), true ) ) {
+                    $custom_look['font'] = '';
+                }
             } else {
                 foreach ( array( 'bg', 'dc', 'lc' ) as $color ) {
                     $defaults[ $color ] = $presets[ $preset ][ $color ];
@@ -280,13 +296,17 @@ final class Email_Countdown_Timer_Admin {
             $defaults['coupon_id'] = $timers[ $original ]['coupon_id'] ?? 0;
         }
         foreach ( $defaults as $key => $default ) {
+            if ( array_key_exists( $key, $custom_look ) ) {
+                $data[ $key ] = (string) $custom_look[ $key ];
+                continue;
+            }
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified above; reject malformed typed input before normalization.
             if ( isset( $_POST[ $key ] ) && ! is_string( $_POST[ $key ] ) ) {
                 $errors[ $key ] = __( 'Enter a single value for this field.', 'tickloom-countdown-timers' );
             }
             $data[ $key ] = self::posted( $key, 'deadline' === $key ? '' : (string) $default );
         }
-        $data['hide_days'] = '1' === self::posted( 'hide_days' ) ? 1 : 0;
+        $data['hide_days'] = $custom_look['hide_days'] ?? ( '1' === self::posted( 'hide_days' ) ? 1 : 0 );
         if ( '' === $original && '' === trim( $data['tz'] ) ) {
             $data['tz'] = $defaults['tz'];
         }

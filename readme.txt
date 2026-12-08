@@ -1,110 +1,107 @@
 === Tickloom Countdown Timers ===
 Contributors: ddoomm
-Tags: countdown, email, timer, gif, countdown timer
+Tags: countdown timer, email countdown, evergreen countdown, woocommerce countdown, countdown gif
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.11.2
+Stable tag: 12.12.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Self-host animated email countdown GIFs and expiry images in WordPress, with live timers for websites.
+Make offer deadlines clear on your website and in email with self-hosted countdown GIFs, evergreen timers, and WooCommerce coupon expiry.
 
 == Description ==
 
-Host animated email countdown GIFs and expiry images on your WordPress site, or use a live block or iframe on the web. No external account needed.
+Give shoppers a clear reason to act, and manage the deadline in one place. Create a timer in WordPress, drop it into a page or email, and serve it from your own site. No external timer account, vendor branding, or subscription.
 
-**Features**
+**Free now and always.** All timer modes, WooCommerce integration, and custom end images are included. No paid tier, no per-view fee. Capacity depends on your hosting.
 
-* Block editor previews and external website iframes.
-* Named timers and time zones.
-* Recurring deadlines, deadline lists, website evergreen and planned email send times.
-* Optional WooCommerce coupon expiry for fixed and planned-send timers.
-* 60 one-second GIF frames when animation requirements are met.
-* Custom colors, labels, sizes, five local font faces and local TTF/OTF files.
-* Optional, proportionally fitted image after expiry.
-* Alt text and reserved image space.
-* Occasion presets and dashboard Quick Create.
-* English, Polish, German, Spanish and French label presets.
-* Optional uninstall cleanup.
+**Turn deadlines into useful next steps**
 
-**Requirements and limitations**
+* **Run repeat offers without rebuilding the timer.** Choose a fixed deadline, a recurring schedule, or a list of dates.
+* **Keep checkout in sync with your offer.** Link a WooCommerce coupon to a fixed or planned-send deadline so checkout stops accepting it when the offer ends.
+* **Set clearer shipping expectations.** Show today's order cutoff with business days, holidays, exceptions, and a closed message.
+* **Keep the deadline visible in email.** Show a self-hosted GIF and a custom image after expiry. Set a fixed deadline or a duration from a planned send.
+* **Give each website visitor a fresh window.** An evergreen timer starts on first display and keeps its deadline when storage is available.
+* **Publish without custom code.** Start on the dashboard or in the tabbed editor. Reuse your own named designs with custom labels. Embed a block, shortcode, or iframe. Built-in label presets include English, Polish, German, Spanish and French.
 
-Requires WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick animates GIFs. Iframes tick without Imagick and use system fonts when raster locks are unavailable. Email GIFs retain a static fallback.
+Type labels in any language your font supports.
 
-Use a public HTTPS image URL. Email clients may block, prefetch, cache or pause images. GIFs cannot refresh themselves. Keep a visible deadline and test your campaign.
+**Fast by design, on your own hosting**
 
-**Privacy**
+Live timers tick without per-second requests and use about 4 KiB of gzipped JS and CSS. Images reserve space to limit layout shifts. Fonts and assets are local. Core Web Vitals still depend on your theme, hosting, placement and cache.
 
-Tickloom adds no visitor analytics, individual open counters, tracking cookies, fingerprinting or developer telemetry. Settings, media IDs, uninstall preference, font-copy ownership and temporary image/glyph caches stay local. It does not send email or contact Google Fonts.
+**Privacy by design**
 
-Evergreen saves its deadline in the visitor’s browser without sending it to the server.
+Tickloom does not build visitor profiles, track opens, set tracking cookies, or send telemetry. Setup, rendering caches, and the admin review preference stay in WordPress. An evergreen deadline stays in the browser. Hosts and mail providers may keep request logs.
 
-Hosting and email providers keep their own logs. Keep personal data out of public URLs and check the Privacy Policy Guide.
+**Make the rest of the offer match**
+
+Keep the deadline visible while people browse with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Open the details in context with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are free and optional.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
 == Installation ==
 
-1. Upload and activate the Tickloom ZIP under Plugins > Add New.
-2. Use Quick Create in Tickloom or the dashboard for the name, deadline, time zone, preset and labels. Create Timer opens all settings.
-3. Adjust the appearance and alternative text. Optionally select a local image in After Countdown.
-4. Embed Codes provides the WordPress block/shortcode, external website iframe and Email HTML/Image URL.
-5. Check the public image while logged out and send a test using your actual mailing platform.
-
-Upgrading? Back up data and fonts. Keep the old copy deactivated until fonts are copied under Data Settings. Both share data. Do not uninstall with cleanup enabled.
+1. Install and activate Tickloom Countdown Timers from **Plugins > Add New**.
+2. Open **Tickloom timers > Timers**. Use **Quick Create** for a fixed deadline or **Create Timer** for advanced schedules.
+3. Save and open **Embed Codes** for website and email options.
+4. Test the page or send a test email before launch.
 
 == Frequently Asked Questions ==
 
-= How do I use the block editor? =
-Select a saved timer in the block. The default is Image. Live text ticks locally and shows a snapshot with reduced motion or no JavaScript. Clear page caches after campaign changes.
+= How do I add a timer in Gutenberg, Elementor or another builder? =
+Select a saved timer in the Tickloom block, or paste the shortcode into a builder widget that processes shortcodes. Use the generated iframe for other sites. Evergreen and shipping cutoff work only on the source WordPress site.
 
-= Does the timer start separately for each recipient? =
-Evergreen uses browser storage in blocks and shortcodes. If storage is blocked, the timer cannot start. For email, set the planned send time and a duration shared by all recipients. The GIF cannot read actual delivery times.
+= How do I add the timer to Mailchimp, Klaviyo or another email platform? =
+Paste Email HTML into a custom HTML block or use the public HTTPS Image URL in a block that keeps the remote URL. Shortcodes and iframes do not work in email. Send a test if your platform rewrites images.
 
-= How does the image after expiry work? =
-Use a local JPEG, PNG, GIF or WebP up to 4 MiB, 4 million pixels and 4096px per side. SVG, remote, symlink and private media are rejected. Missing images show zeros. End-image URLs are public before expiry. Downloaded images do not refresh.
+= Why is the GIF still, missing, or showing an older time in an inbox? =
+Animation needs Imagick, an active deadline and an available render lock. A GIF contains up to 60 one-second frames. Clients may show a still frame, block, prefetch, cache, or pause images. GIFs cannot force an inbox to reload. Keep a visible deadline, test your email, and check **Data Settings > Rendering Diagnostics** if the image fails.
 
-= Why is the GIF not animated? =
-Animation needs Imagick, an unexpired timer and an available lock. Requests wait up to one second; a slow render can return a current static frame without replacing the animation cache. Check Data Settings > Rendering Diagnostics and host capacity. Client playback rules apply.
+= Can each visitor or email recipient get their own deadline? =
+Evergreen starts on first display in a website block or shortcode. Reloading keeps its deadline when storage is available. Clearing site data or changing browsers can restart it. Planned send time gives email one deadline for the whole campaign. It cannot detect delivery or opens.
 
-= What should I enter in Alternative Text? =
-Describe countdown and expiry: alt stays fixed during GIF playback. Use empty alt only with equivalent nearby text. Recopy Email HTML and purge website HTML caches after edits; changing image bytes cannot rewrite sent HTML.
+= Can timers restart automatically? =
+Use recurrence for repeating deadlines, or a date list for a specific sequence. Set the campaign time zone. Gmail or other clients may keep a previously loaded GIF rather than fetch the next one.
 
-= Will the timer move my page layout? =
-Shortcodes reserve measured, proportional image space; themes can override it. After font/geometry changes, purge page HTML and recopy manual/email embeds. This does not guarantee whole-page Core Web Vitals.
+= What can shoppers see when a timer expires? =
+For a supported image timer, pick a local JPEG, PNG, GIF or WebP (up to 4 MiB, 4 megapixels, 4096 px per side). Fresh requests can show it instead of the timer. Previously cached copies cannot change.
 
-= Where do I install fonts? =
-Lato, IBM Plex Mono, Barlow Condensed (Regular/Black) and Crimson Text are local OFL 1.1 fonts with original notices in fonts/. Appearance presets apply colors/font explicitly; labels and deadlines stay yours. Without FreeType, bitmap is used. Keep custom TTF/OTF under tickloom-countdown-timers/fonts/ in WordPress uploads. Tickloom still reads older local fonts.
+= Can the timer expire a WooCommerce coupon? =
+Enter an existing coupon's ID and choose a fixed or planned-send deadline. WooCommerce rejects the linked coupon after that deadline. Other coupon rules still apply.
 
-Font files may be publicly downloadable. Data Settings > Font File Access can add Apache deny rules without overwriting files; nginx needs host rules. Verify blocked font GET/HEAD requests and working timers. [Access rules and limits](https://github.com/dominiczajac/email-countdown-timer/blob/main/docs/FONT-HTTP-ACCESS.md).
+= Can I show an order cutoff that accounts for weekends or holidays? =
+Choose **Shipping cutoff (website)**. Default is 14:00 Monday–Friday in the timer's time zone. Set days, holidays, exceptions and closed text. Use a block or shortcode, not email or an iframe. It does not change checkout or calculate delivery dates. A blocked timing check shows neutral text.
 
-= Troubleshooting: which optimization assets should I exclude? =
-When necessary, exclude tickloom-countdown-timers/assets/countdown.js from delayed JavaScript and email-countdown-timer-image from lazy loading. Bypass page/edge caching and image conversion for ecd_action=render. Keep ordinary page optimization enabled. [Optimizer guidance](https://github.com/dominiczajac/email-countdown-timer/blob/main/docs/OPTIMIZATION-COMPATIBILITY.md).
+= What if a cache, CDN or optimizer makes the timer stale? =
+After edits, clear the affected HTML cache. If needed, bypass caching and image conversion only for `ecd_action=render` or `ecd_action=frame` on your host, preserving the query string. Exclude only affected assets from lazy loading or script delays. [Optimizer guidance](https://github.com/dominiczajac/email-countdown-timer/blob/main/docs/OPTIMIZATION-COMPATIBILITY.md)
 
-= Troubleshooting: the image is missing or stale behind Cloudflare =
-Bypass cache and image conversion only for your hostname and requests with `ecd_action=render` or `ecd_action=frame`. Keep the timer parameters and the rest of the site cached. Purge old timer responses and confirm new requests return the expected image and `no-store`.
+= Can I style timers to fit my site and keep them accessible? =
+Pick a preset or change fonts, colors, size and labels. Test the space your theme reserves on mobile. Describe the timer's purpose in alt text and show the actual deadline nearby. Alt text cannot change with each GIF frame.
 
-= Which other plugins and email applications were tested? =
-See [compatibility reports](https://github.com/dominiczajac/email-countdown-timer/issues/20), including failures and local Thunderbird playback, blocking and expiry checks. Paid optimizers, Cloudflare and real mailing platforms still need site-specific tests.
+= Can I use my own font? =
+Add a licensed static TTF/OTF under `tickloom-countdown-timers/fonts/` in WordPress uploads. FreeType is required. Font files may be public on your host. See **Data Settings > Font File Access** for access rules.
 
-= What happens when I deactivate or uninstall? =
-Deactivation retains data. Opt-in, per-site uninstall cleanup removes owned options/cache and unchanged files created by the font-copy tool. Font copies owned by a still-installed previous version are kept. Media, manual/replaced fonts and font-access rules are kept. No cron is scheduled.
+= What are the hosting requirements? =
+Use WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick enables GIF animation. Live website text works without Imagick. Test host capacity before large sends.
 
-= Can I show a shipping cutoff? =
-
-Choose Shipping cutoff (website). Default: 14:00 Monday–Friday in the timer’s time zone. Set holidays, special hours and a closed message. Use a block or shortcode, not email or an external iframe. WooCommerce and delivery dates are unchanged. If the timing check is blocked, the timer shows neutral text.
+= Will I lose my timers if I deactivate or upgrade? =
+Deactivation preserves data. When upgrading, back up data and fonts and follow **Data Settings**. Uninstall cleanup is opt-in. Media and manually added or replaced fonts are retained.
 
 == Screenshots ==
 
-1. Use Quick Create on the WordPress dashboard.
-2. Set the deadline, time zone, font and appearance.
-3. Copy Website or Email embeds.
-4. Select a timer in the block and opt into live text.
-5. Run local diagnostics and copy a redacted report.
-6. Read suggested wording in the WordPress Privacy Policy Guide.
+1. Create a countdown quickly from the WordPress dashboard.
+2. Configure the timer in a tabbed editor.
+3. Copy the website or email embed.
+4. Select a saved timer in the block editor.
+5. Set business days and exceptions for a shipping cutoff.
+6. See a live countdown on a WordPress page.
 
 == Changelog ==
+
+= 12.12.0 =
+* Save and reuse named appearance and label presets in the editor and Quick Create.
 
 = 12.11.2 =
 * Show one dismissible review prompt across the WordPress admin.
@@ -162,19 +159,16 @@ Choose Shipping cutoff (website). Default: 14:00 Monday–Friday in the timer’
 
 = 12.6.1 =
 
-* Respect static PNG/WebP preferences and WebP refusal; retain animated GIF.
-* Bundle three more local fonts; appearance presets apply colors and typography.
-* Keep canvas width when days hide below 24h, preventing enlarged email digits.
+* Retain animated GIF and respect PNG/WebP preferences. Add three fonts and appearance presets. Keep email digits the same size when days hide.
 
 = 12.6.0 =
-* Add campaign management, local diagnostics, language presets and website live text.
+* Add campaign management, diagnostics, label presets and live text.
 
 = 12.5.3 =
-* Bundle Lato Regular under SIL OFL 1.1 with verified font/license notices.
+* Bundle Lato Regular under SIL OFL 1.1.
 
 = 12.5.2 =
-* Integrate reserved dimensions and the end-image password fix; preserve existing URLs and campaigns.
-* Update contributor, screenshots and Cloudflare guidance.
+* Reserve dimensions, fix end-image password handling and preserve existing URLs and campaigns. Refresh guidance and screenshots.
 
 == Upgrade Notice ==
 

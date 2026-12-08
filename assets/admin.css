@@ -53,6 +53,9 @@
 .email-countdown-admin .ect-row-actions a { min-height:44px; display:inline-flex; align-items:center; }
 .email-countdown-admin .ect-pagination { justify-content:flex-end; margin-block-start:1rem; }
 .email-countdown-admin .ect-save-row { margin-block-end:1.5rem; }
+.email-countdown-admin [data-ect-custom-preset-controls][hidden] { display:none; }
+.email-countdown-admin #ect-preset-name { max-width:min(100%, 16rem); }
+.email-countdown-admin #ect-custom-preset-status:not(:empty) { flex-basis:100%; }
 .email-countdown-admin .ect-danger { border-inline-start:4px solid #b32d2e; }
 .email-countdown-admin .notice { margin:1rem 0; }
 .email-countdown-admin #ect-errors { padding:1rem; }
