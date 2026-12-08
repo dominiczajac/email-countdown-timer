@@ -51,6 +51,8 @@ final class Email_Countdown_Timer_Uninstaller {
         Email_Countdown_Timer_Fonts::delete_owned();
         delete_option( self::TIMERS_OPTION );
         delete_option( 'email_countdown_timer_custom_presets' );
+        delete_option( 'email_countdown_timer_datalayer' );
+        delete_option( 'email_countdown_timer_data_settings_revision' );
         delete_option( self::POLICY_OPTION );
         global $wpdb;
         delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'tickloom_ect_review_prompt', '', true );

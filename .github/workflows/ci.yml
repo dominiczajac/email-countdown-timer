@@ -97,6 +97,8 @@ jobs:
           node tests/gutenberg/editor-unit.cjs
           node tests/frame-clock.cjs
           node tests/live-countdown.cjs
+          node tests/timer-datalayer.cjs
+          node tests/shipping-datalayer.cjs
       - name: Uninstall safety regression tests
         run: php tests/uninstall.php
       - name: Privacy-sensitive API guardrail

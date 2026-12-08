@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, ev
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 12.12.1
+Stable tag: 12.13.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -50,6 +50,9 @@ Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.
 
 == Frequently Asked Questions ==
 
+= How do I send timer events to GA4? =
+Open **Data Settings**, enable the optional data layer, and clear affected page caches. The website pushes `tickloom_timer_view`, `tickloom_timer_click` (when a timer is linked) and `tickloom_timer_complete` (for live website timers) with `tickloom_plugin` and `tickloom_id`. In Google Tag Manager, create Custom Event triggers with these exact names, add Data Layer Variables for those two fields, then map them to GA4 event parameters. Configure analytics consent in GTM before firing GA4. Tickloom does not load Google Analytics or send events to Google itself. Email GIFs cannot run JavaScript, so they cannot push data layer events.
+
 = How do I add a timer in Gutenberg, Elementor or another builder? =
 Select a saved timer in the Tickloom block, or paste the shortcode into a builder widget that processes shortcodes. Use the generated iframe for other sites. Evergreen and shipping cutoff work only on the source WordPress site.
 
@@ -91,7 +94,7 @@ Deactivation preserves data. When upgrading, back up data and fonts and follow *
 
 = Does Tickloom Countdown Timers support GDPR and ePrivacy compliance? =
 
-Only website evergreen timers save a deadline in localStorage. They do not send it to the server. Mail proxies can fetch email GIFs for readers. Site owners must assess any storage consent requirement and explain relevant host, CDN and mail-proxy logs. No plugin alone ensures compliance.
+Only website evergreen timers save a deadline in localStorage. They do not send it to the server. Mail proxies can fetch email GIFs for readers. The optional data layer can feed GA4 only through your tag manager; configure analytics consent there. Site owners must assess storage consent and explain relevant host, CDN and mail-proxy logs. No plugin alone ensures compliance.
 
 == Screenshots ==
 
@@ -103,6 +106,10 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 6. See a live countdown on a WordPress page.
 
 == Changelog ==
+
+= 12.13.0 =
+* Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
+* Keep shipping cutoff visible through its deadline and avoid late completion events after hidden tabs resume.
 
 = 12.12.1 =
 * Clarify the dashboard description.

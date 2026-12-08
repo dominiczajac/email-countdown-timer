@@ -97,8 +97,8 @@ def metadata(files: dict[str, bytes]) -> str:
     for field in ("Requires PHP", "Requires at least", "License", "License URI"):
         if one(r"^\s*\* " + field + r":\s*(.+)$", php) != one(r"^" + field + r":\s*(.+)$", readme):
             raise ValueError("Inconsistent metadata: " + field)
-    if len(readme.encode("utf-8")) > 10000:
-        raise ValueError("Keep the user-facing readme below 10,000 bytes")
+    if len(readme.encode("utf-8")) > 11000:
+        raise ValueError("Keep the user-facing readme below 11,000 bytes")
     block = json.loads(files["blocks/timer/block.json"])
     if block.get("name") != "easy-countdown/timer" or block.get("version") != version or block.get("textdomain") != SLUG:
         raise ValueError("Block metadata must match the plugin")

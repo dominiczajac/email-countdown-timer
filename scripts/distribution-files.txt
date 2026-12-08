@@ -17,6 +17,7 @@ assets/companions/tickloom-notification-promo-bars.webp
 assets/companions/tickloom-popups.webp
 assets/end-image.js
 assets/countdown.js
+assets/timer-datalayer.js
 email-countdown-timer.php
 includes/admin-view.php
 includes/admin-suite.php

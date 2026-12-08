@@ -55,11 +55,13 @@ function __( $text, $domain ) { return $text; }
 function sanitize_text_field( $text ) { return trim( strip_tags( $text ) ); }
 function wp_unslash( $text ) { return stripslashes( $text ); }
 function esc_html__( $text, $domain ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
+function esc_html_e( $text, $domain ) { echo esc_html__( $text, $domain ); }
 function esc_url( $text ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
+function esc_attr( $text ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
 function admin_url( $path ) { return 'https://example.test/wp-admin/' . $path; }
 function add_query_arg( $args, $url ) { return $url . '?' . http_build_query( $args ); }
 function wp_nonce_field( $action ) { echo '<input name="_wpnonce" value="test">'; }
-function checked( $value ) { if ( $value ) { echo 'checked="checked"'; } }
+function checked( $value, $current = true ) { if ( (string) $value === (string) $current ) { echo 'checked="checked"'; } }
 function submit_button( $text ) { echo '<button>' . htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ) . '</button>'; }
 function wp_die( $text, $title, $args ) { throw new Test_Stop( 'http:' . $args['response'] ); }
 function wp_safe_redirect( $url ) { throw new Test_Stop( 'redirect:' . $url ); }
@@ -99,6 +101,8 @@ $preset_option = 'email_countdown_timer_custom_presets';
 $presets = array( 'custom-fixture' => array( 'label' => 'My saved preset', 'settings' => array( 'label_d' => 'Dni' ) ) );
 $timers = array( 'sale' => array( 'deadline' => '2027-12-31T23:59:59', 'label_d' => 'Dni' ) );
 put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets );
+put_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '1' );
+put_option( Email_Countdown_Timer_Data_Settings::REVISION_OPTION, 0 );
 $before = $db;
 Email_Countdown_Timer_Data_Settings::register();
 expect( ! isset( $hooks['deactivate_email-countdown-timer/email-countdown-timer.php'] ), 'no destructive deactivation hook' );
@@ -115,7 +119,7 @@ function save_result() {
     catch ( Test_Stop $e ) { return $e->getMessage(); }
     return 'unexpected';
 }
-$_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'delete_data_on_uninstall' => '1' );
+$_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'delete_data_on_uninstall' => '1', 'settings_revision' => '0' );
 $admin = false; $before = $db;
 expect( 'http:403' === save_result() && $before === $db, 'unauthorized settings write denied' );
 $admin = true; $nonce = false;
@@ -127,11 +131,14 @@ foreach ( array( array( '1' ), 'yes', '01', 1 ) as $invalid ) {
     $_POST['delete_data_on_uninstall'] = $invalid;
     expect( 'http:400' === save_result() && $before === $db, 'malformed checkbox rejected' );
 }
-$_POST = array( 'delete_data_on_uninstall' => '1' );
+$_POST = array( 'delete_data_on_uninstall' => '1', 'datalayer' => '1', 'settings_revision' => '0' );
 expect( str_starts_with( save_result(), 'redirect:' ) && Email_Countdown_Timer_Data_Settings::enabled(), 'valid opt-in saved' );
+expect( '1' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION ), 'analytics opt-in saved separately' );
 expect( get_option( 'easy_countdown_timers' ) === $timers, 'saving consent never deletes timers' );
-$_POST = array();
+expect( 'http:409' === save_result() && Email_Countdown_Timer_Data_Settings::enabled(), 'stale form cannot revoke settings' );
+$_POST = array( 'settings_revision' => '1' );
 expect( str_starts_with( save_result(), 'redirect:' ) && ! Email_Countdown_Timer_Data_Settings::enabled(), 'unchecked form revokes consent' );
+expect( '0' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION ), 'unchecked form revokes analytics opt-in' );
 $_GET = array(); ob_start(); Email_Countdown_Timer_Data_Settings::render(); $html = ob_get_clean();
 expect( str_contains( $html, 'Delete all plugin data when uninstalling' ) && ! str_contains( $html, 'checked="checked"' ), 'English opt-in starts unchecked' );
 expect( str_contains( $html, 'aria-describedby=' ) && str_contains( $html, '_wpnonce' ), 'accessible field and nonce' );
@@ -149,6 +156,8 @@ $_GET = array();
 foreach ( array( false, true ) as $cache_backend ) {
     $site = 1; $db = array(); $objects = array(); $external = $cache_backend;
     put_option( $policy, '1' ); put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets );
+    put_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '1' );
+    put_option( Email_Countdown_Timer_Data_Settings::REVISION_OPTION, 2 );
     $sentinels = array( 'cron' => array( 'wp_version_check' => 'keep' ), 'siteurl' => 'https://example.test', 'other_plugin_setting' => 'keep', '_transient_ecd_v1211_not-our-key' => 'keep', '_transient_ecd_img_not-our-key' => 'keep', '_transientXecdXimg_' . str_repeat( 'a', 32 ) => 'keep' );
     foreach ( $sentinels as $key => $value ) { put_option( $key, $value ); }
     foreach ( array( 'png', 'gif', 'webp' ) as $fmt ) {
@@ -165,6 +174,8 @@ foreach ( array( false, true ) as $cache_backend ) {
     $objects[1]['other_plugin_cache'] = 'keep';
     include __DIR__ . '/../uninstall.php';
     expect( count( $db[1] ) === count( $sentinels ), 'all owned rows removed across batches' );
+    expect( false === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, false )
+        && false === get_option( Email_Countdown_Timer_Data_Settings::REVISION_OPTION, false ), 'analytics settings removed on consented uninstall' );
     foreach ( $sentinels as $key => $value ) { expect( get_option( $key ) === $value, 'unrelated data survives: ' . $key ); }
     if ( $external ) { expect( array( 'other_plugin_cache' => 'keep' ) === $objects[1], 'known external keys removed without global flushing' ); }
     $before = $db; Email_Countdown_Timer_Uninstaller::run();
