@@ -8,7 +8,7 @@ Stable tag: 12.12.1
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Create self-hosted email countdown GIFs and live website timers. Set recurring deadlines, shipping cutoffs, and WooCommerce coupon expiry.
+Make offer deadlines clear on your website and in email with self-hosted countdown GIFs, evergreen timers, and WooCommerce coupon expiry.
 
 == Description ==
 
