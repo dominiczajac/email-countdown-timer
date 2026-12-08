@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, evergreen countdown, woocommerce countdo
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.12.0
+Stable tag: 12.12.1
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -37,7 +37,7 @@ Self-hosted timers and fonts. No open tracking, visitor profiling, tracking cook
 
 **Make the rest of the offer match**
 
-Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are free and optional.
+Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are optional.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -84,7 +84,7 @@ Pick a preset or change fonts, colors, size and labels. Test the space your them
 Add a licensed static TTF/OTF under `tickloom-countdown-timers/fonts/` in WordPress uploads. FreeType is required. Font files may be public on your host. See **Data Settings > Font File Access** for access rules.
 
 = What are the hosting requirements? =
-Use WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick enables GIF animation. Live website text works without Imagick. Test host capacity before large sends.
+Use WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick enables GIF animation. Live website text works without Imagick. Test before large sends.
 
 = Will I lose my timers if I deactivate or upgrade? =
 Deactivation preserves data. When upgrading, back up data and fonts and follow **Data Settings**. Uninstall cleanup is opt-in. Media and manually added or replaced fonts are retained.
@@ -103,6 +103,9 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 6. See a live countdown on a WordPress page.
 
 == Changelog ==
+
+= 12.12.1 =
+* Clarify the dashboard description.
 
 = 12.12.0 =
 * Save and reuse named appearance and label presets in the editor and Quick Create.
