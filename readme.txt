@@ -29,11 +29,7 @@ Type labels in any language your font supports.
 
 **Fast by design, on your own hosting**
 
-Live timers tick without per-second requests and use about 4 KiB of gzipped JS and CSS. Images reserve space to limit layout shifts. Fonts and assets are local. Core Web Vitals still depend on your theme, hosting, placement and cache.
-
-**Privacy by design**
-
-Tickloom does not build visitor profiles, track opens, set tracking cookies, or send telemetry. Setup, rendering caches, and the admin review preference stay in WordPress. An evergreen deadline stays in the browser. Hosts and mail providers may keep request logs.
+Live timers use about 4 KiB of gzipped JS and CSS with no per-second requests. Images reserve space to limit layout shifts. Core Web Vitals depend on your setup.
 
 **Make the rest of the offer match**
 
@@ -88,6 +84,10 @@ Use WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick enables 
 
 = Will I lose my timers if I deactivate or upgrade? =
 Deactivation preserves data. When upgrading, back up data and fonts and follow **Data Settings**. Uninstall cleanup is opt-in. Media and manually added or replaced fonts are retained.
+
+= Does Tickloom Countdown Timers support GDPR and ePrivacy compliance? =
+
+Tickloom serves timers from your site. No open tracking, tracking cookies or developer telemetry. Website evergreen timers save a deadline in the browser. Use a fixed or shared schedule to avoid that storage. Check whether it requires consent, and explain hosting, CDN and mail-proxy logs. No plugin alone ensures compliance.
 
 == Screenshots ==
 
