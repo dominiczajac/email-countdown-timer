@@ -84,6 +84,7 @@
             var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
             var timeout = null;
             var ended = false;
+            var previousRemaining = null;
             var imageAttempted = false;
             var firstUpdate = true;
             var duration = Number(root.getAttribute('data-ecd-duration'));
@@ -227,6 +228,10 @@
                     if (day) day.parentElement.hidden = hideDays;
                     digits.classList.toggle('ecd-live__digits--three', hideDays);
                     ended = remaining === 0;
+                    if (ended && previousRemaining > 0 && root.hasAttribute('data-ecd-layer-id')) {
+                        root.dispatchEvent(new Event('tickloom:timer-complete'));
+                    }
+                    previousRemaining = remaining;
                     if (ended && scheduleUrl) nextDeadline();
                     else if (ended && !rolling) endImage();
                 }

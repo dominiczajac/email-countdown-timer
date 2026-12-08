@@ -8,6 +8,7 @@ require_once __DIR__ . '/class-email-countdown-timer-fonts.php';
 
 final class Email_Countdown_Timer_Data_Settings {
     public const OPTION = 'email_countdown_timer_delete_data_on_uninstall';
+    public const DATALAYER_OPTION = 'email_countdown_timer_datalayer';
 
     public static function register(): void {
         add_action( 'admin_menu', array( self::class, 'add_menu' ) );
@@ -48,7 +49,14 @@ final class Email_Countdown_Timer_Data_Settings {
             wp_die( esc_html__( 'Invalid data retention setting.', 'tickloom-countdown-timers' ), '', array( 'response' => 400 ) );
             return;
         }
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Strict exact-value allowlist below.
+        $layer = $_POST['datalayer'] ?? '0';
+        if ( ! is_string( $layer ) || ! in_array( $layer, array( '0', '1' ), true ) ) {
+            wp_die( esc_html__( 'Invalid analytics setting.', 'tickloom-countdown-timers' ), '', array( 'response' => 400 ) );
+            return;
+        }
         update_option( self::OPTION, $raw, false );
+        update_option( self::DATALAYER_OPTION, $layer, false );
         wp_safe_redirect( add_query_arg( array( 'page' => 'email-countdown-timer-data', 'updated' => '1' ), admin_url( 'admin.php' ) ) );
         exit;
     }
@@ -80,6 +88,11 @@ final class Email_Countdown_Timer_Data_Settings {
                     <?php if ( is_multisite() ) : ?>
                         <p><?php echo esc_html__( 'Multisite: this choice applies only to this site. Network uninstall removes data only on sites that have enabled this option.', 'tickloom-countdown-timers' ); ?></p>
                     <?php endif; ?>
+                </fieldset>
+                <fieldset>
+                    <legend><?php esc_html_e( 'Analytics data layer', 'tickloom-countdown-timers' ); ?></legend>
+                    <label><input type="checkbox" name="datalayer" value="1" <?php checked( '1', get_option( self::DATALAYER_OPTION, '0' ) ); ?>> <?php esc_html_e( 'Push website timer views, link clicks and completions to dataLayer', 'tickloom-countdown-timers' ); ?></label>
+                    <p class="description"><?php esc_html_e( 'Off by default. In Google Tag Manager, create Custom Event triggers for tickloom_timer_view, tickloom_timer_click and tickloom_timer_complete. Map tickloom_id to a GA4 event parameter and require analytics consent before firing GA4. Clicks require a linked timer; completion is available for live website timers. Email GIFs cannot run JavaScript and do not push events. This plugin does not load Google Analytics.', 'tickloom-countdown-timers' ); ?></p>
                 </fieldset>
                 <?php submit_button( __( 'Save Data Settings', 'tickloom-countdown-timers' ) ); ?>
             </form>

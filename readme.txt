@@ -50,6 +50,9 @@ Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.
 
 == Frequently Asked Questions ==
 
+= How do I send timer events to GA4? =
+Open **Data Settings**, enable the optional data layer, and clear affected page caches. The website pushes `tickloom_timer_view`, `tickloom_timer_click` (when a timer is linked) and `tickloom_timer_complete` (for live website timers) with `tickloom_plugin` and `tickloom_id`. In Google Tag Manager, create Custom Event triggers with these exact names, add Data Layer Variables for those two fields, then map them to GA4 event parameters. Configure analytics consent in GTM before firing GA4. Tickloom does not load Google Analytics or send events to Google itself. Email GIFs cannot run JavaScript, so they cannot push data layer events.
+
 = How do I add a timer in Gutenberg, Elementor or another builder? =
 Select a saved timer in the Tickloom block, or paste the shortcode into a builder widget that processes shortcodes. Use the generated iframe for other sites. Evergreen and shipping cutoff work only on the source WordPress site.
 

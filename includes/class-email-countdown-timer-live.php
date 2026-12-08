@@ -12,6 +12,9 @@ final class Email_Countdown_Timer_Live {
             return;
         }
         wp_enqueue_script( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+        if ( ! is_admin() && '1' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '0' ) ) {
+            wp_enqueue_script( 'email-countdown-timer-datalayer', plugins_url( 'assets/timer-datalayer.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+        }
         $style_handle = 'email-countdown-timer-live';
         wp_enqueue_style( $style_handle, plugins_url( 'assets/live-countdown.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
         if ( is_admin() ) wp_print_styles( array( $style_handle ) );
@@ -19,7 +22,7 @@ final class Email_Countdown_Timer_Live {
         $style = '--ecd-bg:' . $config['bg'] . ';--ecd-digit:' . $config['dc'] . ';--ecd-label:' . $config['lc'] . ';';
         $labels = Email_Countdown_Timer_Config::labels( $config );
         ?>
-        <section class="ecd-live ecd-shipping" aria-label="<?php esc_attr_e( 'Shipping cutoff', 'tickloom-countdown-timers' ); ?>" data-ecd-shipping="<?php echo esc_url( $url ); ?>" style="<?php echo esc_attr( $style ); ?>">
+        <section class="ecd-live ecd-shipping" aria-label="<?php esc_attr_e( 'Shipping cutoff', 'tickloom-countdown-timers' ); ?>" data-ecd-shipping="<?php echo esc_url( $url ); ?>" style="<?php echo esc_attr( $style ); ?>"<?php if ( ! is_admin() && '1' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '0' ) ) : ?> data-ecd-layer-id="<?php echo esc_attr( $id ); ?>"<?php endif; ?>>
             <div class="ecd-shipping__messages" aria-live="polite">
                 <p data-shipping-pending><?php esc_html_e( 'Check the store’s dispatch schedule.', 'tickloom-countdown-timers' ); ?></p>
                 <p data-shipping-open hidden><?php esc_html_e( 'Order before the cutoff for dispatch today.', 'tickloom-countdown-timers' ); ?></p>
@@ -49,6 +52,9 @@ final class Email_Countdown_Timer_Live {
             return '';
         }
         wp_enqueue_script( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+        if ( ! is_admin() && '1' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '0' ) ) {
+            wp_enqueue_script( 'email-countdown-timer-datalayer', plugins_url( 'assets/timer-datalayer.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+        }
         wp_enqueue_style( 'email-countdown-timer-live', plugins_url( 'assets/live-countdown.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
         $remaining = max( 0, $deadline - time() );
         $mode = $config['schedule_mode'] ?? 'fixed';
@@ -69,7 +75,7 @@ final class Email_Countdown_Timer_Live {
         $style = '--ecd-bg:' . $config['bg'] . ';--ecd-digit:' . $config['dc'] . ';--ecd-label:' . $config['lc'] . ';';
         ob_start();
         ?>
-        <div class="ecd-live" role="group" aria-label="<?php echo esc_attr( $alt ); ?>" style="<?php echo esc_attr( $style ); ?>" data-ecd-hide-days="<?php echo esc_attr( (string) $config['hide_days'] ); ?>" data-ecd-deadline="<?php echo esc_attr( (string) $deadline ); ?>" data-ecd-end-image="<?php echo esc_url( $end_url ); ?>"
+        <div class="ecd-live" role="group" aria-label="<?php echo esc_attr( $alt ); ?>" style="<?php echo esc_attr( $style ); ?>" data-ecd-hide-days="<?php echo esc_attr( (string) $config['hide_days'] ); ?>" data-ecd-deadline="<?php echo esc_attr( (string) $deadline ); ?>" data-ecd-end-image="<?php echo esc_url( $end_url ); ?>"<?php if ( ! is_admin() && '1' === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '0' ) ) : ?> data-ecd-layer-id="<?php echo esc_attr( $id ); ?>"<?php endif; ?>
             <?php if ( $evergreen ) : ?>
                 data-ecd-duration="<?php echo esc_attr( (string) ( $config['duration_minutes'] * 60 ) ); ?>" data-ecd-storage="<?php echo esc_attr( 'tickloom-ect:' . hash( 'sha256', home_url( '/' ) . '|' . $id . '|' . $config['duration_minutes'] ) ); ?>"
             <?php elseif ( $rollover ) : ?>
