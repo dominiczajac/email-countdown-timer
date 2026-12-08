@@ -21,6 +21,21 @@ ok( count( $settings ) === count( $appearance ) && ! array_diff_key( $appearance
 $expected_appearance = array_replace( $appearance, array( 'bg' => '#fef', 'size_digit' => 27, 'size_label' => 10, 'fixed_width' => 330, 'hide_days' => 1 ) );
 ok( $settings === array_replace( $settings, $expected_appearance ), 'custom appearance uses normal bounded values and retains blank labels and bundled font' );
 ok( $options['easy_countdown_timers'] === $presets_before_timer, 'saving a preset does not save any timer' );
+// WordPress uses different default umlaut normalization in German and English.
+if ( ! function_exists( 'remove_accents' ) ) {
+    function remove_accents( $value, $locale = '' ) {
+        $locale = $locale ?: ( $GLOBALS['ecd_test_preset_locale'] ?? 'en_US' );
+        return strtr( $value, 'de_DE' === $locale ? array( 'ä' => 'ae', 'Ä' => 'Ae' ) : array( 'ä' => 'a', 'Ä' => 'A' ) );
+    }
+}
+$GLOBALS['ecd_test_preset_locale'] = 'de_DE';
+$locale_created = Email_Countdown_Timer_Presets::save( 'Käse-Sommer', $appearance );
+$locale_id = $locale_created['data']['id'] ?? '';
+$GLOBALS['ecd_test_preset_locale'] = 'en_US';
+$preset_after_locale = Email_Countdown_Timer_Presets::all()[ $locale_id ] ?? null;
+ok( 200 === $locale_created['status'] && 'Käse-Sommer' === ( $preset_after_locale['label'] ?? '' ), 'an accented preset stays visible when the WordPress locale changes' );
+ok( 409 === Email_Countdown_Timer_Presets::save( 'KÄSE-SOMMER', $appearance )['status'] && 200 === Email_Countdown_Timer_Presets::remove( $locale_id )['status'], 'accented names keep duplicate protection and remain removable after locale changes' );
+unset( $GLOBALS['ecd_test_preset_locale'] );
 $option_before_bad_preset = $options;
 ok( 409 === Email_Countdown_Timer_Presets::save( ' MY sale design ', array_replace( $appearance, array( 'bg' => '#123' ) ) )['status'] && $options === $option_before_bad_preset, 'duplicate preset name cannot replace the original' );
 foreach ( array( array( 'bg' => 'red' ), array( 'font' => '/tmp/made-up-font.ttf' ), array( 'hide_days' => '2' ), array( 'label_s' => array() ), array( 'size_digit' => '201' ) ) as $bad_change ) {

@@ -58,7 +58,8 @@ final class Email_Countdown_Timer_Presets {
     }
 
     private static function id( string $name ): string {
-        $name = function_exists( 'remove_accents' ) ? remove_accents( $name ) : $name;
+        // Persisted identifiers must not change with the current administrator's locale.
+        $name = function_exists( 'remove_accents' ) ? remove_accents( $name, 'en_US' ) : $name;
         $name = function_exists( 'mb_strtolower' ) ? mb_strtolower( $name, 'UTF-8' ) : strtolower( $name );
         return 'custom-' . substr( hash( 'sha256', $name ), 0, 24 );
     }
