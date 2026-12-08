@@ -16,6 +16,14 @@
 
     function install() {
         var roots = document.querySelectorAll('[data-ecd-layer-id]');
+        roots.forEach(function (root) {
+            var link = root.closest('a[href]');
+            if (link) link.addEventListener('click', function (event) {
+                if (event.isTrusted) push(root, 'click');
+            });
+            root.addEventListener('tickloom:timer-complete', function () { push(root, 'complete'); });
+        });
+        // Never count an unseen view if this browser cannot measure visibility.
         if (!window.IntersectionObserver) return;
         var pending = new Set();
         var observer = new IntersectionObserver(function (entries) {
@@ -29,11 +37,6 @@
         roots.forEach(function (root) {
             pending.add(root);
             observer.observe(root);
-            var link = root.closest('a[href]');
-            if (link) link.addEventListener('click', function (event) {
-                if (event.isTrusted) push(root, 'click');
-            });
-            root.addEventListener('tickloom:timer-complete', function () { push(root, 'complete'); });
         });
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) return;

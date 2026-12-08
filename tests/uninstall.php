@@ -101,6 +101,8 @@ $preset_option = 'email_countdown_timer_custom_presets';
 $presets = array( 'custom-fixture' => array( 'label' => 'My saved preset', 'settings' => array( 'label_d' => 'Dni' ) ) );
 $timers = array( 'sale' => array( 'deadline' => '2027-12-31T23:59:59', 'label_d' => 'Dni' ) );
 put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets );
+put_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '1' );
+put_option( Email_Countdown_Timer_Data_Settings::REVISION_OPTION, 0 );
 $before = $db;
 Email_Countdown_Timer_Data_Settings::register();
 expect( ! isset( $hooks['deactivate_email-countdown-timer/email-countdown-timer.php'] ), 'no destructive deactivation hook' );
@@ -154,6 +156,8 @@ $_GET = array();
 foreach ( array( false, true ) as $cache_backend ) {
     $site = 1; $db = array(); $objects = array(); $external = $cache_backend;
     put_option( $policy, '1' ); put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets );
+    put_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, '1' );
+    put_option( Email_Countdown_Timer_Data_Settings::REVISION_OPTION, 2 );
     $sentinels = array( 'cron' => array( 'wp_version_check' => 'keep' ), 'siteurl' => 'https://example.test', 'other_plugin_setting' => 'keep', '_transient_ecd_v1211_not-our-key' => 'keep', '_transient_ecd_img_not-our-key' => 'keep', '_transientXecdXimg_' . str_repeat( 'a', 32 ) => 'keep' );
     foreach ( $sentinels as $key => $value ) { put_option( $key, $value ); }
     foreach ( array( 'png', 'gif', 'webp' ) as $fmt ) {
@@ -170,6 +174,8 @@ foreach ( array( false, true ) as $cache_backend ) {
     $objects[1]['other_plugin_cache'] = 'keep';
     include __DIR__ . '/../uninstall.php';
     expect( count( $db[1] ) === count( $sentinels ), 'all owned rows removed across batches' );
+    expect( false === get_option( Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION, false )
+        && false === get_option( Email_Countdown_Timer_Data_Settings::REVISION_OPTION, false ), 'analytics settings removed on consented uninstall' );
     foreach ( $sentinels as $key => $value ) { expect( get_option( $key ) === $value, 'unrelated data survives: ' . $key ); }
     if ( $external ) { expect( array( 'other_plugin_cache' => 'keep' ) === $objects[1], 'known external keys removed without global flushing' ); }
     $before = $db; Email_Countdown_Timer_Uninstaller::run();

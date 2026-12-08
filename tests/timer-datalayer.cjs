@@ -34,4 +34,18 @@ assert.deepEqual(window.dataLayer.map(item => item.event),
     ['gtm.js', 'tickloom_timer_view', 'tickloom_timer_click', 'tickloom_timer_complete']);
 assert.deepEqual(Object.keys(window.dataLayer[1]).sort(), ['event', 'tickloom_id', 'tickloom_plugin']);
 assert.equal(window.dataLayer[1].tickloom_id, 'timer_%e6%b5%8b');
+const fallbackHandlers = {};
+const fallbackWindow = {};
+vm.runInNewContext(fs.readFileSync('assets/timer-datalayer.js', 'utf8'), {
+    window: fallbackWindow,
+    document: { readyState: 'complete', querySelectorAll: () => [{
+        getAttribute: () => 'timer-fallback',
+        closest: () => ({ addEventListener: (name, callback) => { fallbackHandlers[name] = callback; } }),
+        addEventListener: (name, callback) => { fallbackHandlers[name] = callback; },
+    }] },
+});
+fallbackHandlers.click({ isTrusted: true });
+fallbackHandlers['tickloom:timer-complete']();
+assert.deepEqual(Array.from(fallbackWindow.dataLayer, item => item.event),
+    ['tickloom_timer_click', 'tickloom_timer_complete'], 'without visibility measurement, only clicks and completions count');
 console.log('Timer dataLayer events passed.');

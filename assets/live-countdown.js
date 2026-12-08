@@ -33,7 +33,7 @@
                     if (Date.parse(data[4]) / 1000 !== Number(data[2])) return;
                     var interval = Number(data[2]) - Number(data[1]);
                     if (interval > 0 && interval <= 90000) {
-                        state = { active: data[3] === '1', cutoff: Number(data[2]), until: start + (interval - 1) * 1000, checkAt: start + 60000 };
+                        state = { active: data[3] === '1', cutoff: Number(data[2]), until: start + interval * 1000, checkAt: start + 60000 };
                         var cutoff = root.querySelector('[data-shipping-cutoff] time');
                         if (cutoff.dateTime !== data[4]) {
                             cutoff.dateTime = data[4];
@@ -53,6 +53,7 @@
             var now = performance.now();
             if (state && now >= state.until) {
                 if (state.active && activeShownCutoff === state.cutoff && completedCutoff !== state.cutoff
+                    && now - state.until <= 2000
                     && root.getAttribute('data-ecd-layer-id')) {
                     completedCutoff = state.cutoff;
                     root.dispatchEvent(new Event('tickloom:timer-complete'));
@@ -237,7 +238,8 @@
                     if (day) day.parentElement.hidden = hideDays;
                     digits.classList.toggle('ecd-live__digits--three', hideDays);
                     ended = remaining === 0;
-                    if (ended && previousRemaining > 0 && root.getAttribute('data-ecd-layer-id')) {
+                    if (ended && previousRemaining > 0 && (Date.now() + serverOffset) / 1000 - deadline <= 2
+                        && root.getAttribute('data-ecd-layer-id')) {
                         root.dispatchEvent(new Event('tickloom:timer-complete'));
                     }
                     previousRemaining = remaining;
