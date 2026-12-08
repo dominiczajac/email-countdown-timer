@@ -94,7 +94,7 @@ Deactivation preserves data. When upgrading, back up data and fonts and follow *
 
 = Does Tickloom Countdown Timers support GDPR and ePrivacy compliance? =
 
-Only website evergreen timers save a deadline in localStorage. They do not send it to the server. Mail proxies can fetch email GIFs for readers. Site owners must assess any storage consent requirement and explain relevant host, CDN and mail-proxy logs. No plugin alone ensures compliance.
+Only website evergreen timers save a deadline in localStorage. They do not send it to the server. Mail proxies can fetch email GIFs for readers. The optional data layer can feed GA4 only through your tag manager; configure analytics consent there. Site owners must assess storage consent and explain relevant host, CDN and mail-proxy logs. No plugin alone ensures compliance.
 
 == Screenshots ==
 

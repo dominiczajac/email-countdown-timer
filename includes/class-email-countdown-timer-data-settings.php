@@ -42,7 +42,7 @@ final class Email_Countdown_Timer_Data_Settings {
             return;
         }
         check_admin_referer( 'email_countdown_timer_data_settings' );
-        // Check only this field. Missing means unchecked; malformed values never enable deletion.
+        // Validate both independent settings before writing either one. Missing means unchecked.
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Strict string allowlist immediately below validates exact '0'/'1'; no escaped value can become consent.
         $raw = $_POST['delete_data_on_uninstall'] ?? '0';
         if ( ! is_string( $raw ) || ! in_array( $raw, array( '0', '1' ), true ) ) {
