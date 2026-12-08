@@ -439,7 +439,14 @@ final class Email_Countdown_Timer_Admin {
             $changed_timing = false;
             foreach ( array( 'deadline', 'tz', 'schedule_mode', 'duration_minutes' ) as $key ) {
                 if ( ! $old_coupon ) break;
-                if ( (string) ( $data[ $key ] ?? '' ) !== (string) ( $timers[ $original ][ $key ] ?? Email_Countdown_Timer_Config::TIMING_DEFAULTS[ $key ] ?? '' ) ) {
+                $submitted = (string) ( $data[ $key ] ?? '' );
+                $saved = (string) ( $timers[ $original ][ $key ] ?? ( 'tz' === $key ? 'Europe/Warsaw' : ( Email_Countdown_Timer_Config::TIMING_DEFAULTS[ $key ] ?? '' ) ) );
+                if ( 'deadline' === $key ) {
+                    // datetime-local may omit zero seconds without changing the actual deadline.
+                    $submitted = preg_replace( '/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}):00$/D', '$1', $submitted );
+                    $saved = preg_replace( '/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}):00$/D', '$1', $saved );
+                }
+                if ( $submitted !== $saved ) {
                     $changed_timing = true;
                 }
             }

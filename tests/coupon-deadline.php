@@ -26,6 +26,11 @@ $GLOBALS['test_post_types'] = [13 => 'post', 14 => 'shop_coupon'];
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
 $submit_admin($fixture + ['coupon_id' => '14']);
 ok(isset(Email_Countdown_Timer_Admin::state()['errors']['coupon_id']), 'an administrator without WooCommerce permission cannot attach a new coupon');
+$legacy = $options['easy_countdown_timers']['coupon-fixture'];
+unset($options['easy_countdown_timers']['coupon-fixture']['tz']);
+ok(str_starts_with($submit_admin(array_replace($fixture, ['coupon_id' => '12', 'deadline' => '2037-01-15T12:00', 'tz' => 'Europe/Warsaw'])), 'redirect:'),
+    'a legacy linked timer permits an unchanged deadline and default timezone while WooCommerce is inactive');
+$options['easy_countdown_timers']['coupon-fixture'] = $legacy;
 $submit_admin(array_replace($fixture, ['coupon_id' => '12', 'deadline' => '2037-01-16T12:00:00']));
 ok(isset(Email_Countdown_Timer_Admin::state()['errors']['coupon_id']), 'an administrator without WooCommerce permission cannot change linked timing while WooCommerce is inactive');
 ok($options['easy_countdown_timers']['coupon-fixture']['deadline'] === $rule['deadline'], 'a rejected inactive-WooCommerce timing change leaves the linked deadline unchanged');
