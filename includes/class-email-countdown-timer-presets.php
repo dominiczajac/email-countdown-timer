@@ -112,7 +112,8 @@ final class Email_Countdown_Timer_Presets {
             foreach ( self::FIELDS as $field ) {
                 $input[ $field ] = self::field( $field, 256 );
             }
-            $result = self::save( self::field( 'preset_name', self::MAX_NAME_BYTES ) ?? '', $input );
+            $name = self::field( 'preset_name', 256 );
+            $result = null === $name ? self::error( __( 'Enter a preset name (up to 80 bytes).', 'tickloom-countdown-timers' ), 400 ) : self::save( $name, $input );
         } elseif ( 'remove' === $operation ) {
             $result = self::remove( self::field( 'preset_id', 31 ) ?? '' );
         } else {
@@ -139,9 +140,12 @@ final class Email_Countdown_Timer_Presets {
     }
 
     public static function save( string $name, array $input ): array {
+        if ( strlen( $name ) > self::MAX_NAME_BYTES ) {
+            return self::error( __( 'The preset name exceeds 80 bytes. Enter a shorter name.', 'tickloom-countdown-timers' ), 400 );
+        }
         $name = self::name( $name );
         if ( '' === $name ) {
-            return self::error( __( 'Enter a preset name (up to 80 bytes).', 'tickloom-countdown-timers' ), 400 );
+            return self::error( __( 'Enter a preset name.', 'tickloom-countdown-timers' ), 400 );
         }
         try {
             $settings = self::appearance( $input );

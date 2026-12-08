@@ -256,7 +256,8 @@ if ( ! current_user_can( 'manage_options' ) ) {
                             data-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
                             data-action="<?php echo esc_attr( Email_Countdown_Timer_Presets::ACTION ); ?>"
                             data-nonce="<?php echo esc_attr( wp_create_nonce( Email_Countdown_Timer_Presets::ACTION ) ); ?>"
-                            data-name-required="<?php echo esc_attr__( 'Enter a preset name (up to 80 bytes).', 'tickloom-countdown-timers' ); ?>"
+                            data-name-required="<?php echo esc_attr__( 'Enter a preset name.', 'tickloom-countdown-timers' ); ?>"
+                            data-name-too-long="<?php echo esc_attr__( 'The preset name exceeds 80 bytes. Enter a shorter name.', 'tickloom-countdown-timers' ); ?>"
                             data-failed="<?php echo esc_attr__( 'The preset change could not be confirmed. Check your connection and try again.', 'tickloom-countdown-timers' ); ?>">
                             <label for="ect-preset-name"><?php esc_html_e( 'Preset name', 'tickloom-countdown-timers' ); ?></label>
                             <input id="ect-preset-name" type="text" maxlength="<?php echo esc_attr( (string) Email_Countdown_Timer_Presets::MAX_NAME_BYTES ); ?>" aria-describedby="ect-custom-preset-status">

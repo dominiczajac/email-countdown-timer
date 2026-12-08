@@ -59,10 +59,31 @@ ok( str_starts_with( $submit_admin( $quick_custom ), 'redirect:' ), 'custom pres
 $created_from_preset = $options['easy_countdown_timers']['new-from-preset'];
 ok( array_intersect_key( $created_from_preset, $settings ) === $settings, 'quick create copies exact appearance, hide-days and blank labels without overposted fields or language override' );
 ok( $quick_custom['deadline'] === $created_from_preset['deadline'] && $quick_custom['tz'] === $created_from_preset['tz'] && $quick_custom['campaign_name'] === $created_from_preset['campaign_name'] && $original === $options['easy_countdown_timers']['source-timer'] && ! isset( $created_from_preset['appearance_preset'] ), 'quick create uses its new schedule and name without linking state' );
+$before_stale_font = $options;
+$options[ $presets_key ][ $preset_id ]['settings']['font'] = 'Removed-Test-Font.ttf';
+$stale_font_quick = array_replace( $quick_custom, array( 'timer_id' => 'from-missing-preset-font', 'campaign_name' => 'New using fallback' ) );
+ok( str_starts_with( $submit_admin( $stale_font_quick ), 'redirect:' ) && '' === $options['easy_countdown_timers']['from-missing-preset-font']['font'] && '' === $options['easy_countdown_timers']['from-missing-preset-font']['label_s'], 'a missing preset font uses the bitmap fallback without changing a custom blank label' );
+$options = $before_stale_font;
 ok( 200 === Email_Countdown_Timer_Presets::remove( $preset_id )['status'] && $created_from_preset === $options['easy_countdown_timers']['new-from-preset'], 'deleting a preset leaves previously created timers intact' );
 $after_preset_removal = $options;
 $submit_admin( array_replace( $quick_custom, array( 'timer_id' => 'from-stale-preset' ) ) );
 ok( isset( Email_Countdown_Timer_Admin::state()['errors']['form'] ) && $options === $after_preset_removal && 404 === Email_Countdown_Timer_Presets::remove( $preset_id )['status'], 'a deleted selection no longer writes or removes data' );
+
+$bad_settings_name = 'Broken design';
+$bad_settings_id = 'custom-' . substr( hash( 'sha256', strtolower( $bad_settings_name ) ), 0, 24 );
+$options[ $presets_key ] = array(
+    $preset_id => array( 'label' => 'Wrong name for ID', 'settings' => $settings ),
+    $bad_settings_id => array( 'label' => $bad_settings_name, 'settings' => array_replace( $settings, array( 'hide_days' => '3' ) ) ),
+);
+ok( array() === Email_Countdown_Timer_Presets::all(), 'mismatched preset IDs and malformed settings are not offered in the editor' );
+$options[ $presets_key ] = array();
+for ( $preset_number = 1; $preset_number <= 31; ++$preset_number ) {
+    $fixture_name = 'Design ' . $preset_number;
+    $fixture_id = 'custom-' . substr( hash( 'sha256', strtolower( $fixture_name ) ), 0, 24 );
+    $options[ $presets_key ][ $fixture_id ] = array( 'label' => $fixture_name, 'settings' => $settings );
+}
+ok( 30 === count( Email_Countdown_Timer_Presets::all() ) && 409 === Email_Countdown_Timer_Presets::save( 'One more design', $appearance )['status'] && 31 === count( $options[ $presets_key ] ), 'a manually overfilled option reads at most 30 records and rejects additional writes' );
+$options = $after_preset_removal;
 
 // The standalone main suite has no Gutenberg doubles for these three functions.
 if ( ! function_exists( 'check_ajax_referer' ) ) {
@@ -85,6 +106,10 @@ if ( ! function_exists( 'check_ajax_referer' ) ) {
     $_SERVER['REQUEST_METHOD'] = 'POST'; $nonce = false;
     ok( 403 === $ajax()->http_status && $options === $after_preset_removal, 'preset AJAX rejects a missing or invalid nonce' );
     $nonce = true;
+    $_POST['preset_name'] = str_repeat( 'ä', 41 );
+    $long_result = $ajax();
+    ok( 400 === $long_result->http_status && str_contains( $long_result->payload['message'], 'exceeds 80 bytes' ) && $options === $after_preset_removal, 'a long multibyte name receives a useful byte-limit error, without a write' );
+    $_POST['preset_name'] = 'Via AJAX';
     $ajax_result = $ajax();
     ok( 200 === $ajax_result->http_status && $ajax_result->payload['preset']['settings'] === $settings && $options['easy_countdown_timers'] === $after_preset_removal['easy_countdown_timers'], 'valid preset AJAX stores only appearance without writing a timer' );
 }

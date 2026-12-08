@@ -248,10 +248,11 @@
         }
         const custom = form.querySelector('[data-ect-custom-preset-controls]');
         const savedList = form.querySelector('[data-ect-custom-preset-list]');
+        const presetKeys = ['bg', 'dc', 'lc', 'font', 'size_digit', 'size_label', 'fixed_width', 'hide_days', 'label_d', 'label_h', 'label_m', 'label_s'];
         if (custom && savedList && typeof window.fetch === 'function') {
             const url = new URL(custom.dataset.url, window.location.href);
-            if (url.origin === window.location.origin) {
-                const keys = ['bg', 'dc', 'lc', 'font', 'size_digit', 'size_label', 'fixed_width', 'hide_days', 'label_d', 'label_h', 'label_m', 'label_s'];
+            const presetFields = presetKeys.map(key => form.elements[key]);
+            if (url.origin === window.location.origin && presetFields.every(field => field && typeof field.dispatchEvent === 'function')) {
                 const name = custom.querySelector('#ect-preset-name');
                 const save = custom.querySelector('#ect-save-custom-preset');
                 const saved = savedList.querySelector('#ect-custom-preset');
@@ -294,9 +295,14 @@
                         name.focus();
                         return;
                     }
+                    if (typeof window.TextEncoder === 'function' && new window.TextEncoder().encode(value).length > name.maxLength) {
+                        show(custom.dataset.nameTooLong, status);
+                        name.focus();
+                        return;
+                    }
                     const settings = {preset_name: value};
-                    keys.forEach(key => {
-                        const field = form.elements[key];
+                    presetKeys.forEach((key, index) => {
+                        const field = presetFields[index];
                         settings[key] = field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value;
                     });
                     edit('save', settings, status, data => {
@@ -320,8 +326,8 @@
                     const option = saved.selectedOptions[0];
                     if (!option?.dataset.settings) return;
                     const settings = JSON.parse(option.dataset.settings);
-                    keys.forEach(key => {
-                        const field = form.elements[key];
+                    presetKeys.forEach((key, index) => {
+                        const field = presetFields[index];
                         if (field.type === 'checkbox') {
                             field.checked = Number(settings[key]) === 1;
                         } else if (key === 'font') {
