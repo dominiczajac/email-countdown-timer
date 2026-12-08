@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, evergreen countdown, woocommerce countdo
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.12.1
+Stable tag: 12.13.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -106,6 +106,9 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 6. See a live countdown on a WordPress page.
 
 == Changelog ==
+
+= 12.13.0 =
+* Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
 
 = 12.12.1 =
 * Clarify the dashboard description.
