@@ -165,6 +165,21 @@ if ( ! current_user_can( 'manage_options' ) ) {
                                 <?php endforeach; ?>
                             </div>
                             <p class="description" data-ect-preset-result role="status" aria-live="polite" data-applied="<?php echo esc_attr__( 'Preset applied. Review the fields and save explicitly.', 'tickloom-countdown-timers' ); ?>"></p>
+                            <div class="ect-field" data-ect-custom-preset-list hidden>
+                                <label for="ect-custom-preset"><?php esc_html_e( 'Saved preset', 'tickloom-countdown-timers' ); ?></label>
+                                <div class="ect-inline">
+                                    <select id="ect-custom-preset">
+                                        <option value=""><?php esc_html_e( 'Choose a saved preset', 'tickloom-countdown-timers' ); ?></option>
+                                        <?php foreach ( Email_Countdown_Timer_Presets::all() as $email_countdown_timer_preset_id => $email_countdown_timer_custom ) : ?>
+                                            <option value="<?php echo esc_attr( $email_countdown_timer_preset_id ); ?>" data-settings="<?php echo esc_attr( wp_json_encode( $email_countdown_timer_custom['settings'] ) ); ?>"><?php echo esc_html( $email_countdown_timer_custom['label'] ); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                    <button class="button" type="button" id="ect-apply-custom-preset" disabled><?php esc_html_e( 'Apply Preset', 'tickloom-countdown-timers' ); ?></button>
+                                    <button class="button" type="button" id="ect-remove-custom-preset" data-confirm="<?php echo esc_attr__( 'Remove this preset? Existing timers will not be changed.', 'tickloom-countdown-timers' ); ?>" disabled><?php esc_html_e( 'Remove Preset', 'tickloom-countdown-timers' ); ?></button>
+                                </div>
+                                <span class="description"><?php esc_html_e( 'Applies appearance and labels only. Save the timer separately to keep those changes.', 'tickloom-countdown-timers' ); ?></span>
+                                <p class="description" data-ect-custom-preset-list-status role="status"></p>
+                            </div>
                         </div>
                         <fieldset><legend><?php echo esc_html__( 'Colors', 'tickloom-countdown-timers' ); ?></legend><div class="ect-colors">
                         <?php foreach ( array( 'bg' => __( 'Background', 'tickloom-countdown-timers' ), 'dc' => __( 'Digits', 'tickloom-countdown-timers' ), 'lc' => __( 'Labels', 'tickloom-countdown-timers' ) ) as $email_countdown_timer_key => $email_countdown_timer_label ) : ?>
@@ -235,7 +250,22 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php else : ?><p class="description"><?php echo esc_html__( 'Activate WooCommerce to link a timer to a coupon.', 'tickloom-countdown-timers' ); ?></p><?php endif; ?>
                     </section>
                     </div>
-                    <div class="ect-save-row"><button type="submit" class="button button-primary"><?php echo esc_html( '' !== $email_countdown_timer_ui['original'] ? __( 'Save Changes', 'tickloom-countdown-timers' ) : __( 'Create Timer', 'tickloom-countdown-timers' ) ); ?></button><a class="button" href="<?php echo esc_url( Email_Countdown_Timer_Admin::url() ); ?>"><?php echo esc_html__( 'Back to Timers', 'tickloom-countdown-timers' ); ?></a></div>
+                    <div class="ect-save-row">
+                        <button type="submit" class="button button-primary"><?php echo esc_html( '' !== $email_countdown_timer_ui['original'] ? __( 'Save Changes', 'tickloom-countdown-timers' ) : __( 'Create Timer', 'tickloom-countdown-timers' ) ); ?></button>
+                        <div class="ect-inline" data-ect-custom-preset-controls hidden
+                            data-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
+                            data-action="<?php echo esc_attr( Email_Countdown_Timer_Presets::ACTION ); ?>"
+                            data-nonce="<?php echo esc_attr( wp_create_nonce( Email_Countdown_Timer_Presets::ACTION ) ); ?>"
+                            data-name-required="<?php echo esc_attr__( 'Enter a preset name.', 'tickloom-countdown-timers' ); ?>"
+                            data-name-too-long="<?php echo esc_attr__( 'The preset name exceeds 80 bytes. Enter a shorter name.', 'tickloom-countdown-timers' ); ?>"
+                            data-failed="<?php echo esc_attr__( 'The preset change could not be confirmed. Check your connection and try again.', 'tickloom-countdown-timers' ); ?>">
+                            <label for="ect-preset-name"><?php esc_html_e( 'Preset name', 'tickloom-countdown-timers' ); ?></label>
+                            <input id="ect-preset-name" type="text" maxlength="<?php echo esc_attr( (string) Email_Countdown_Timer_Presets::MAX_NAME_BYTES ); ?>" aria-describedby="ect-custom-preset-status">
+                            <button class="button" type="button" id="ect-save-custom-preset"><?php esc_html_e( 'Save as Preset', 'tickloom-countdown-timers' ); ?></button>
+                        </div>
+                        <a class="button" href="<?php echo esc_url( Email_Countdown_Timer_Admin::url() ); ?>"><?php echo esc_html__( 'Back to Timers', 'tickloom-countdown-timers' ); ?></a>
+                        <span class="description" id="ect-custom-preset-status" role="status"></span>
+                    </div>
                 </form>
                 <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
                     <details class="ect-card ect-danger"><summary><?php echo esc_html__( 'Delete Timer', 'tickloom-countdown-timers' ); ?></summary>

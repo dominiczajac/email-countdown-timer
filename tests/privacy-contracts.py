@@ -30,6 +30,10 @@ for path in js:
     if path.name == 'admin-review.js':
         code = code.replace("typeof window.fetch !== 'function'", 'missing_admin_preference_api', 1)
         code = code.replace("fetch(endpoint, {method: 'POST', credentials: 'same-origin', body: data})", 'reviewed_admin_preference()', 1)
+    if path.name == 'admin.js':
+        # Explicit admin interaction sends only appearance and labels to the same-origin, nonce-gated handler.
+        code = code.replace("typeof window.fetch === 'function'", 'named_preset_request_available()', 1)
+        code = code.replace("window.fetch(url.href, { method: 'POST', credentials: 'same-origin', redirect: 'error', body: payload })", 'reviewed_preset_save()', 1)
     for pattern in [r'\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval)\b', r'\b(?:localStorage|sessionStorage|indexedDB)\b', r'document\s*\.\s*cookie', r'navigator\s*\.\s*(?:userAgent|geolocation|hardwareConcurrency|deviceMemory)']:
         assert not re.search(pattern, code), f'New browser data/network API requires review: {path.name}'
 print(f'PASS privacy source tripwire: {len(php)} PHP and {len(js)} JavaScript runtime files')
