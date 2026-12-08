@@ -42,6 +42,7 @@ assets/live-countdown.js
 assets/live-countdown.css
 includes/class-email-countdown-timer-live.php
 includes/class-email-countdown-timer-status.php
+includes/status-troubleshooting-view.php
 assets/status.js
 
 fonts/easy-countdown-barlow-condensed-black.ttf

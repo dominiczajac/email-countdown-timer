@@ -14,6 +14,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
         <nav aria-label="<?php echo esc_attr__( 'Countdown navigation', 'tickloom-countdown-timers' ); ?>">
             <a href="<?php echo esc_url( Email_Countdown_Timer_Admin::url() ); ?>"><?php echo esc_html__( 'Timers', 'tickloom-countdown-timers' ); ?></a>
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=email-countdown-timer-data' ) ); ?>"><?php echo esc_html__( 'Data Settings', 'tickloom-countdown-timers' ); ?></a>
+            <a href="<?php echo esc_url( Email_Countdown_Timer_Status::url( true ) ); ?>"><?php esc_html_e( 'Troubleshooting', 'tickloom-countdown-timers' ); ?></a>
         </nav>
     </div>
     <?php $email_countdown_timer_messages = array( 'saved' => __( 'Timer saved.', 'tickloom-countdown-timers' ), 'deleted' => __( 'Timer deleted.', 'tickloom-countdown-timers' ), 'archived' => __( 'Timer archived. Existing website and email links still work.', 'tickloom-countdown-timers' ), 'restored' => __( 'Timer restored to the main list.', 'tickloom-countdown-timers' ) ); ?>

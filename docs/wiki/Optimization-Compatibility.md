@@ -82,6 +82,9 @@ depends on the cache integration and must be tested for the exact configuration.
 
 ## Vendor references
 
+- Cloudflare cache rule settings: https://developers.cloudflare.com/cache/how-to/cache-rules/settings/
+- Cloudflare cache response codes: https://developers.cloudflare.com/cache/concepts/cache-responses/
+
 - WP Rocket lazy-load exclusions: https://docs.wp-rocket.me/article/15-disabling-lazy-load-on-specific-images
 - WP Rocket JavaScript delay: https://docs.wp-rocket.me/article/1349-delay-javascript-execution
 - WP Rocket default cache bypass: https://docs.wp-rocket.me/article/99-pages-not-cached-or-optimizations-not-working

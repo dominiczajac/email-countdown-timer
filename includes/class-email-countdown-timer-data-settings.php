@@ -57,9 +57,11 @@ final class Email_Countdown_Timer_Data_Settings {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
         }
+        require_once __DIR__ . '/class-email-countdown-timer-status.php';
         ?>
         <div class="wrap email-countdown-admin ect-data">
             <h1><?php echo esc_html__( 'Tickloom Countdown Timers: Data Settings', 'tickloom-countdown-timers' ); ?></h1>
+            <p><a href="<?php echo esc_url( Email_Countdown_Timer_Status::url( true ) ); ?>"><?php echo esc_html__( 'Troubleshooting', 'tickloom-countdown-timers' ); ?></a></p>
             <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice controlled by an exact constant; contains no query-supplied content.
             if ( isset( $_GET['updated'] ) && '1' === $_GET['updated'] ) : ?>
                 <div class="notice notice-success"><p><?php echo esc_html__( 'Data settings saved. No timer data has been deleted.', 'tickloom-countdown-timers' ); ?></p></div>

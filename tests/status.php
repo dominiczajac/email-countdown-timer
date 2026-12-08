@@ -23,6 +23,23 @@ $decode_status = static function ( string $html ): array {
 $html = $render_status( 'GET' );
 ok( ! str_contains( $html, 'id="ect-status-report"' ) && $wpdb->names === array(), 'opening status performs no checks or lock probe' );
 ok( ! str_contains( $html, '<img' ) && str_contains( $html, 'Run local checks' ), 'GET has only an explicit action and no image request' );
+ok( str_contains( $html, 'id="ect-troubleshooting-tab"' ) && str_contains( $html, 'tab=troubleshooting' ) && ! str_contains( $html, 'id="ect-troubleshooting"' ), 'local checks link to the distinct guide tab' );
+$_GET = array( 'tab' => 'troubleshooting' );
+$guide = $render_status( 'GET' );
+foreach ( array( 'ect-troubleshooting-start', 'ect-troubleshooting-server', 'ect-troubleshooting-cache-plugins', 'ect-troubleshooting-cdn', 'ect-troubleshooting-email', 'ecd_action=render', 'ecd_action=frame', 'assets/live-countdown.js', 'DYNAMIC or BYPASS', 'Optimization-Compatibility.md#vendor-references' ) as $tip ) {
+    ok( str_contains( $guide, $tip ), 'troubleshooting guide contains the documented section or target: ' . $tip );
+}
+ok( str_contains( $guide, 'aria-current="page"' ) && ! str_contains( $guide, '<form' ) && ! str_contains( $guide, '<img' ) && ! str_contains( $guide, 'private-id-sentinel' ), 'guide is an identified static tab without a probe, campaign data, or images' );
+$nonce = false;
+ok( $render_status( 'POST', 'private-id-sentinel' ) === $guide && $wpdb->names === array() && $before === array( $options, $transients, $writes ), 'even a direct POST to the read-only guide cannot run or store checks' );
+$admin = false;
+ok( '' === $render_status( 'GET' ), 'the troubleshooting guide is scoped to the admin capability' );
+$admin = $nonce = true;
+foreach ( array( 'unexpected', array( 'troubleshooting' ) ) as $bad_tab ) {
+    $_GET = array( 'tab' => $bad_tab );
+    ok( str_contains( $render_status( 'GET' ), 'Run local checks' ), 'unsupported or malformed tab falls back to the existing diagnostics' );
+}
+$_GET = array();
 $admin = false;
 ok( $render_status( 'POST', 'private-id-sentinel' ) === '' && $wpdb->names === array(), 'capability checked before report, nonce or probes' );
 $admin = true; $nonce = false;
@@ -85,4 +102,8 @@ Email_Countdown_Timer_Status::enqueue( 'dashboard' );
 ok( $scripts === array() && $styles === array(), 'diagnostic assets absent from unrelated screens' );
 Email_Countdown_Timer_Status::enqueue( 'tickloom-timers_page_email-countdown-timer-status' );
 ok( isset( $scripts['email-countdown-timer-status'], $scripts['email-countdown-timer-admin'], $styles['email-countdown-timer-admin'] ), 'status and existing clipboard/style assets stay scoped' );
+$_GET = array( 'tab' => 'troubleshooting' );
+$scripts = $styles = array();
+Email_Countdown_Timer_Status::enqueue( 'tickloom-timers_page_email-countdown-timer-status' );
+ok( $scripts === array() && isset( $styles['email-countdown-timer-admin'] ), 'static guide needs no diagnostic or admin JavaScript' );
 echo 'STATUS DOUBLES PASS: ' . ( $checks - $start ) . " assertions\n";
