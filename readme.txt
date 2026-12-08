@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, evergreen countdown, woocommerce countdo
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 12.12.0
+Stable tag: 12.12.1
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -29,15 +29,15 @@ Type labels in any language your font supports.
 
 **Fast by design, on your own hosting**
 
-Live timers tick without per-second requests and use about 4 KiB of gzipped JS and CSS. Images reserve space to limit layout shifts. Fonts and assets are local. Core Web Vitals still depend on your theme, hosting, placement and cache.
+Live timers use about 4 KiB of gzipped JS and CSS with no per-second requests. Images reserve space to limit layout shifts. Core Web Vitals depend on your setup.
 
 **Privacy by design**
 
-Tickloom does not build visitor profiles, track opens, set tracking cookies, or send telemetry. Setup, rendering caches, and the admin review preference stay in WordPress. An evergreen deadline stays in the browser. Hosts and mail providers may keep request logs.
+Self-hosted timers and fonts. No open tracking, visitor profiling, tracking cookies or developer telemetry.
 
 **Make the rest of the offer match**
 
-Keep the deadline visible while people browse with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Open the details in context with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are free and optional.
+Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are optional.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -46,7 +46,7 @@ Keep the deadline visible while people browse with [Tickloom Notification & Prom
 1. Install and activate Tickloom Countdown Timers from **Plugins > Add New**.
 2. Open **Tickloom timers > Timers**. Use **Quick Create** for a fixed deadline or **Create Timer** for advanced schedules.
 3. Save and open **Embed Codes** for website and email options.
-4. Test the page or send a test email before launch.
+4. Test before launch.
 
 == Frequently Asked Questions ==
 
@@ -54,7 +54,7 @@ Keep the deadline visible while people browse with [Tickloom Notification & Prom
 Select a saved timer in the Tickloom block, or paste the shortcode into a builder widget that processes shortcodes. Use the generated iframe for other sites. Evergreen and shipping cutoff work only on the source WordPress site.
 
 = How do I add the timer to Mailchimp, Klaviyo or another email platform? =
-Paste Email HTML into a custom HTML block or use the public HTTPS Image URL in a block that keeps the remote URL. Shortcodes and iframes do not work in email. Send a test if your platform rewrites images.
+Paste Email HTML into an HTML block or add the public HTTPS Image URL. Shortcodes and iframes do not work in email. Test if your platform rewrites images.
 
 = Why is the GIF still, missing, or showing an older time in an inbox? =
 Animation needs Imagick, an active deadline and an available render lock. A GIF contains up to 60 one-second frames. Clients may show a still frame, block, prefetch, cache, or pause images. GIFs cannot force an inbox to reload. Keep a visible deadline, test your email, and check **Data Settings > Rendering Diagnostics** if the image fails.
@@ -84,10 +84,14 @@ Pick a preset or change fonts, colors, size and labels. Test the space your them
 Add a licensed static TTF/OTF under `tickloom-countdown-timers/fonts/` in WordPress uploads. FreeType is required. Font files may be public on your host. See **Data Settings > Font File Access** for access rules.
 
 = What are the hosting requirements? =
-Use WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick enables GIF animation. Live website text works without Imagick. Test host capacity before large sends.
+Use WordPress 6.4+, PHP 8.1+ and GD. FreeType enables fonts and Imagick enables GIF animation. Live website text works without Imagick. Test before large sends.
 
 = Will I lose my timers if I deactivate or upgrade? =
 Deactivation preserves data. When upgrading, back up data and fonts and follow **Data Settings**. Uninstall cleanup is opt-in. Media and manually added or replaced fonts are retained.
+
+= Does Tickloom Countdown Timers support GDPR and ePrivacy compliance? =
+
+Only website evergreen timers save a deadline in localStorage. They do not send it to the server. Mail proxies can fetch email GIFs for readers. Site owners must assess any storage consent requirement and explain relevant host, CDN and mail-proxy logs. No plugin alone ensures compliance.
 
 == Screenshots ==
 
@@ -99,6 +103,9 @@ Deactivation preserves data. When upgrading, back up data and fonts and follow *
 6. See a live countdown on a WordPress page.
 
 == Changelog ==
+
+= 12.12.1 =
+* Clarify the dashboard description.
 
 = 12.12.0 =
 * Save and reuse named appearance and label presets in the editor and Quick Create.

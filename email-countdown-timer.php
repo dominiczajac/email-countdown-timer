@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Tickloom Countdown Timers
- * Description: Create one countdown in WordPress and use it in emails and on websites. No external account required.
- * Version: 12.12.0
+ * Description: Give your offers a clear deadline. Add live countdowns to WordPress and animated countdowns to email, all served from your own site.
+ * Version: 12.12.1
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Dominic Zajac
@@ -35,7 +35,7 @@ if (Email_Countdown_Timer_Config::public_action() !== '' && !defined('DONOTCACHE
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard cache-plugin interoperability flag, not a plugin-owned global.
     define('DONOTCACHEPAGE', true);
 }
-define('EMAIL_COUNTDOWN_TIMER_VERSION', '12.12.0');
+define('EMAIL_COUNTDOWN_TIMER_VERSION', '12.12.1');
 define('EMAIL_COUNTDOWN_TIMER_FILE', __FILE__);
 define('EMAIL_COUNTDOWN_TIMER_DIR', __DIR__.'/');
 require_once __DIR__.'/includes/class-email-countdown-timer-fonts.php';
