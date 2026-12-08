@@ -31,9 +31,13 @@ Type labels in any language your font supports.
 
 Live timers use about 4 KiB of gzipped JS and CSS with no per-second requests. Images reserve space to limit layout shifts. Core Web Vitals depend on your setup.
 
+**Privacy by design**
+
+Self-hosted timers and fonts. No open tracking, visitor profiling, tracking cookies or developer telemetry.
+
 **Make the rest of the offer match**
 
-Keep the deadline visible while people browse with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Open the details in context with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are free and optional.
+Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are free and optional.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -42,7 +46,7 @@ Keep the deadline visible while people browse with [Tickloom Notification & Prom
 1. Install and activate Tickloom Countdown Timers from **Plugins > Add New**.
 2. Open **Tickloom timers > Timers**. Use **Quick Create** for a fixed deadline or **Create Timer** for advanced schedules.
 3. Save and open **Embed Codes** for website and email options.
-4. Test the page or send a test email before launch.
+4. Test before launch.
 
 == Frequently Asked Questions ==
 
@@ -50,7 +54,7 @@ Keep the deadline visible while people browse with [Tickloom Notification & Prom
 Select a saved timer in the Tickloom block, or paste the shortcode into a builder widget that processes shortcodes. Use the generated iframe for other sites. Evergreen and shipping cutoff work only on the source WordPress site.
 
 = How do I add the timer to Mailchimp, Klaviyo or another email platform? =
-Paste Email HTML into a custom HTML block or use the public HTTPS Image URL in a block that keeps the remote URL. Shortcodes and iframes do not work in email. Send a test if your platform rewrites images.
+Paste Email HTML into an HTML block or add the public HTTPS Image URL. Shortcodes and iframes do not work in email. Test if your platform rewrites images.
 
 = Why is the GIF still, missing, or showing an older time in an inbox? =
 Animation needs Imagick, an active deadline and an available render lock. A GIF contains up to 60 one-second frames. Clients may show a still frame, block, prefetch, cache, or pause images. GIFs cannot force an inbox to reload. Keep a visible deadline, test your email, and check **Data Settings > Rendering Diagnostics** if the image fails.
@@ -87,7 +91,7 @@ Deactivation preserves data. When upgrading, back up data and fonts and follow *
 
 = Does Tickloom Countdown Timers support GDPR and ePrivacy compliance? =
 
-Tickloom serves timers from your site. No open tracking, tracking cookies or developer telemetry. Website evergreen timers save a deadline in the browser. Use a fixed or shared schedule to avoid that storage. Check whether it requires consent, and explain hosting, CDN and mail-proxy logs. No plugin alone ensures compliance.
+Only website evergreen timers save a deadline in localStorage. They do not send it to the server. Mail proxies can fetch email GIFs for readers. Site owners must assess any storage consent requirement and explain relevant host, CDN and mail-proxy logs. No plugin alone ensures compliance.
 
 == Screenshots ==
 
