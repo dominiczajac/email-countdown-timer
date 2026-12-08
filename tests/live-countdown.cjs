@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const code = fs.readFileSync('assets/live-countdown.js', 'utf8');
 let checks = 0;
 function check(value, name) { assert.ok(value, name); checks++; }
-function harness({ remaining = 90061, reduced = false, loading = false, end = '', count = 1, rawDeadline, hideDays = false, schedule = '', header = '', duration = 0, storage = new Map() } = {}) {
+function harness({ remaining = 90061, reduced = false, loading = false, end = '', count = 1, rawDeadline, hideDays = false, schedule = '', header = '', duration = 0, storage = new Map(), layerId = '' } = {}) {
     let now = 2000000000000, next = 0;
     const events = {}, mediaEvents = {}, timers = new Map(), images = [], requests = [];
     const roots = Array.from({ length: count }, () => {
@@ -16,8 +16,9 @@ function harness({ remaining = 90061, reduced = false, loading = false, end = ''
         const cachedControl = { removed: false, remove() { this.removed = true; } };
         const stage = { children: [], appendChild(image) { this.children.push(image); } };
         const time = {}, localDeadline = { hidden: true, querySelector: () => time }, note = { hidden: false };
-        return { values, digits, cachedControl, stage, time, localDeadline, note,
-            getAttribute(name) { return { 'data-ecd-deadline': rawDeadline === undefined ? String(now / 1000 + remaining) : rawDeadline, 'data-ecd-hide-days': hideDays ? '1' : '0', 'data-ecd-end-image': end, 'data-ecd-schedule-url': schedule, 'data-ecd-duration': String(duration), 'data-ecd-storage': 'tickloom-ect:test', 'aria-label': 'Saved alt' }[name]; },
+        return { values, digits, cachedControl, stage, time, localDeadline, note, completed: [],
+            getAttribute(name) { return { 'data-ecd-deadline': rawDeadline === undefined ? String(now / 1000 + remaining) : rawDeadline, 'data-ecd-hide-days': hideDays ? '1' : '0', 'data-ecd-end-image': end, 'data-ecd-schedule-url': schedule, 'data-ecd-duration': String(duration), 'data-ecd-storage': 'tickloom-ect:test', 'data-ecd-layer-id': layerId, 'aria-label': 'Saved alt' }[name]; },
+            dispatchEvent(event) { this.completed.push(event.type); },
             querySelector(selector) { return { '.ecd-live__digits': digits, '.ecd-live__controls': cachedControl, '.ecd-live__stage': stage, '[data-ecd-local-deadline]': localDeadline, '[data-ecd-start-note]': note }[selector]; }
         };
     });
@@ -31,7 +32,7 @@ function harness({ remaining = 90061, reduced = false, loading = false, end = ''
     const context = vm.createContext({ window, document, URL, location: { origin: 'https://example.test' },
         localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
         fetch: async (url, options) => { requests.push([url, options]); return { headers: new Headers({ 'X-Email-Countdown-Schedule': header }) }; },
-        Date: Clock, setTimeout(fn, delay) { const id = ++next; timers.set(id, { fn, delay }); return id; }, clearTimeout(id) { timers.delete(id); } });
+        Date: Clock, Event: class { constructor(type) { this.type = type; } }, setTimeout(fn, delay) { const id = ++next; timers.set(id, { fn, delay }); return id; }, clearTimeout(id) { timers.delete(id); } });
     const execute = () => vm.runInContext(code, context);
     execute();
     return { roots, timers, images, events, document, execute, requests,
@@ -69,6 +70,11 @@ const expiry = harness({ remaining: 2, end: '/?ecd_action=render&ecd=example&mod
 check(expiry.images.length === 0, 'no image request before expiry');
 expiry.advance(3000);
 check(expiry.images.length === 1 && expiry.timers.size === 0, 'expiry stops ticking and requests the static end image once');
+const trackedExpiry = harness({ remaining: 2, layerId: 'timer-fixture' });
+trackedExpiry.advance(3000);
+trackedExpiry.visibility('hidden'); trackedExpiry.visibility('visible');
+check(trackedExpiry.roots[0].completed.length === 1 && trackedExpiry.roots[0].completed[0] === 'tickloom:timer-complete',
+    'opted-in live timers dispatch completion once when crossing their deadline');
 check(Object.values(expiry.roots[0].values).every(v => v.textContent === '00'), 'expired values never become negative');
 expiry.visibility('hidden'); expiry.visibility('visible'); expiry.execute();
 check(expiry.images.length === 1, 'expiry and visibility cannot repeat the end-image request');

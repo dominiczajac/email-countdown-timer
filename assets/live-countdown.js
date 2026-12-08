@@ -17,6 +17,7 @@
         try { url = new URL(root.dataset.ecdShipping, location.href); } catch (error) { return; }
         if (url.origin !== location.origin) return;
         var state = null, timer = null, inFlight = false, retryAt = 0;
+        var activeShownCutoff = 0, completedCutoff = 0;
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
         function refresh() {
             if (inFlight || performance.now() < retryAt) return;
@@ -32,7 +33,7 @@
                     if (Date.parse(data[4]) / 1000 !== Number(data[2])) return;
                     var interval = Number(data[2]) - Number(data[1]);
                     if (interval > 0 && interval <= 90000) {
-                        state = { active: data[3] === '1', until: start + (interval - 1) * 1000, checkAt: start + 60000 };
+                        state = { active: data[3] === '1', cutoff: Number(data[2]), until: start + (interval - 1) * 1000, checkAt: start + 60000 };
                         var cutoff = root.querySelector('[data-shipping-cutoff] time');
                         if (cutoff.dateTime !== data[4]) {
                             cutoff.dateTime = data[4];
@@ -50,9 +51,17 @@
             clearTimeout(timer);
             if (document.hidden) return;
             var now = performance.now();
-            if (state && now >= state.until) state = null;
+            if (state && now >= state.until) {
+                if (state.active && activeShownCutoff === state.cutoff && completedCutoff !== state.cutoff
+                    && root.getAttribute('data-ecd-layer-id')) {
+                    completedCutoff = state.cutoff;
+                    root.dispatchEvent(new Event('tickloom:timer-complete'));
+                }
+                state = null;
+            }
             if (!state || now >= state.checkAt) refresh();
             var active = !!(state && state.active);
+            if (active) activeShownCutoff = state.cutoff;
             root.toggleAttribute('data-shipping-active', active);
             root.querySelector('[data-shipping-pending]').hidden = !!state;
             root.querySelector('[data-shipping-open]').hidden = !active;
@@ -228,7 +237,7 @@
                     if (day) day.parentElement.hidden = hideDays;
                     digits.classList.toggle('ecd-live__digits--three', hideDays);
                     ended = remaining === 0;
-                    if (ended && previousRemaining > 0 && root.hasAttribute('data-ecd-layer-id')) {
+                    if (ended && previousRemaining > 0 && root.getAttribute('data-ecd-layer-id')) {
                         root.dispatchEvent(new Event('tickloom:timer-complete'));
                     }
                     previousRemaining = remaining;
