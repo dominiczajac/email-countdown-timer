@@ -12,15 +12,27 @@ function harness({ ok = true, status = 200, mime = 'image/png', width = 300, net
     const report = { value: JSON.stringify({ format: 1, checks: [{ status: 'pass' }], image_test: { status: 'not_run', code: 'not_run', http_status: null } }) };
     const result = { textContent: '' };
     const image = { hidden: true, naturalWidth: width, removeAttribute(name) { if (name === 'src') delete this.source; }, set src(value) { this.source = value; if (!decodeHang) queueMicrotask(() => decodeError ? this.onerror(new Error('private decode details')) : this.onload()); } };
-    const root = { dataset: {}, querySelector: selector => ({ button, img: image, '[data-ect-image-result]': result })[selector] };
+    const root = { dataset: {}, hasAttribute: () => false,
+        querySelector: selector => ({ 'button[data-ect-image-url]': button, img: image, '[data-ect-image-result]': result })[selector] };
     class TestURL extends URL { static createObjectURL() { return 'blob:synthetic-result'; } static revokeObjectURL(value) { revoked.push(value); } }
-    const context = vm.createContext({ URL: TestURL, AbortController, Promise, Date, document: { baseURI: 'https://example.test/', querySelector: () => root, getElementById: () => report },
+    const context = vm.createContext({ URL: TestURL, AbortController, Blob, Promise, Date, document: { baseURI: 'https://example.test/', querySelectorAll: () => [root], getElementById: () => report },
         setTimeout(fn, delay) { check(delay === 15000, 'test has a bounded 15-second deadline'); const id = timeouts.size + 1; timeouts.set(id, fn); return id; }, clearTimeout(id) { timeouts.delete(id); },
         window: { fetch: async (url, options) => {
             requests.push({ url, options });
             if (hang) return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(new Error('private timeout details'))));
             if (network) throw new Error('private network error with host/path');
-            return { ok, status, headers: { get: () => mime }, blob: async () => { blobs++; if (blobHang) return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(new Error('private body details')))); return {}; } };
+            const stream = new ReadableStream({
+                start(controller) {
+                    if (blobHang) {
+                        options.signal.addEventListener('abort', () => controller.error(new Error('private body details')));
+                    } else {
+                        controller.enqueue(new Uint8Array([0]));
+                        controller.close();
+                    }
+                },
+            });
+            return { ok, status, headers: new Headers({ 'Content-Type': mime }),
+                body: { getReader() { blobs++; return stream.getReader(); } } };
         } }
     });
     const execute = () => vm.runInContext(code, context); execute();
