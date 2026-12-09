@@ -40,6 +40,12 @@ foreach (glob($root.'/assets/*.js') as $file) {
         $offset = strpos($code, $call);
         if (false !== $offset) $code = substr_replace($code, 'return reviewed_admin_image_test();', $offset, strlen($call));
     }
+    if (basename($file) === 'woo-sale.js') {
+        // The configured same-origin product route returns public dates only, with no cookies.
+        $call = "fetch(url, { credentials: 'omit', cache: 'no-store', redirect: 'error',";
+        $offset = strpos($code, $call);
+        if (false !== $offset) $code = substr_replace($code, 'reviewed_public_sale_request(', $offset, strlen($call));
+    }
     if (basename($file) === 'live-countdown.js') {
         // Evergreen stores one numeric, per-timer deadline. A recurring timer's
         // explicit same-origin lookup omits credentials and does not send the deadline.
