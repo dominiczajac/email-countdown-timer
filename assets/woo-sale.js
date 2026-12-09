@@ -8,7 +8,7 @@
     const time = root.querySelector('time');
     const units = [...root.querySelectorAll('[data-sale-unit]')];
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let deadline = 0, displayed = 0, nextCheck = 0, timer, loading = false;
+    let deadline = 0, displayed = 0, nextCheck = 0, timer, loading = false, failures = 0;
 
     function tick() {
         clearTimeout(timer);
@@ -46,6 +46,7 @@
             if (!response.ok) throw new Error();
             const state = await response.json();
             if (![state.now, state.end, state.start].every(Number.isSafeInteger) || state.now <= 0) throw new Error();
+            failures = 0;
             const active = state.end > state.now;
             deadline = active ? at + state.end - state.now : 0;
             nextCheck = active ? Math.min(at + 60000, deadline)
@@ -57,13 +58,18 @@
             }
         } catch {
             deadline = 0;
+            if (++failures <= 4) nextCheck = performance.now() + 2000 * 2 ** (failures - 1);
         } finally {
             loading = false;
             clearTimeout(timeout);
             tick();
         }
     }
-    document.addEventListener('visibilitychange', () => { tick(); refresh(); });
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) failures = 0;
+        tick();
+        refresh();
+    });
     motion.addEventListener('change', () => { displayed = 0; tick(); });
     refresh();
 })();
