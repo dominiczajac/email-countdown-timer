@@ -68,6 +68,8 @@ Email_Countdown_Timer_Data_Settings::register();
 
 require_once __DIR__.'/includes/class-email-countdown-timer-status.php';
 Email_Countdown_Timer_Status::register();
+require_once __DIR__.'/includes/class-email-countdown-timer-campaign.php';
+Email_Countdown_Timer_Campaign::register();
 
 add_action( 'plugins_loaded', static function (): void {
     if ( class_exists( 'WooCommerce' ) ) {
