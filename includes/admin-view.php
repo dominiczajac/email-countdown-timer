@@ -329,6 +329,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                             <label for="ect-embed-code"><?php echo esc_html__( 'Image URL', 'tickloom-countdown-timers' ); ?></label><textarea id="ect-embed-code" rows="4" readonly spellcheck="false"><?php echo esc_textarea( $email_countdown_timer_image_url ); ?></textarea>
                             <button type="button" class="button" data-ect-copy="ect-embed-code" hidden data-success="<?php echo esc_attr__( 'Copied to clipboard.', 'tickloom-countdown-timers' ); ?>" data-fallback="<?php echo esc_attr__( 'Copy was unavailable. The code is selected; use your keyboard or device copy command.', 'tickloom-countdown-timers' ); ?>"><?php echo esc_html__( 'Copy image URL', 'tickloom-countdown-timers' ); ?></button><p id="ect-embed-code-result" class="description"></p>
                             <p class="description"><?php echo esc_html__( 'Email GIFs play for 60 seconds; an already downloaded image cannot refresh itself. Clients may cache, prefetch or block images. Always include the absolute deadline as visible text, and send a test email.', 'tickloom-countdown-timers' ); ?></p>
+                            <?php require __DIR__ . '/email-preflight-view.php'; ?>
                         </section>
                         <?php endif; ?>
                     <?php else : ?><p><?php echo esc_html__( 'Embed codes are available after the first successful save.', 'tickloom-countdown-timers' ); ?></p><?php endif; ?>
