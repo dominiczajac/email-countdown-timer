@@ -41,7 +41,9 @@ blocks/timer/block.json
 includes/class-email-countdown-timer-block.php
 assets/live-countdown.js
 assets/live-countdown.css
+assets/woo-sale.js
 includes/class-email-countdown-timer-live.php
+includes/class-email-countdown-timer-woo-sale.php
 includes/class-email-countdown-timer-status.php
 includes/status-troubleshooting-view.php
 assets/status.js

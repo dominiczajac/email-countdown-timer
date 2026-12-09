@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tickloom Countdown Timers
  * Description: Give your offers a clear deadline. Add live countdowns to WordPress and animated countdowns to email, all served from your own site.
- * Version: 12.13.0
+ * Version: 12.14.0
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Author: Dominic Zajac
@@ -35,7 +35,7 @@ if (Email_Countdown_Timer_Config::public_action() !== '' && !defined('DONOTCACHE
     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard cache-plugin interoperability flag, not a plugin-owned global.
     define('DONOTCACHEPAGE', true);
 }
-define('EMAIL_COUNTDOWN_TIMER_VERSION', '12.13.0');
+define('EMAIL_COUNTDOWN_TIMER_VERSION', '12.14.0');
 define('EMAIL_COUNTDOWN_TIMER_FILE', __FILE__);
 define('EMAIL_COUNTDOWN_TIMER_DIR', __DIR__.'/');
 require_once __DIR__.'/includes/class-email-countdown-timer-fonts.php';
@@ -68,6 +68,13 @@ Email_Countdown_Timer_Data_Settings::register();
 
 require_once __DIR__.'/includes/class-email-countdown-timer-status.php';
 Email_Countdown_Timer_Status::register();
+
+add_action( 'plugins_loaded', static function (): void {
+    if ( class_exists( 'WooCommerce' ) ) {
+        require_once __DIR__ . '/includes/class-email-countdown-timer-woo-sale.php';
+        Email_Countdown_Timer_Woo_Sale::register();
+    }
+} );
 
 require_once __DIR__.'/includes/class-email-countdown-timer-frame.php';
 add_action('init', array(Email_Countdown_Timer_Frame::class, 'listen'));
