@@ -119,6 +119,7 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 = 12.14.0 =
 * Show an automatic countdown beside the price during scheduled WooCommerce sales for opted-in simple products.
 * Check the email image and cache headers before sending, with copyable Sendy test HTML.
+* Create paused companion drafts that share one fixed Countdown deadline.
 
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.

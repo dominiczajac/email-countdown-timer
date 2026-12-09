@@ -269,6 +269,9 @@ if ( ! current_user_can( 'manage_options' ) ) {
                     </div>
                 </form>
                 <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
+                    <?php Email_Countdown_Timer_Campaign::fields( $email_countdown_timer_ui['original'], $email_countdown_timer_ui['saved'] ); ?>
+                <?php endif; ?>
+                <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
                     <details class="ect-card ect-danger"><summary><?php echo esc_html__( 'Delete Timer', 'tickloom-countdown-timers' ); ?></summary>
                         <form method="post" action="<?php echo esc_url( Email_Countdown_Timer_Admin::url( array( 'edit' => $email_countdown_timer_ui['original'] ) ) ); ?>" id="ect-delete">
                             <input type="hidden" name="ecd_action" value="email_countdown_timer_delete"><input type="hidden" name="timer_id" value="<?php echo esc_attr( $email_countdown_timer_ui['original'] ); ?>"><?php wp_nonce_field( 'email_countdown_timer_admin' ); ?>

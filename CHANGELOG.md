@@ -4,6 +4,7 @@
 
 - Let the standard WooCommerce single product template and Product Price block display a countdown from the opted-in simple product’s native sale dates. Clear product HTML once after opting in and keep `/wp-json/tickloom-countdown-timers/v1/sale/` (or its `rest_route` equivalent) uncached. Open pages recheck within about a minute and hide at the last confirmed deadline.
 - Check the saved email image and cache headers in the timer editor. The Sendy example includes a linked image and the saved deadline as text.
+- From a saved fixed timer, create a paused Promo Bars draft and optionally a linked Popups draft. Edit and activate the companion drafts separately. They read the original timer instead of storing a copy of the deadline.
 
 ## 12.13.0
 
