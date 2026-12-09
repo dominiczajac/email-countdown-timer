@@ -18,7 +18,7 @@ for path in js:
         code = code.replace('return window.fetch(config.url, {', 'return reviewed_editor_request(config.url, {', 1)
     if path.name == 'status.js':
         # Explicit administrator image test of the existing public route, no cookies.
-        code = code.replace("return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });", 'return reviewed_admin_image_test();', 1)
+        code = code.replace("return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal });", 'return reviewed_admin_image_test();', 1)
     if path.name == 'woo-sale.js':
         # Opted-in product page, same-origin and anonymous lookups of sale dates only.
         code = code.replace("fetch(url, { credentials: 'omit', cache: 'no-store', redirect: 'error',", 'reviewed_public_sale_request(', 1)

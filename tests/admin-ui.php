@@ -159,7 +159,7 @@ $styles = $scripts = array();
 Email_Countdown_Timer_Admin::enqueue( 'dashboard' );
 ok( empty( $styles ) && empty( $scripts ), 'admin assets not enqueued on unrelated screens' );
 Email_Countdown_Timer_Admin::enqueue( 'toplevel_page_tickloom-timers' );
-ok( count( $styles ) === 1 && count( $scripts ) === 1, 'only one custom stylesheet and script' );
+ok( count( $styles ) === 1 && count( $scripts ) === 2 && isset( $scripts['email-countdown-timer-status'] ), 'saved email timer editor loads the explicit image diagnostic' );
 $styles = $scripts = array();
 unset( $dashboard_widget );
 $snapshot_dashboard = $options;
