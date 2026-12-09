@@ -36,7 +36,7 @@ foreach (glob($root.'/assets/*.js') as $file) {
     }
     if (basename($file) === 'status.js') {
         // Explicit administrator image test; fixed public route, omitted credentials.
-        $call = "return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });";
+        $call = "return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal });";
         $offset = strpos($code, $call);
         if (false !== $offset) $code = substr_replace($code, 'return reviewed_admin_image_test();', $offset, strlen($call));
     }

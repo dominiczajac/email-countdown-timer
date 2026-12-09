@@ -65,6 +65,9 @@ Select a saved timer in the Tickloom block, or paste the shortcode into a builde
 = How do I add the timer to Mailchimp, Klaviyo or another email platform? =
 Paste Email HTML into an HTML block or add the public HTTPS Image URL. Shortcodes and iframes do not work in email. Test if your platform rewrites images.
 
+= How do I check an email timer before sending through Sendy? =
+Open **Embed Codes → Email → Check email timer before sending**. Run the anonymous image check, review the cache headers, then copy the linked Sendy HTML with a visible deadline. Send it to your own test list to check Gmail, Outlook and Apple Mail.
+
 = Why is the GIF still, missing, or showing an older time in an inbox? =
 Animation needs Imagick, an active deadline and an available render lock. A GIF contains up to 60 one-second frames. Clients may show a still frame, block, prefetch, cache, or pause images. GIFs cannot force an inbox to reload. Keep a visible deadline, test your email, and check **Data Settings > Rendering Diagnostics** if the image fails.
 
@@ -115,6 +118,7 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 
 = 12.14.0 =
 * Show an automatic countdown beside the price during scheduled WooCommerce sales for opted-in simple products.
+* Check the email image and cache headers before sending, with copyable Sendy test HTML.
 
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
