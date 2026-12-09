@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Email_Countdown_Timer_Campaign {
     private const ACTION = 'tickloom_create_campaign_drafts';
+    private const NAME_LIMIT = 160;
     private const BARS = '\\Tickloom\\PromoBars\\Shared_Campaign';
     private const POPUPS = '\\Tickloom\\Popups\\Shared_Campaign';
 
@@ -33,6 +34,15 @@ final class Email_Countdown_Timer_Campaign {
         return is_callable( array( $companion, 'can_create' ) ) && $companion::can_create();
     }
 
+    private static function fit_name( string $name ): string {
+        $name = substr( $name, 0, self::NAME_LIMIT );
+        // A byte boundary can fall inside the last UTF-8 character.
+        while ( '' !== $name && ! preg_match( '//u', $name ) ) {
+            $name = substr( $name, 0, -1 );
+        }
+        return $name;
+    }
+
     public static function fields( string $id, array $saved ): void {
         if ( ! current_user_can( 'manage_options' ) ) {
             return;
@@ -55,7 +65,7 @@ final class Email_Countdown_Timer_Campaign {
                     <input type="hidden" name="timer_id" value="<?php echo esc_attr( $id ); ?>">
                     <?php wp_nonce_field( self::ACTION . '_' . $id ); ?>
                     <p><label for="ect-shared-name"><?php esc_html_e( 'Name for the new drafts', 'tickloom-countdown-timers' ); ?></label>
-                        <input type="text" class="widefat" name="draft_name" id="ect-shared-name" maxlength="160" value="<?php echo esc_attr( wp_html_excerpt( Email_Countdown_Timer_Admin::display_name( $saved, $id ), 120 ) ); ?>"></p>
+                        <input type="text" class="widefat" name="draft_name" id="ect-shared-name" maxlength="<?php echo esc_attr( (string) self::NAME_LIMIT ); ?>" value="<?php echo esc_attr( self::fit_name( Email_Countdown_Timer_Admin::display_name( $saved, $id ) ) ); ?>"></p>
                     <?php if ( $popups ) : ?>
                         <p><label for="ect-shared-popup"><?php esc_html_e( 'Linked popup', 'tickloom-countdown-timers' ); ?></label>
                             <select class="widefat" id="ect-shared-popup" name="linked_popup">
@@ -102,7 +112,7 @@ final class Email_Countdown_Timer_Campaign {
         check_admin_referer( self::ACTION . '_' . $id );
         $name = isset( $_POST['draft_name'] ) && is_string( $_POST['draft_name'] ) ? sanitize_text_field( wp_unslash( $_POST['draft_name'] ) ) : '';
         $choice = isset( $_POST['linked_popup'] ) && is_string( $_POST['linked_popup'] ) ? sanitize_text_field( wp_unslash( $_POST['linked_popup'] ) ) : '0';
-        if ( self::deadline( $id ) <= time() || strlen( $name ) > 160 || ! preg_match( '/^(?:0|new|[1-9][0-9]{0,15})$/D', $choice )
+        if ( self::deadline( $id ) <= time() || strlen( $name ) > self::NAME_LIMIT || ! preg_match( '/^(?:0|new|[1-9][0-9]{0,15})$/D', $choice )
             || ( '0' !== $choice && ! self::connected( self::POPUPS ) ) ) {
             wp_die( esc_html__( 'The timer or popup is unavailable, or the draft name is too long. Reload the timer and try again.', 'tickloom-countdown-timers' ), '', array( 'response' => 422, 'back_link' => true ) );
         }
