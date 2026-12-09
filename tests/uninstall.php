@@ -34,6 +34,10 @@ function delete_transient( $key ) {
     delete_option( '_transient_' . $key ); delete_option( '_transient_timeout_' . $key ); return true;
 }
 function delete_metadata( $type, $object, $key, $value, $all ) {
+    if ( 'post' === $type ) {
+        expect( 0 === $object && $all && '_tickloom_sale_countdown' === $key, 'delete only the Tickloom sale flag on opted-in uninstall' );
+        return true;
+    }
     expect( 'user' === $type && 0 === $object && $all && $GLOBALS['wpdb']->get_blog_prefix() . 'tickloom_ect_review_prompt' === $key, 'delete only the site review preference on opted-in uninstall' );
     unset( $GLOBALS['review_preferences'][$GLOBALS['site']] );
     return true;

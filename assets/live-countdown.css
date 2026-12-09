@@ -53,6 +53,9 @@
 }
 .ecd-live .ecd-live__deadline, .ecd-live .ecd-live__help { margin: .5rem 0; font-size: .875rem; overflow-wrap: anywhere; }
 .ecd-live__controls { display: none !important; }
+.ecd-woo-sale { width: 22rem; padding: 0; margin-block: .75rem; }
+.ecd-woo-sale[hidden] { display: none !important; }
+.ecd-woo-sale .ecd-live__number { font-size: clamp(.85rem, 7cqi, 1.65rem); }
 .ecd-live [hidden] { display: none !important; }
 
 /* Constrained block themes may set their own max-width on direct content children. */

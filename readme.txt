@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, ev
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 12.13.0
+Stable tag: 12.14.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,6 +49,12 @@ Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.
 4. Test before launch.
 
 == Frequently Asked Questions ==
+
+= Can I show when a WooCommerce sale ends? =
+
+On a simple product, set the sale price and schedule in Product data → General, then select **Show Tickloom sale countdown**. The timer appears near the price while the scheduled sale is active. It reads WooCommerce’s dates and does not change prices or create a separate schedule. The automatic placement is for single product pages that use the standard WooCommerce template or Product Price block. It does not appear on product archives or for variations.
+
+If you enable the setting for the first time, clear that product page’s HTML cache so visitors get the timer markup. Changes to the native sale dates are read from the live `/wp-json/tickloom-countdown-timers/v1/sale/` endpoint (including its equivalent `rest_route` URL) when the page loads and within about a minute while the countdown is visible. Exclude that endpoint from caching. The timer hides at the current known end without waiting for the cache to expire.
 
 = How do I send timer events to GA4? =
 Open **Data Settings**, enable the optional data layer, and clear affected page caches. The website pushes `tickloom_timer_view`, `tickloom_timer_click` (when a timer is linked) and `tickloom_timer_complete` (for live website timers) with `tickloom_plugin` and `tickloom_id`. In Google Tag Manager, create Custom Event triggers with these exact names, add Data Layer Variables for those two fields, then map them to GA4 event parameters. Configure analytics consent in GTM before firing GA4. Tickloom does not load Google Analytics or send events to Google itself. Email GIFs cannot run JavaScript, so they cannot push data layer events.
@@ -107,6 +113,9 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 
 == Changelog ==
 
+= 12.14.0 =
+* Show an automatic countdown beside the price during scheduled WooCommerce sales for opted-in simple products.
+
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
 * Keep shipping cutoff visible through its deadline and avoid late completion events after hidden tabs resume.
@@ -132,57 +141,7 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 = 12.10.0 =
 * Add evergreen, recurring, date-list and planned-send timers, plus WooCommerce coupon expiry.
 
-= 12.9.10 =
-* Clarify the accepted HEX color formats.
-
-= 12.9.9 =
-* Pair color pickers with editable HEX values.
-
-= 12.9.8 =
-* Vertically center timers with empty labels.
-
-= 12.9.7 =
-* Fix overflow in compact iframe embeds.
-
-= 12.9.6 =
-* Keep promo bar digits updating with reduced motion.
-
-= 12.9.5 =
-* Support transparent timer embeds in Tickloom Notification & Promo Bars.
-
-= 12.9.4 =
-* Shorten the WordPress admin menu labels to Tickloom timers and Timers.
-
-= 12.9.3 =
-* Remove playback buttons from live blocks, embedded timers and editor previews.
-
-= 12.9.2 =
-* Validate HTTP request fields at entry and use Tickloom-prefixed names for new shortcodes and timer administration links.
-* Keep the legacy shortcode and existing timer, image, and block references compatible.
-
-= 12.8.0 =
-* Add locally ticking raster previews and a sandboxed external website iframe.
-* Preserve saved fonts without font downloads or per-second server requests.
-* Keep editor controls in the sidebar; align the dashboard title and remove the save badge.
-
-= 12.7.0 =
-* Simplify creation with required unique timer names and internal IDs.
-* Initialize new time zones locally; animate saved previews automatically.
-* Add Barlow Condensed Black for Black Friday; simplify email HTML.
-* Use Polish labels Dni, Godzin, Minut, Sekund.
-
-= 12.6.1 =
-
-* Retain animated GIF and respect PNG/WebP preferences. Add three fonts and appearance presets. Keep email digits the same size when days hide.
-
-= 12.6.0 =
-* Add campaign management, diagnostics, label presets and live text.
-
-= 12.5.3 =
-* Bundle Lato Regular under SIL OFL 1.1.
-
-= 12.5.2 =
-* Reserve dimensions, fix end-image password handling and preserve existing URLs and campaigns. Refresh guidance and screenshots.
+[Earlier changes on GitHub](https://github.com/dominiczajac/email-countdown-timer/blob/main/CHANGELOG.md)
 
 == Upgrade Notice ==
 

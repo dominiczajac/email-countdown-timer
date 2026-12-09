@@ -19,6 +19,9 @@ for path in js:
     if path.name == 'status.js':
         # Explicit administrator image test of the existing public route, no cookies.
         code = code.replace("return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: controller.signal });", 'return reviewed_admin_image_test();', 1)
+    if path.name == 'woo-sale.js':
+        # Opted-in product page, same-origin and anonymous lookups of sale dates only.
+        code = code.replace("fetch(url, { credentials: 'omit', cache: 'no-store', redirect: 'error',", 'reviewed_public_sale_request(', 1)
     if path.name == 'live-countdown.js':
         # Optional local deadline and a shared same-origin timing lookup with no credentials.
         for call in (

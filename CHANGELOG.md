@@ -1,5 +1,13 @@
 # Changelog
 
+## 12.14.0
+
+- Let the standard WooCommerce single product template and Product Price block display a countdown from the opted-in simple product’s native sale dates. Clear product HTML once after opting in and keep `/wp-json/tickloom-countdown-timers/v1/sale/` (or its `rest_route` equivalent) uncached. Open pages recheck within about a minute and hide at the last confirmed deadline.
+
+## 12.13.0
+
+- Add an optional data layer for website timer views, linked clicks, and live completion.
+
 ## 12.12.0
 
 - Save the editor’s current appearance and four labels as a named preset without saving the timer.
