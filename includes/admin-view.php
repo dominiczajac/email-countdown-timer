@@ -118,7 +118,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         'tickloom-panel-general' => __( 'General', 'tickloom-countdown-timers' ),
                         'tickloom-panel-appearance' => __( 'Appearance', 'tickloom-countdown-timers' ),
                         'tickloom-panel-after' => __( 'After Countdown', 'tickloom-countdown-timers' ),
-                        'tickloom-panel-integrations' => __( 'Integrations', 'tickloom-countdown-timers' ),
+                        'tickloom-panel-woocommerce' => __( 'WooCommerce', 'tickloom-countdown-timers' ),
                     ) ); ?>
                     <div id="tickloom-panel-general" data-tickloom-panel>
                     <section class="ect-card" aria-labelledby="ect-schedule-title"><h3 id="ect-schedule-title"><?php echo esc_html__( 'Schedule', 'tickloom-countdown-timers' ); ?></h3>
@@ -244,11 +244,17 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'alt', __( 'Image alternative text (alt)', 'tickloom-countdown-timers' ), 'text', __( 'Describe the timer purpose, not its changing seconds. Used by the website shortcode and new Email HTML. Leave empty only when nearby text provides the same information. Save, then copy updated HTML; already sent emails cannot be changed. Maximum 1000 bytes.', 'tickloom-countdown-timers' ) ); ?>
                     </section>
                     </div>
-                    <div id="tickloom-panel-integrations" data-tickloom-panel>
-                    <section class="ect-card"><h3><?php echo esc_html__( 'Integrations', 'tickloom-countdown-timers' ); ?></h3>
+                    <div id="tickloom-panel-woocommerce" data-tickloom-panel>
+                    <section class="ect-card"><h3><?php echo esc_html__( 'WooCommerce', 'tickloom-countdown-timers' ); ?></h3>
+                        <?php if ( ! class_exists( 'WooCommerce' ) ) : ?>
+                            <p class="description"><?php echo esc_html__( 'Activate WooCommerce to link a timer to a coupon.', 'tickloom-countdown-timers' ); ?></p>
+                        <?php endif; ?>
                         <?php if ( class_exists( 'WooCommerce' ) || (int) Email_Countdown_Timer_Admin::value( $email_countdown_timer_ui, 'coupon_id' ) > 0 ) : ?>
                             <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'coupon_id', __( 'WooCommerce coupon ID', 'tickloom-countdown-timers' ), 'number', __( 'Optional. WooCommerce stops accepting this coupon at the fixed deadline or when the duration from the planned send time ends. Enter 0 to unlink it.', 'tickloom-countdown-timers' ), array( 'min' => '0' ) ); ?>
-                        <?php else : ?><p class="description"><?php echo esc_html__( 'Activate WooCommerce to link a timer to a coupon.', 'tickloom-countdown-timers' ); ?></p><?php endif; ?>
+                        <?php endif; ?>
+                        <?php if ( class_exists( 'WooCommerce' ) ) : ?>
+                            <p class="description"><?php echo esc_html__( 'For an automatic sale countdown, edit a simple product and enable Show Tickloom sale countdown in Product data → General, where the sale dates are set.', 'tickloom-countdown-timers' ); ?></p>
+                        <?php endif; ?>
                     </section>
                     </div>
                     <div class="ect-save-row">

@@ -78,7 +78,7 @@ Use recurrence for repeating deadlines, or a date list for a specific sequence. 
 For a supported image timer, pick a local JPEG, PNG, GIF or WebP (up to 4 MiB, 4 megapixels, 4096 px per side). Fresh requests can show it instead of the timer. Previously cached copies cannot change.
 
 = Can the timer expire a WooCommerce coupon? =
-Enter an existing coupon's ID and choose a fixed or planned-send deadline. WooCommerce rejects the linked coupon after that deadline. Other coupon rules still apply.
+In the timer editor's WooCommerce tab, enter an existing coupon's ID and choose a fixed or planned-send deadline. WooCommerce rejects the linked coupon after that deadline. Other coupon rules still apply.
 
 = Can I show an order cutoff that accounts for weekends or holidays? =
 Choose **Shipping cutoff (website)**. Default is 14:00 Monday–Friday in the timer's time zone. Set days, holidays, exceptions and closed text. Use a block or shortcode, not email or an iframe. It does not change checkout or calculate delivery dates. A blocked timing check shows neutral text.
@@ -114,6 +114,7 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 == Changelog ==
 
 = 12.14.0 =
+* Put coupon expiry settings in a dedicated WooCommerce tab in the timer editor.
 * Show an automatic countdown beside the price during scheduled WooCommerce sales for opted-in simple products.
 
 = 12.13.0 =
