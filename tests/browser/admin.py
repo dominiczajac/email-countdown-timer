@@ -308,8 +308,11 @@ with sync_playwright() as p:
     expect(page.locator('#ect-manual-html-result')).to_contain_text('Copy was unavailable')
     check(page.locator('#ect-manual-html').evaluate('(e)=>e.selectionEnd===e.value.length'), 'denied clipboard has selected-text fallback')
     # Check semantics inside the plugin, not unrelated WordPress core controls.
-    missing = page.locator('.email-countdown-admin input:not([type=hidden]),.email-countdown-admin select,.email-countdown-admin textarea').evaluate_all('(es)=>es.filter(e=>!e.labels.length).map(e=>e.id)')
-    check(not missing, 'every plugin form control has a real label')
+    # WordPress Quicktags uses input[type=button] with intrinsic value or an ARIA label as its name.
+    missing = page.locator('.email-countdown-admin input:not([type=hidden]):not([type=button].ed_button),.email-countdown-admin select,.email-countdown-admin textarea').evaluate_all('(es)=>es.filter(e=>!e.labels.length).map(e=>e.id)')
+    check(not missing, 'every plugin form field has a real label')
+    quicktags = page.locator('.email-countdown-admin .quicktags-toolbar input.ed_button')
+    check(quicktags.count() > 0 and quicktags.evaluate_all('(es)=>es.every(e=>e.type === "button" && (e.getAttribute("aria-label") || e.value).trim())'), 'the WordPress formatting toolbar buttons have accessible names')
     bad_refs = page.locator('.email-countdown-admin [aria-describedby],.email-countdown-admin [aria-labelledby]').evaluate_all("(es)=>es.flatMap(e=>['aria-describedby','aria-labelledby'].flatMap(a=>(e.getAttribute(a)||'').split(/\\s+/).filter(id=>id&&!document.getElementById(id))))")
     check(not bad_refs, 'all ARIA references resolve')
     for width in (320, 375, 768, 1440):
@@ -411,7 +414,7 @@ with sync_playwright() as p:
     nojs.close()
     page.goto(base + '/wp-admin/admin.php?page=tickloom-timers&edit=' + browser_id)
     expect(page.locator('[data-ect-copy="ect-manual-html"]')).to_be_visible()
-    website_tab = page.get_by_role('tab', name='Website text and rules', exact=True)
+    website_tab = page.locator('button[data-panel="tickloom-panel-website"]')
     website_tab.click()
     prefix = '<p><strong>Launch offer</strong> <a href="/details/">Details</a></p>'
     page.locator('#ect-website_prefix').fill(prefix)
