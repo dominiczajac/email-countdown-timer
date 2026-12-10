@@ -160,6 +160,15 @@ with sync_playwright() as p:
     key = 'tickloom_ect_review_prompt_v2'
     assert review_meta(f'echo get_user_option("{key}") ? "present" : "none";') == 'none'
     expect(page.locator('[data-tickloom-review-card]')).to_have_count(0)
+    marker = page.locator('[data-tickloom-review-embed]')
+    endpoint = marker.get_attribute('data-url')
+    assert endpoint == base + '/wp-admin/admin-ajax.php'
+    embed_action = marker.get_attribute('data-action')
+    embed_nonce = marker.get_attribute('data-nonce')
+    assert page.request.get(endpoint, params={'action': embed_action}).status == 403
+    assert page.request.post(endpoint, form={'action': embed_action, 'timer': generated_id, 'nonce': 'invalid'}).status == 403
+    assert page.request.post(endpoint, form={'action': embed_action, 'timer': 'different-timer', 'nonce': embed_nonce}).status == 403
+    assert review_meta(f'echo get_user_option("{key}") ? "present" : "none";') == 'none'
     page.bring_to_front()
     # Stub only OS clipboard access so test runners do not depend on desktop permissions.
     page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } })")

@@ -20,6 +20,7 @@ foreach ( array( '', "define('ABSPATH', '/');" ) as $prefix ) {
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'WP_UNINSTALL_PLUGIN', 'email-countdown-timer/email-countdown-timer.php' );
 define( 'ARRAY_A', 'ARRAY_A' );
+define( 'WP_PLUGIN_DIR', __DIR__ );
 $site = 1; $sites = array( 1 ); $stack = array(); $db = array(); $objects = array();
 $sequence = 0; $external = false; $multisite = false; $admin = true; $nonce = true; $hooks = array();
 class Test_Stop extends RuntimeException {}
@@ -44,7 +45,7 @@ function delete_metadata( $type, $object, $key, $value, $all ) {
     unset( $GLOBALS['review_preferences'][$GLOBALS['site']][$key] );
     return true;
 }
-function get_plugins() { return array(); }
+function get_plugins() { return $GLOBALS['test_plugins'] ?? array(); }
 function is_multisite() { return $GLOBALS['multisite']; }
 function get_sites( $args ) {
     expect( 0 === $args['network_id'] && 100 === $args['number'], 'bounded all-network site enumeration' );
@@ -188,6 +189,11 @@ foreach ( array( false, true ) as $cache_backend ) {
     $before = $db; Email_Countdown_Timer_Uninstaller::run();
     expect( $before === $db, 'uninstall is idempotent' );
 }
+$test_plugins = array( 'admin-review.php' => array( 'TextDomain' => 'tickloom-popups' ) );
+$review_preferences[1] = array( 'wp_1_tickloom_ect_review_prompt_v2' => 'own', 'wp_1_tickloom_review_prompt_clock_v2' => 'shared' );
+Email_Countdown_Timer_Review_State::clean( 'tickloom-countdown-timers' );
+expect( array( 'wp_1_tickloom_review_prompt_clock_v2' => 'shared' ) === $review_preferences[1], 'uninstall does not reset an installed companion’s shared clock' );
+unset( $test_plugins );
 // Network uninstall: consent is per site, and enumeration must go past 100 sites.
 $multisite = true; $sites = range( 1, 205 ); $db = array(); $review_preferences = array();
 foreach ( $sites as $site ) {
