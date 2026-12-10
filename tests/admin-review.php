@@ -154,4 +154,5 @@ $wpdb->busy = false; $wpdb->fail_key = $clock;
 expect( 0 === $b->visit() && empty( value( $b_key . '_v2' )['shown'] ), 'clock write failure rolls back display and emits no card' );
 $wpdb->fail_key = '';
 expect( 1 === $b->visit() && ! $wpdb->held, 'a later visit can reserve and releases its lock' );
-echo 'PASS ' . $checks . " review state assertions\n";
+require __DIR__ . '/admin-review-actions.php';
+echo 'PASS ' . $checks . " review state and handler assertions\n";
