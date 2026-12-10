@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/admin-suite.php';
+require_once __DIR__ . '/class-email-countdown-timer-website.php';
 require_once __DIR__ . '/class-email-countdown-timer-presets.php';
 
 final class Email_Countdown_Timer_Admin {
@@ -347,6 +348,7 @@ final class Email_Countdown_Timer_Admin {
             }
             unset( $timers[ $id ] );
         } elseif ( 'email_countdown_timer_save' === $action ) {
+            $website = self::website_input( $timers[ $original ] ?? array(), $data, $errors );
             // Missing fields in older forms preserve optional administration metadata.
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- POST/capability/nonce checked above; bounded, sanitized and escaped in admin views only.
             if ( array_key_exists( 'campaign_name', $_POST ) ) {
@@ -478,7 +480,7 @@ final class Email_Countdown_Timer_Admin {
             if ( '' !== $original && self::archived( $timers[ $original ] ?? array() ) ) {
                 $normalized['archived'] = true;
             }
-            $timers[ $id ] = $normalized;
+            $timers[ $id ] = $normalized + $website;
         } else {
             return;
         }
@@ -500,6 +502,66 @@ final class Email_Countdown_Timer_Admin {
         }
         wp_safe_redirect( self::url( $args ) );
         exit;
+    }
+
+    /** Called only by the capability- and nonce-checked timer save. */
+    private static function website_input( array $previous, array &$data, array &$errors ): array {
+        $website = array();
+        foreach ( array( 'website_prefix', 'website_suffix', 'website_include', 'website_exclude' ) as $field ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The parent save has verified the nonce. Older and quick-create forms omit these fields.
+            if ( ! array_key_exists( $field, $_POST ) ) {
+                if ( array_key_exists( $field, $previous ) ) {
+                    $website[ $field ] = $previous[ $field ];
+                    $data[ $field ] = $previous[ $field ];
+                }
+                continue;
+            }
+            $is_rule = in_array( $field, array( 'website_include', 'website_exclude' ), true );
+            $limit = $is_rule ? Email_Countdown_Timer_Website::RULE_LIMIT : Email_Countdown_Timer_Website::TEXT_LIMIT;
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The parent save has verified the nonce. These fields are sanitized or parsed below.
+            $bad_type = ! is_string( $_POST[ $field ] );
+            $raw = self::posted( $field );
+            if ( $bad_type || strlen( $raw ) > $limit ) {
+                $errors[ $field ] = sprintf( /* translators: %s: maximum field size in bytes. */ __( 'Enter a single value of up to %s bytes.', 'tickloom-countdown-timers' ), number_format_i18n( $limit ) );
+                continue;
+            }
+            $data[ $field ] = $is_rule ? $raw : Email_Countdown_Timer_Website::text_html( $raw );
+            $value = $is_rule ? Email_Countdown_Timer_Website::parse_rules( $raw ) : $data[ $field ];
+            if ( null === $value ) {
+                $errors[ $field ] = __( 'Use one same-site URL, post or page ID, exact path, prefix path, or valid regex followed by a pattern per line. Use up to 8 regex rules per list.', 'tickloom-countdown-timers' );
+            } elseif ( $value ) {
+                $website[ $field ] = $value;
+            }
+        }
+        return $website;
+    }
+
+    public static function website_fields( array $ui ): void {
+        foreach ( array( 'website_prefix' => __( 'Text before the timer (prefix)', 'tickloom-countdown-timers' ), 'website_suffix' => __( 'Text after the timer (suffix)', 'tickloom-countdown-timers' ) ) as $field => $label ) {
+            $id = 'ect-' . $field;
+            $value = Email_Countdown_Timer_Website::text_html( self::value( $ui, $field ) );
+            ?>
+            <div class="ect-field">
+                <label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
+                <?php if ( function_exists( 'wp_editor' ) ) {
+                    wp_editor( $value, $id, array( 'textarea_name' => $field, 'textarea_rows' => 3, 'media_buttons' => false, 'teeny' => true ) );
+                } else { ?>
+                    <textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $field ); ?>" rows="3"><?php echo esc_textarea( $value ); ?></textarea>
+                <?php } ?>
+                <p class="ect-error"><?php echo esc_html( $ui['errors'][ $field ] ?? '' ); ?></p>
+            </div>
+            <?php
+        }
+        foreach ( array( 'website_include' => __( 'Include rules', 'tickloom-countdown-timers' ), 'website_exclude' => __( 'Exclude rules', 'tickloom-countdown-timers' ) ) as $field => $label ) {
+            $value = $ui['data'][ $field ] ?? '';
+            ?>
+            <div class="ect-field">
+                <label for="ect-<?php echo esc_attr( $field ); ?>"><?php echo esc_html( $label ); ?></label>
+                <textarea class="large-text code" id="ect-<?php echo esc_attr( $field ); ?>" name="<?php echo esc_attr( $field ); ?>" rows="3" dir="ltr" aria-describedby="ect-website-rules-help" maxlength="<?php echo esc_attr( (string) Email_Countdown_Timer_Website::RULE_LIMIT ); ?>"><?php echo esc_textarea( is_array( $value ) ? Email_Countdown_Timer_Website::rules_text( $value ) : $value ); ?></textarea>
+                <p class="ect-error"><?php echo esc_html( $ui['errors'][ $field ] ?? '' ); ?></p>
+            </div>
+            <?php
+        }
     }
 
     /** Only save-time checks: do not retroactively invalidate existing public images. */

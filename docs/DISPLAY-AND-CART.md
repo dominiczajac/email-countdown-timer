@@ -5,3 +5,17 @@
 - Let each WooCommerce simple product hide the default sale-deadline line without hiding its ticking timer.
 
 This PR is independent of the review-prompt PR. Verify both render modes, real admin saves and the classic and block WooCommerce product layouts.
+
+## Rule examples
+
+Paste one entry per line in either field. An exclusion overrides an include and normally takes precedence over a selected display scope.
+
+```text
+https://shop.example.com/seasonal-offer/
+/clearance
+123
+prefix /offers
+regex ^/sale/[a-z-]+$
+```
+
+Full URLs are converted to paths on the current site. Queries and fragments are ignored, except for plain WordPress `?p=` and `?page_id=` permalinks. Regex rules are case-sensitive, use normalized decoded paths without trailing slashes, and support common grouping, alternatives, character classes and quantifiers. Each list accepts up to eight 240-byte regex patterns. The server bounds match work and does not execute PCRE directives or advanced constructs. An invalid rule blocks saving rather than changing the scope silently.

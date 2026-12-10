@@ -118,6 +118,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         'tickloom-panel-general' => __( 'General', 'tickloom-countdown-timers' ),
                         'tickloom-panel-appearance' => __( 'Appearance', 'tickloom-countdown-timers' ),
                         'tickloom-panel-after' => __( 'After Countdown', 'tickloom-countdown-timers' ),
+                        'tickloom-panel-website' => __( 'Website text and rules', 'tickloom-countdown-timers' ),
                         'tickloom-panel-woocommerce' => __( 'WooCommerce', 'tickloom-countdown-timers' ),
                     ) ); ?>
                     <div id="tickloom-panel-general" data-tickloom-panel>
@@ -244,6 +245,13 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'alt', __( 'Image alternative text (alt)', 'tickloom-countdown-timers' ), 'text', __( 'Describe the timer purpose, not its changing seconds. Used by the website shortcode and new Email HTML. Leave empty only when nearby text provides the same information. Save, then copy updated HTML; already sent emails cannot be changed. Maximum 1000 bytes.', 'tickloom-countdown-timers' ) ); ?>
                     </section>
                     </div>
+                    <div id="tickloom-panel-website" data-tickloom-panel>
+                        <section class="ect-card"><h3><?php esc_html_e( 'Website text and display rules', 'tickloom-countdown-timers' ); ?></h3>
+                            <p><?php esc_html_e( 'Add optional formatted text beside the timer on desktop and above and below it on mobile. Text and rules apply to the WordPress shortcode and block, not to email images or external iframes.', 'tickloom-countdown-timers' ); ?></p>
+                            <p id="ect-website-rules-help" class="description"><?php esc_html_e( 'Use one rule per line. Examples: 123, exact /offers, prefix /shop, a full URL from this site, or regex ^/offers/[a-z-]+$. A URL is saved as an exact path, without tracking parameters or fragments. Leave includes empty to allow every placement. Exclusions take precedence.', 'tickloom-countdown-timers' ); ?></p>
+                            <?php Email_Countdown_Timer_Admin::website_fields( $email_countdown_timer_ui ); ?>
+                        </section>
+                    </div>
                     <div id="tickloom-panel-woocommerce" data-tickloom-panel>
                     <section class="ect-card"><h3><?php echo esc_html__( 'WooCommerce', 'tickloom-countdown-timers' ); ?></h3>
                         <?php if ( ! class_exists( 'WooCommerce' ) ) : ?>
@@ -295,7 +303,9 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         <?php else : ?>
                         <?php $email_countdown_timer_image_url = add_query_arg( array( 'ecd_action' => 'render', 'ecd' => $email_countdown_timer_ui['original'], 'mode' => 'email' ), home_url( '/' ) ); $email_countdown_timer_static_url = add_query_arg( 'mode', 'static', $email_countdown_timer_image_url ); ?>
                         <?php $email_countdown_timer_frame_size = Email_Countdown_Timer_Frame::dimensions($email_countdown_timer_ui['saved']); ?>
+                        <?php ob_start(); ?>
                         <iframe id="ect-preview" src="<?php echo esc_url(Email_Countdown_Timer_Frame::url($email_countdown_timer_ui['original'])); ?>" title="<?php echo esc_attr__('Saved countdown preview','tickloom-countdown-timers'); ?>" width="<?php echo esc_attr((string)$email_countdown_timer_frame_size['width']); ?>" height="<?php echo esc_attr((string)$email_countdown_timer_frame_size['height']); ?>" style="border:0;max-width:100%" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+                        <?php echo Email_Countdown_Timer_Website::wrap( (string) ob_get_clean(), $email_countdown_timer_ui['saved'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped iframe and allowlisted formatted copy. ?>
                         <p id="ect-image-error" class="ect-error" role="alert" hidden><?php echo esc_html__('Countdown preview is unavailable. Reload or check rendering diagnostics.','tickloom-countdown-timers'); ?></p>
                         <p><strong><?php echo esc_html__('Ends:','tickloom-countdown-timers'); ?></strong> <?php echo esc_html(Email_Countdown_Timer_Admin::deadline_text($email_countdown_timer_ui['saved'])); ?></p>
                         <?php endif; ?>
