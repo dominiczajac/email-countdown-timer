@@ -56,6 +56,8 @@ jobs:
           ECD_REQUIRE_GD: '1'
           ECD_REQUIRE_IMAGICK: ${{ matrix.backend == 'imagick' && '1' || '0' }}
         run: php tests/run.php
+      - name: Review prompt state and upgrade regressions
+        run: php tests/admin-review.php
       - name: Reconciled alt, privacy and image-only cache contracts
         run: |
           php tests/alt-run.php

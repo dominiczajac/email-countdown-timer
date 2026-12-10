@@ -38,10 +38,13 @@ function delete_metadata( $type, $object, $key, $value, $all ) {
         expect( 0 === $object && $all && '_tickloom_sale_countdown' === $key, 'delete only the Tickloom sale flag on opted-in uninstall' );
         return true;
     }
-    expect( 'user' === $type && 0 === $object && $all && $GLOBALS['wpdb']->get_blog_prefix() . 'tickloom_ect_review_prompt' === $key, 'delete only the site review preference on opted-in uninstall' );
-    unset( $GLOBALS['review_preferences'][$GLOBALS['site']] );
+    $prefix = $GLOBALS['wpdb']->get_blog_prefix();
+    $owned = array( $prefix . 'tickloom_ect_review_prompt', $prefix . 'tickloom_ect_review_prompt_v2', $prefix . 'tickloom_review_prompt_clock_v2' );
+    expect( 'user' === $type && 0 === $object && $all && in_array( $key, $owned, true ), 'delete only the site review preferences on opted-in uninstall' );
+    unset( $GLOBALS['review_preferences'][$GLOBALS['site']][$key] );
     return true;
 }
+function get_plugins() { return array(); }
 function is_multisite() { return $GLOBALS['multisite']; }
 function get_sites( $args ) {
     expect( 0 === $args['network_id'] && 100 === $args['number'], 'bounded all-network site enumeration' );
@@ -186,8 +189,11 @@ foreach ( array( false, true ) as $cache_backend ) {
     expect( $before === $db, 'uninstall is idempotent' );
 }
 // Network uninstall: consent is per site, and enumeration must go past 100 sites.
-$multisite = true; $sites = range( 1, 205 ); $db = array(); $review_preferences = array_fill_keys( $sites, 'dismissed' );
+$multisite = true; $sites = range( 1, 205 ); $db = array(); $review_preferences = array();
 foreach ( $sites as $site ) {
+    foreach ( array( 'tickloom_ect_review_prompt', 'tickloom_ect_review_prompt_v2', 'tickloom_review_prompt_clock_v2', 'tickloom_pb_review_prompt_v2' ) as $key ) {
+        $review_preferences[$site][$wpdb->get_blog_prefix() . $key] = 'test';
+    }
     put_option( $policy, 0 === $site % 2 ? '1' : '0' ); put_option( 'easy_countdown_timers', $timers ); put_option( $preset_option, $presets ); put_option( 'cron', 'keep' );
 }
 $site = 7; Email_Countdown_Timer_Uninstaller::run();
@@ -196,7 +202,8 @@ foreach ( $sites as $id ) {
     expect( isset( $db[$id]['easy_countdown_timers'] ) === ( 1 === $id % 2 ), 'site-specific consent ' . $id );
     expect( isset( $db[$id][$preset_option] ) === ( 1 === $id % 2 ), 'site custom presets follow cleanup consent ' . $id );
     expect( isset( $db[$id]['cron'] ), 'network cron untouched ' . $id );
-    expect( isset( $review_preferences[$id] ) === ( 1 === $id % 2 ), 'site review preference follows cleanup consent ' . $id );
+    expect( count( $review_preferences[$id] ) === ( 1 === $id % 2 ? 4 : 1 ), 'site review preferences follow cleanup consent ' . $id );
+    expect( isset( $review_preferences[$id]['wp_' . $id . '_tickloom_pb_review_prompt_v2'] ), 'companion review data untouched ' . $id );
 }
 $site = 204; put_option( $policy, '1' ); put_option( 'easy_countdown_timers', $timers );
 $site = 7; $wpdb->fail_site = 204;

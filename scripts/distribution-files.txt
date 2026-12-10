@@ -10,8 +10,6 @@ fonts/OFL-barlow-condensed.txt
 fonts/easy-countdown-crimson-text-regular.ttf
 fonts/OFL-crimson-text.txt
 assets/admin.css
-assets/admin-review.css
-assets/admin-review.js
 assets/admin.js
 assets/companions/tickloom-notification-promo-bars.webp
 assets/companions/tickloom-popups.webp
@@ -21,6 +19,7 @@ assets/timer-datalayer.js
 email-countdown-timer.php
 includes/admin-view.php
 includes/admin-suite.php
+includes/admin-review-state.php
 includes/class-ecd-config.php
 includes/class-ecd-plugin.php
 includes/class-ecd-renderer.php
