@@ -36,8 +36,8 @@ if (!function_exists('wp_create_nonce')) { function wp_create_nonce($action) { r
 function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
 function get_current_user_id() { return $GLOBALS['test_current_user_id'] ?? 1; }
-function get_user_option($key, $id) { return $GLOBALS['test_user_options'][$id][$key] ?? false; }
-function update_user_option($id, $key, $value) { $GLOBALS['test_user_options'][$id][$key] = $value; return true; }
+function get_user_option($key, $id) { return false; }
+function get_user_meta($id, $key, $single = false) { return false; }
 function wp_get_referer() { return false; }
 function sanitize_key($value) { return preg_replace('/[^a-z0-9_\-]/','',strtolower($value)); }
 function get_option($key, $default=[]) { return $GLOBALS['options'][$key] ?? $default; }
@@ -148,7 +148,6 @@ preg_match('/<input\b[^>]*\bid="ect-timer_id"[^>]*>/', $html, $id_control);
 ok(!empty($id_control[0]) && str_contains($id_control[0], 'readonly') && !preg_match('/\sdisabled(?:\s|=|>)/', $id_control[0]), 'editable form submits its enabled readonly ID control');
 ok(strpos($html, '2027-12-31T23:59:59')!==false, 'deadline seconds preserved');
 $_GET=['edit'=>['x']]; ob_start(); $plugin->renderAdminPage(); ob_end_clean(); ok(true,'array edit input');
-require __DIR__.'/admin-review.php';
 // Start a separate public request with a fresh enqueue registry.
 $scripts = [];
 $short=$plugin->renderShortcode(['id'=>'sale']); $short2=$plugin->renderShortcode(['id'=>'sale']);

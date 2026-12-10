@@ -27,6 +27,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
         <div class="notice notice-info"><p><?php echo esc_html__( 'The active renderer uses the bitmap fallback: fixed text sizes and printable ASCII labels. Select an available local TTF/OTF for scalable or multilingual text.', 'tickloom-countdown-timers' ); ?></p></div>
     <?php endif; ?>
     <?php if ( 'list' === $email_countdown_timer_ui['view'] ) : ?>
+        <?php Email_Countdown_Timer_Admin_Suite::review(); ?>
         <section class="ect-card" aria-labelledby="ect-quick-title">
             <h2 id="ect-quick-title"><?php echo esc_html__( 'Quick Create', 'tickloom-countdown-timers' ); ?></h2>
             <p><?php echo esc_html__( 'Choose a unique timer name, deadline and preset. Create the timer to get website and email embeds; you can fine-tune every setting afterwards.', 'tickloom-countdown-timers' ); ?></p>
@@ -305,6 +306,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                 <section class="ect-card" id="ect-embed" tabindex="-1"><h3><?php echo esc_html__( 'Embed Codes', 'tickloom-countdown-timers' ); ?></h3>
                     <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
                         <?php
+                        Email_Countdown_Timer_Admin_Suite::embed_signal( $email_countdown_timer_ui['original'] );
                         $email_countdown_timer_deadline = Email_Countdown_Timer_Admin::deadline_text( $email_countdown_timer_ui['saved'] );
                         $email_countdown_timer_evergreen = in_array( $email_countdown_timer_ui['saved']['schedule_mode'] ?? '', array( 'evergreen', 'shipping' ), true );
                         $email_countdown_timer_shortcode = '[' . Email_Countdown_Timer_Plugin::SHORTCODE . ' id="' . esc_attr( $email_countdown_timer_ui['original'] ) . '"]';
@@ -343,4 +345,5 @@ if ( ! current_user_can( 'manage_options' ) ) {
         </div>
         <dialog id="ect-delete-dialog" aria-labelledby="ect-dialog-title" aria-describedby="ect-dialog-description"><h2 id="ect-dialog-title"><?php echo esc_html__( 'Delete Timer?', 'tickloom-countdown-timers' ); ?></h2><p id="ect-dialog-description"><?php echo esc_html( sprintf( /* translators: %s: timer ID. */ __( 'Permanently delete %s? This cannot be undone and will break existing embeds.', 'tickloom-countdown-timers' ), Email_Countdown_Timer_Admin::display_name( $email_countdown_timer_ui['saved'] ?? array(), $email_countdown_timer_ui['original'], $email_countdown_timer_ui['name_collisions'] ) ) ); ?></p><div class="ect-inline"><button type="button" class="button" id="ect-delete-cancel" autofocus><?php echo esc_html__( 'Cancel', 'tickloom-countdown-timers' ); ?></button><button type="button" class="button ect-delete-button" id="ect-delete-confirm"><?php echo esc_html__( 'Delete permanently', 'tickloom-countdown-timers' ); ?></button></div></dialog>
     <?php endif; ?>
+    <?php if ( 'list' === $email_countdown_timer_ui['view'] ) { Email_Countdown_Timer_Admin_Suite::review_links(); } ?>
 </div>

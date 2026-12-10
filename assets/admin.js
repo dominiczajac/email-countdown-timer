@@ -384,13 +384,43 @@
             }
         });
     }
+    const reviewCard = root.querySelector('[data-tickloom-review-card]');
+    if (reviewCard) window.addEventListener('pageshow', event => { if (event.persisted) reviewCard.hidden = true; });
+
+    // Only an explicit copy of a saved embed can signal use. No front-end storage or requests.
+    const reviewEmbed = root.querySelector('#ect-embed');
+    const reviewMarker = reviewEmbed?.querySelector('[data-tickloom-review-embed]');
+    let reviewPending = false, reviewSaved = false;
+    async function recordEmbedUse(field) {
+        if (!reviewMarker || !reviewEmbed.contains(field) || reviewPending || reviewSaved || typeof window.fetch !== 'function') return;
+        const {url, action, timer, nonce} = reviewMarker.dataset;
+        const endpoint = new URL(url, window.location.href);
+        if (endpoint.origin !== window.location.origin) return;
+        const body = new URLSearchParams({action, timer, nonce});
+        reviewPending = true;
+        try {
+            const response = await window.fetch(endpoint.href, {method: 'POST', credentials: 'same-origin', redirect: 'error', keepalive: true, body});
+            reviewSaved = response.ok && (await response.json()).success === true;
+        } catch { /* Copying must still work when the local preference cannot be recorded. */ }
+        finally { reviewPending = false; }
+    }
+    if (reviewMarker) reviewEmbed.addEventListener('copy', event => {
+        const field = event.target;
+        if (event.isTrusted && field instanceof HTMLTextAreaElement && field.readOnly && field.value &&
+            field.selectionStart === 0 && field.selectionEnd === field.value.length) recordEmbedUse(field);
+    });
     root.querySelectorAll('[data-ect-copy]').forEach(button => {
         const code = document.getElementById(button.dataset.ectCopy);
         const result = document.getElementById(`${button.dataset.ectCopy}-result`);
         if (!code || !result) return;
         button.hidden = false;
         button.addEventListener('click', async () => {
-            try { if (!navigator.clipboard || !window.isSecureContext) throw new Error('manual'); await navigator.clipboard.writeText(code.value); result.textContent = button.dataset.success; }
+            try {
+                if (!navigator.clipboard || !window.isSecureContext) throw new Error('manual');
+                await navigator.clipboard.writeText(code.value);
+                result.textContent = button.dataset.success;
+                recordEmbedUse(code);
+            }
             catch (_) { code.focus(); code.select(); result.textContent = button.dataset.fallback; }
             announce(result.textContent);
         });
