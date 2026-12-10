@@ -114,7 +114,7 @@ final class Email_Countdown_Timer_Admin_Suite {
             wp_send_json_error( null, 403 );
         }
         // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput -- Canonical bounded ID is needed to verify the timer-specific nonce below.
-        $timer = Email_Countdown_Timer_Config::request_id( $_POST['timer'] ?? null );
+        $timer = Email_Countdown_Timer_Config::request_id( $_POST['timer'] ?? null, true );
         if ( '' === $timer || ! check_ajax_referer( self::REVIEW_USE . '|' . $timer, 'nonce', false ) ) {
             wp_send_json_error( null, 403 );
         }

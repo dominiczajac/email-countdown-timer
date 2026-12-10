@@ -384,6 +384,31 @@
             }
         });
     }
+    const reviewCard = root.querySelector('[data-tickloom-review-card]');
+    if (reviewCard) window.addEventListener('pageshow', event => { if (event.persisted) reviewCard.hidden = true; });
+
+    // Only an explicit copy of a saved embed can signal use. No front-end storage or requests.
+    const reviewEmbed = root.querySelector('#ect-embed');
+    const reviewMarker = reviewEmbed?.querySelector('[data-tickloom-review-embed]');
+    let reviewPending = false, reviewSaved = false;
+    async function recordEmbedUse(field) {
+        if (!reviewMarker || !reviewEmbed.contains(field) || reviewPending || reviewSaved || typeof window.fetch !== 'function') return;
+        const {url, action, timer, nonce} = reviewMarker.dataset;
+        const endpoint = new URL(url, window.location.href);
+        if (endpoint.origin !== window.location.origin) return;
+        const body = new URLSearchParams({action, timer, nonce});
+        reviewPending = true;
+        try {
+            const response = await window.fetch(endpoint.href, {method: 'POST', credentials: 'same-origin', redirect: 'error', keepalive: true, body});
+            reviewSaved = response.ok && (await response.json()).success === true;
+        } catch { /* Copying must still work when the local preference cannot be recorded. */ }
+        finally { reviewPending = false; }
+    }
+    if (reviewMarker) reviewEmbed.addEventListener('copy', event => {
+        const field = event.target;
+        if (event.isTrusted && field instanceof HTMLTextAreaElement && field.readOnly && field.value &&
+            field.selectionStart === 0 && field.selectionEnd === field.value.length) recordEmbedUse(field);
+    });
     root.querySelectorAll('[data-ect-copy]').forEach(button => {
         const code = document.getElementById(button.dataset.ectCopy);
         const result = document.getElementById(`${button.dataset.ectCopy}-result`);
@@ -394,7 +419,7 @@
                 if (!navigator.clipboard || !window.isSecureContext) throw new Error('manual');
                 await navigator.clipboard.writeText(code.value);
                 result.textContent = button.dataset.success;
-                code.dispatchEvent(new Event('tickloom:embed-copied', {bubbles: true}));
+                recordEmbedUse(code);
             }
             catch (_) { code.focus(); code.select(); result.textContent = button.dataset.fallback; }
             announce(result.textContent);
@@ -408,41 +433,4 @@
         dialog.addEventListener('close', () => { if (trigger) trigger.focus(); });
         root.querySelector('#ect-delete-confirm').addEventListener('click', () => { if (deletion.checkValidity()) { allowNavigation = true; dialog.close(); HTMLFormElement.prototype.submit.call(deletion); } });
     }
-})();
-
-/* Do not redisplay an already consumed card when the browser restores an old page. */
-window.addEventListener('pageshow', event => {
-    const card = event.persisted && document.querySelector('[data-tickloom-review-card]');
-    if (card) card.hidden = true;
-});
-
-/* A copied embed is a local admin action, not a front-end tracking event. */
-(() => {
-    'use strict';
-    const embed = document.getElementById('ect-embed');
-    const marker = embed?.querySelector('[data-tickloom-review-embed]');
-    if (!marker || typeof window.fetch !== 'function') return;
-    const endpoint = new URL(marker.dataset.url, window.location.href);
-    if (endpoint.origin !== window.location.origin) return;
-
-    let pending = false;
-    let saved = false;
-    async function record() {
-        if (pending || saved) return;
-        pending = true;
-        const {action, timer, nonce} = marker.dataset;
-        const body = new URLSearchParams({action, timer, nonce});
-        try {
-            const response = await window.fetch(endpoint.href, {method: 'POST', credentials: 'same-origin', redirect: 'error', keepalive: true, body});
-            saved = response.ok && (await response.json()).success === true;
-        } catch { /* Copying must still work when the local preference cannot be recorded. */ }
-        finally { pending = false; }
-    }
-
-    embed.addEventListener('tickloom:embed-copied', record);
-    embed.addEventListener('copy', event => {
-        const field = event.target;
-        if (event.isTrusted && field instanceof HTMLTextAreaElement && field.readOnly && field.value &&
-            field.selectionStart === 0 && field.selectionEnd === field.value.length) record();
-    });
 })();
