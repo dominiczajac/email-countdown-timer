@@ -6,6 +6,7 @@
     if (url.origin !== location.origin) return;
     root.dataset.saleReady = '1';
     const time = root.querySelector('time');
+    const label = time?.closest('.ecd-live__deadline');
     const units = [...root.querySelectorAll('[data-sale-unit]')];
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let deadline = 0, displayed = 0, nextCheck = 0, timer, loading = false, failures = 0;
@@ -51,7 +52,8 @@
             deadline = active ? at + state.end - state.now : 0;
             nextCheck = active ? Math.min(at + 60000, deadline)
                 : state.start > state.now ? at + Math.max(1000, Math.min(60000, state.start - state.now)) : 0;
-            if (active) {
+            if (label) label.hidden = state.showLabel === false;
+            if (active && time) {
                 const date = new Date(state.end);
                 time.dateTime = date.toISOString();
                 time.textContent = date.toLocaleString();
