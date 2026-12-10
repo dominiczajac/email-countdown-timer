@@ -518,7 +518,7 @@ final class Email_Countdown_Timer_Admin {
             }
             $is_rule = in_array( $field, array( 'website_include', 'website_exclude' ), true );
             $limit = $is_rule ? Email_Countdown_Timer_Website::RULE_LIMIT : Email_Countdown_Timer_Website::TEXT_LIMIT;
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The parent save verified the nonce. Bound and unslash once, then use the specific HTML or page-rule validator below.
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- After nonce verification, check the raw type and size, unslash once, then validate the bounded value as HTML or page rules below.
             $raw = is_string( $_POST[ $field ] ) && strlen( $_POST[ $field ] ) <= 2 * $limit ? wp_unslash( $_POST[ $field ] ) : null;
             if ( null === $raw || strlen( $raw ) > $limit ) {
                 $errors[ $field ] = sprintf( /* translators: %s: maximum field size in bytes. */ __( 'Enter a single value of up to %s bytes.', 'tickloom-countdown-timers' ), number_format_i18n( $limit ) );

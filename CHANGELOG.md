@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.
+- Add page rules with one ID, same-site URL, path, or regex per line and priority for exclusions. Each list accepts up to 8,192 bytes, including up to eight 240-byte regexes with bounded work. Invalid rules are reported without saving changes.
+- Let the timed sale countdown on an opted-in simple WooCommerce product hide its visible deadline while retaining it for assistive technology.
+
 ## 12.14.0
 
 - Let the standard WooCommerce single product template and Product Price block display a countdown from the opted-in simple product’s native sale dates. Clear product HTML once after opting in and keep `/wp-json/tickloom-countdown-timers/v1/sale/` (or its `rest_route` equivalent) uncached. Open pages recheck within about a minute and hide at the last confirmed deadline.

@@ -103,10 +103,11 @@ final class Email_Countdown_Timer_Woo_Sale {
         }
         self::$printed = true;
         $url = wp_make_link_relative( rest_url( self::API . '/sale/' . $product->get_id() ) );
+        $deadline_class = 'ecd-live__deadline' . ( 'yes' === $product->get_meta( self::META_HIDE_LABEL ) ? ' ecd-woo-sale__label-sr-only' : '' );
         ob_start();
         ?>
         <section class="ecd-live ecd-woo-sale" data-ecd-woo-sale="<?php echo esc_url( $url ); ?>" hidden aria-label="<?php esc_attr_e( 'WooCommerce sale countdown', 'tickloom-countdown-timers' ); ?>">
-            <p class="ecd-live__deadline"><?php esc_html_e( 'Sale ends', 'tickloom-countdown-timers' ); ?> <time></time></p>
+            <p class="<?php echo esc_attr( $deadline_class ); ?>"><?php esc_html_e( 'Sale ends', 'tickloom-countdown-timers' ); ?> <time></time></p>
             <div class="ecd-live__digits" aria-hidden="true">
                 <?php foreach ( array( 'd' => __( 'Days', 'tickloom-countdown-timers' ), 'h' => __( 'Hours', 'tickloom-countdown-timers' ), 'm' => __( 'Minutes', 'tickloom-countdown-timers' ), 's' => __( 'Seconds', 'tickloom-countdown-timers' ) ) as $unit => $label ) : ?>
                     <div class="ecd-live__unit"><span class="ecd-live__number" data-sale-unit="<?php echo esc_attr( $unit ); ?>">00</span><span class="ecd-live__label"><?php echo esc_html( $label ); ?></span></div>
