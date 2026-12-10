@@ -518,10 +518,9 @@ final class Email_Countdown_Timer_Admin {
             }
             $is_rule = in_array( $field, array( 'website_include', 'website_exclude' ), true );
             $limit = $is_rule ? Email_Countdown_Timer_Website::RULE_LIMIT : Email_Countdown_Timer_Website::TEXT_LIMIT;
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The parent save has verified the nonce. These fields are sanitized or parsed below.
-            $bad_type = ! is_string( $_POST[ $field ] );
-            $raw = self::posted( $field );
-            if ( $bad_type || strlen( $raw ) > $limit ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The parent save verified the nonce. Bound and unslash once, then use the specific HTML or page-rule validator below.
+            $raw = is_string( $_POST[ $field ] ) && strlen( $_POST[ $field ] ) <= 2 * $limit ? wp_unslash( $_POST[ $field ] ) : null;
+            if ( null === $raw || strlen( $raw ) > $limit ) {
                 $errors[ $field ] = sprintf( /* translators: %s: maximum field size in bytes. */ __( 'Enter a single value of up to %s bytes.', 'tickloom-countdown-timers' ), number_format_i18n( $limit ) );
                 continue;
             }
@@ -544,7 +543,8 @@ final class Email_Countdown_Timer_Admin {
             <div class="ect-field">
                 <label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
                 <?php if ( function_exists( 'wp_editor' ) ) {
-                    wp_editor( $value, $id, array( 'textarea_name' => $field, 'textarea_rows' => 3, 'media_buttons' => false, 'teeny' => true ) );
+                    wp_editor( $value, $id, array( 'textarea_name' => $field, 'textarea_rows' => 3, 'media_buttons' => false,
+                        'tinymce' => false, 'quicktags' => array( 'buttons' => 'strong,em,link,block,ul,ol,li,close' ) ) );
                 } else { ?>
                     <textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $field ); ?>" rows="3"><?php echo esc_textarea( $value ); ?></textarea>
                 <?php } ?>

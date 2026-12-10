@@ -19,3 +19,5 @@ regex ^/sale/[a-z-]+$
 ```
 
 Full URLs are converted to paths on the current site. Queries and fragments are ignored, except for plain WordPress `?p=` and `?page_id=` permalinks. Regex rules are case-sensitive, use normalized decoded paths without trailing slashes, and support common grouping, alternatives, character classes and quantifiers. Each list accepts up to eight 240-byte regex patterns. The server bounds match work and does not execute PCRE directives or advanced constructs. An invalid rule blocks saving rather than changing the scope silently.
+
+When you change copy or page rules for a shortcode or block, clear the cached WordPress pages that use that timer. Email GIFs and external frames remain independent. The WooCommerce sale-date line is configured on the product and is refreshed by the existing sale-state endpoint.

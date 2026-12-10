@@ -18,6 +18,10 @@ final class Email_Countdown_Timer_Url_Rules {
         return rtrim( preg_replace( '~/+~', '/', $value ), '/' ) ?: '/';
     }
 
+    public static function lines( string $raw ): ?array {
+        return preg_split( '/\R/u', $raw ) ?: null;
+    }
+
     private static function port( array $url ): ?int {
         $port = $url['port'] ?? null;
         return $port === ( 'https' === strtolower( $url['scheme'] ?? '' ) ? 443 : 80 ) ? null : $port;

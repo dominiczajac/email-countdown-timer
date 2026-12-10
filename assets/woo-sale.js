@@ -52,7 +52,7 @@
             deadline = active ? at + state.end - state.now : 0;
             nextCheck = active ? Math.min(at + 60000, deadline)
                 : state.start > state.now ? at + Math.max(1000, Math.min(60000, state.start - state.now)) : 0;
-            if (label) label.hidden = state.showLabel === false;
+            if (label) label.classList.toggle('ecd-woo-sale__label-sr-only', state.showLabel === false);
             if (active && time) {
                 const date = new Date(state.end);
                 time.dateTime = date.toISOString();

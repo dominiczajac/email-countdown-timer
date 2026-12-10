@@ -33,7 +33,11 @@ final class Email_Countdown_Timer_Website {
         }
         $rules = array();
         $regex = 0;
-        foreach ( preg_split( '/\R/', $raw ) as $line ) {
+        $lines = Email_Countdown_Timer_Url_Rules::lines( $raw );
+        if ( null === $lines ) {
+            return null;
+        }
+        foreach ( $lines as $line ) {
             $line = trim( $line );
             if ( '' === $line ) {
                 continue;
