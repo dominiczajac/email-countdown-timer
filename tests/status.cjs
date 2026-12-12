@@ -121,6 +121,10 @@ async function main() {
     streamed.click(); await settle();
     check(streamed.result.textContent === 'Fixed failure Image is too large' && streamed.bodyCancelled(),
         'a response exceeding the streaming cap is cancelled without relying on Content-Length');
+    const advertised = harness({ ...email, responseHeaders: { 'Content-Length': String(17 * 1024 * 1024) } });
+    advertised.click(); await settle();
+    check(advertised.requests[0].options.signal.aborted && advertised.blobs() === 0,
+        'an oversized Content-Length aborts the download before reading the body');
     console.log(`STATUS JAVASCRIPT DOUBLES PASS: ${checks} assertions`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
