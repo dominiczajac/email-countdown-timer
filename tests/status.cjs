@@ -14,11 +14,14 @@ function harness({ ok = true, status = 200, mime = 'image/png', width = 300, net
     const image = { hidden: true, naturalWidth: width, removeAttribute(name) { if (name === 'src') delete this.source; }, set src(value) { this.source = value; if (!decodeHang) queueMicrotask(() => decodeError ? this.onerror(new Error('private decode details')) : this.onload()); } };
     const destination = { value: '', dataset: { invalid: 'Invalid URL' }, addEventListener(name, handler) { this.input = handler; }, setCustomValidity(message) { this.validation = message; } };
     const output = { value: 'Untrusted textarea text' };
+    const copy = { disabled: false };
+    const destinationError = { textContent: '' };
     const anchor = { href: 'https://example.test/' };
     const template = { content: { querySelector: () => anchor }, get innerHTML() { return '<p><a href="' + anchor.href + '"><img></a></p>'; } };
     const root = { dataset: {}, hasAttribute: () => sendy,
         querySelector: selector => ({ 'button[data-ect-image-url]': button, img: image, '[data-ect-image-result]': result,
-            ...(sendy ? { '[data-ect-email-destination]': destination, '[data-ect-sendy-html]': output, 'template[data-ect-sendy-template]': template } : {}) })[selector] };
+            ...(sendy ? { '[data-ect-email-destination]': destination, '[data-ect-sendy-html]': output, 'template[data-ect-sendy-template]': template,
+                '[data-ect-copy="ect-sendy-html"]': copy, '#ect-email-destination-error': destinationError } : {}) })[selector] };
     class TestURL extends URL { static createObjectURL() { return 'blob:synthetic-result'; } static revokeObjectURL(value) { revoked.push(value); } }
     const context = vm.createContext({ URL: TestURL, AbortController, Blob, Promise, Date, document: { baseURI: 'https://example.test/', querySelectorAll: () => [root], getElementById: () => report },
         setTimeout(fn, delay) { check(delay === 15000, 'test has a bounded 15-second deadline'); const id = timeouts.size + 1; timeouts.set(id, fn); return id; }, clearTimeout(id) { timeouts.delete(id); },
@@ -41,7 +44,8 @@ function harness({ ok = true, status = 200, mime = 'image/png', width = 300, net
         } }
     });
     const execute = () => vm.runInContext(code, context); execute();
-    return { requests, button, report, image, result, destination, output, timeouts, revoked, execute, blobs: () => blobs, click: () => button.click(), expire: () => [...timeouts.values()].forEach(fn => fn()) };
+    return { requests, button, report, image, result, destination, output, copy, destinationError,
+        timeouts, revoked, execute, blobs: () => blobs, click: () => button.click(), expire: () => [...timeouts.values()].forEach(fn => fn()) };
 }
 async function main() {
     const h = harness();
@@ -71,9 +75,11 @@ async function main() {
     const sendy = harness({ sendy: true });
     sendy.destination.input();
     check(sendy.output.value === '' && sendy.destination.validation === 'Invalid URL', 'an invalid destination clears the snippet');
+    check(sendy.copy.disabled && sendy.destinationError.textContent === 'Invalid URL', 'an invalid destination announces the error and disables copying');
     sendy.destination.value = 'https://example.test/offer';
     sendy.destination.input();
     check(sendy.output.value === '<p><a href="https://example.test/offer"><img></a></p>' && sendy.destination.validation === '', 'changing the destination rebuilds the snippet from server markup');
+    check(!sendy.copy.disabled && sendy.destinationError.textContent === '', 'a valid destination makes the updated snippet available again');
     console.log(`STATUS JAVASCRIPT DOUBLES PASS: ${checks} assertions`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

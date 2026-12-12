@@ -62,6 +62,8 @@
     var destination = root.querySelector('[data-ect-email-destination]');
     var output = root.querySelector('[data-ect-sendy-html]');
     var template = root.querySelector('template[data-ect-sendy-template]');
+    var copy = root.querySelector('[data-ect-copy="ect-sendy-html"]');
+    var destinationError = root.querySelector('#ect-email-destination-error');
     var anchor = template && template.content.querySelector('a');
     if (destination && output && anchor) {
         destination.addEventListener('input', function () {
@@ -71,9 +73,13 @@
                 anchor.href = link.href;
                 output.value = template.innerHTML;
                 destination.setCustomValidity('');
+                if (destinationError) destinationError.textContent = '';
+                if (copy) copy.disabled = false;
             } catch {
                 destination.setCustomValidity(destination.dataset.invalid);
                 output.value = '';
+                if (destinationError) destinationError.textContent = destination.dataset.invalid;
+                if (copy) copy.disabled = true;
             }
         });
     }
