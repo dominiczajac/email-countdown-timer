@@ -20,11 +20,13 @@ The **Time Zone** selector initializes new forms from the browser zone when supp
 
 **Create Timer** and **Save Changes** submit explicitly. There is no autosave. Invalid fields are marked individually and listed in an error summary. With JavaScript, focus moves to the summary and linked fields open their enclosing sections. Server validation preserves entered scalar values; malformed non-scalar requests are rejected. A failed database write must not show a success message.
 
-The form tracks unsaved changes locally; browsers may warn before leaving an edited form. No save-status badge is shown. No request is made for each keystroke or color change. The contrast helper compares digit/label colors against the image background without changing campaign colors or guaranteeing accessibility of a complete email.
+The form tracks unsaved changes locally and may warn before you leave an edited form. The live preview waits briefly for edits to settle before it requests an update. The contrast helper compares digit and label colors against the image background.
 
 ## Preview and embedding
 
-**Saved Preview** counts down locally in a sandboxed iframe using the saved deadline and rasterized local font. Save first to apply form changes. Reduced-motion settings show a snapshot. With ordinary motion enabled, returning to a hidden tab catches up without repeated server requests. JavaScript is required for ticking; no-JS keeps a static PNG snapshot. There is no Preview Animation button or per-second polling.
+**Live preview** shows the unsaved design at mobile, tablet or desktop widths. Choose the website timer or the first frame of the email image. Use **Timing** to simulate fewer than 24 hours remaining or an expired timer. Website-only schedules display a message in email mode. The preview updates inside wp-admin. If plugin assets are served from a different origin, use the same origin as wp-admin to load the preview.
+
+Open **Compare with saved version** to view the last saved timer. The saved frame ticks with JavaScript and uses a static PNG when JavaScript is disabled. Save your changes before copying updated embed codes.
 
 **Embed Codes** offers Image URL, image-only Email HTML, Website Shortcode and External website (iframe). Copy the iframe into another website’s HTML editor; scripts must be allowed and host framing headers must permit the standalone frame URL. Email HTML retains image alternative text without an appended deadline paragraph. Add explanatory deadline text in your own template when needed. No image can guarantee correct countdown timing in all email clients because proxies, prefetch and caching remain outside this plugin's control.
 

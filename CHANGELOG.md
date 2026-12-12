@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preview unsaved timer designs at mobile, tablet and desktop widths. The editor can show the website timer or the email image and lets you simulate less than one day remaining or an expired timer.
+
 ## 12.15.0
 
 - Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.

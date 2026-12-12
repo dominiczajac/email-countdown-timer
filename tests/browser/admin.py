@@ -301,6 +301,22 @@ with sync_playwright() as p:
     studio = page.locator('[data-tickloom-live-preview]')
     snapshot = studio.frame_locator('iframe:not(.tickloom-preview-pending)')
     expect(studio.locator('[data-preview-status]')).to_contain_text('Preview updated', timeout=15000)
+    preview_url = studio.get_attribute('data-preview-url')
+    preview_form = page.locator('#ect-editor').evaluate('(form) => Object.fromEntries(new FormData(form))')
+    preview_form.update(json.loads(studio.get_attribute('data-preview-post')))
+    preview_form.update(tickloom_preview_surface='email', tickloom_preview_sample='expired')
+    check(context.request.get(preview_url, params={'action':preview_form['action']}).status == 405, 'design preview rejects GET')
+    check(context.request.post(preview_url, form=dict(preview_form, _wpnonce='invalid')).status == 403,
+          'design preview verifies the editor nonce')
+    check(context.request.post(preview_url, form=dict(preview_form, tz='Not/AZone')).status == 422,
+          'design preview rejects an invalid time zone')
+    email_preview = context.request.post(preview_url, form=preview_form)
+    check(email_preview.ok and 'no-store' in email_preview.headers['cache-control']
+          and "sandbox allow-scripts" in email_preview.headers['content-security-policy']
+          and 'src="data:image/png;base64,' in email_preview.text(), 'expired email preview is an isolated no-store image')
+    website_only = context.request.post(preview_url, form=dict(preview_form, schedule_mode='evergreen', duration_minutes='1'))
+    check(website_only.ok and 'This timing mode is available for website countdowns.' in website_only.text(),
+          'email preview explains website-only timing modes')
     studio.get_by_label('Timing').select_option('under-day')
     studio.get_by_label('Viewport').select_option('768')
     expect(studio.locator('iframe:not(.tickloom-preview-pending)')).to_have_css('width', '768px')
