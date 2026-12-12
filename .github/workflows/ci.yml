@@ -55,7 +55,9 @@ jobs:
         env:
           ECD_REQUIRE_GD: '1'
           ECD_REQUIRE_IMAGICK: ${{ matrix.backend == 'imagick' && '1' || '0' }}
-        run: php tests/run.php
+        run: |
+          php tests/run.php
+          php tests/url-rules.php
       - name: Reconciled alt, privacy and image-only cache contracts
         run: |
           php tests/alt-run.php
@@ -66,6 +68,7 @@ jobs:
           php tests/cache-bootstrap.php same-basename
           php tests/cache-bootstrap.php old-site
           php tests/cache-bootstrap.php old-network
+          php tests/cache-bootstrap.php previous-candidate
           python3 tests/privacy-contracts.py
           node tests/countdown.test.cjs
           node tests/admin-unit.cjs
@@ -96,6 +99,8 @@ jobs:
           node tests/gutenberg/editor-unit.cjs
           node tests/frame-clock.cjs
           node tests/live-countdown.cjs
+          node tests/timer-datalayer.cjs
+          node tests/shipping-datalayer.cjs
       - name: Uninstall safety regression tests
         run: php tests/uninstall.php
       - name: Privacy-sensitive API guardrail

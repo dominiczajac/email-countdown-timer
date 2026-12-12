@@ -14,17 +14,18 @@ Shortcodes and classic-editor usage are unchanged. Dynamic blocks are empty when
 
 The sidebar **Website display** defaults to **Image**. Select **Live text** to
 update digits locally for as long as the page stays open, without image polling.
-The editor continues to show a static campaign image, with explicit guidance that
-the published text uses theme typography. Labels, colors, hidden days and the
+The editor shows a locally ticking canvas preview. The published live text
+uses theme typography. Labels, colors, hidden days and the
 absolute deadline come from the saved campaign. Image fonts/sizes/width do not
 control live text. No saved campaign is migrated or copied into the post.
 
-Visitors can pause/resume; reduced-motion visitors start paused with a current
-snapshot. Hidden pages suspend ticking and catch up when visible. Digits are
+The countdown starts automatically and has no playback controls. Visitors with
+reduced motion see a snapshot. Hidden pages suspend ticking and catch up when
+visible if motion is enabled. Digits are
 silent to screen readers; the exact deadline remains accessible. Without
 JavaScript the component labels itself a snapshot. A configured end image makes
 one static `mode=end` image request at expiry and fits the reserved stage; failure
-leaves zero digits visible. Browser clocks must be accurate. End-only output cannot return a pre-deadline countdown if the visitor clock runs ahead. A paused snapshot stays frozen until resumed. Purge page caches
+leaves zero digits visible. Browser clocks must be accurate. End-only output cannot return a pre-deadline countdown if the visitor clock runs ahead. Purge page caches
 after campaign changes; cached HTML does not poll for new settings. See the
 [decision and limits](LIVE-WEBSITE-COUNTDOWN.md).
 

@@ -1,6 +1,6 @@
 # Privacy and local fonts
 
-Scope: plugin source 12.4.2, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
+Scope: plugin source 12.12.0, not the entire WordPress installation. This describes technical behavior; it is not a GDPR/ePrivacy certification or an assertion that no personal data can ever be processed by the site.
 
 ## What this plugin stores
 
@@ -10,9 +10,9 @@ The rendering lock stores no options, files or scheduled jobs. Its name derives 
 
 ## What the shipped code does not collect
 
-No impression/open counters, recipient email addresses, visitor IDs, IP addresses, user-agent strings, referrers, analytics events or fingerprinting data are collected or intentionally logged by the plugin. It does not set cookies or use browser localStorage, sessionStorage or IndexedDB. It does not send telemetry, call an external font service, read the clipboard or send email. Copy buttons write selected embed code to the clipboard only after an explicit action. The refresher's temporary in-memory boolean only prevents duplicate listeners; `_t` is a freshness timestamp, not a visitor identifier.
+No impression/open counters, recipient email addresses, visitor IDs, IP addresses, user-agent strings, referrers, analytics events or fingerprinting data are collected or intentionally logged by the plugin. It does not set cookies or use sessionStorage or IndexedDB. If an administrator chooses an evergreen timer, its website rendering uses `localStorage` to store a numeric deadline under a key shared by every browser displaying that timer. The number never leaves the browser, is not a visitor identifier and can be reset by clearing site data. It does not send telemetry, call an external font service, read the clipboard or send email. Copy buttons write selected embed code to the clipboard only after an explicit action. The refresher's temporary in-memory boolean only prevents duplicate listeners; `_t` is a freshness timestamp, not a visitor identifier.
 
-The only browser resources added are local plugin assets and the timer image URL. The font used to draw the image is read by GD/FreeType on the server; visitors/email readers receive image bytes, not a font download. The admin shell uses system typography. Generated embed markup requests no-referrer where supported, but email clients may strip that attribute.
+The only browser resources added are local plugin assets and the timer image URL. A recurring or date-list Live text timer reads the next public deadline through a same-origin `HEAD` request to that existing image URL at rollover. The web-only shipping cutoff uses the same restricted `HEAD` request to read the current dispatch window. The response exposes only public timing and whether dispatch is open, not the configured holiday list. Neither lookup sends cookies or a stored deadline. The font used to draw the image is read by GD/FreeType on the server; visitors/email readers receive image bytes, not a font download. The admin shell uses system typography. Generated embed markup requests no-referrer where supported, but email clients may strip that attribute.
 
 These statements are supported by code review, a static sensitive-API guardrail, and synthetic HTTP/browser tests. A guardrail is not a complete information-flow proof. Adding an external service later requires a separate review and updated disclosure.
 
@@ -33,6 +33,10 @@ Uninstall with the existing opt-in removes plugin-owned data; it does not erase 
 Timer names are required in current creation/editing forms and stored as administrator-only metadata. Opaque public IDs are generated independently and hidden from ordinary management fields. Names are excluded from renderer normalization, image caches, shortcode/email HTML. In Gutenberg, only administrators with manage_options receive names as choice labels; other content editors receive IDs. Existing unnamed records are preserved; explicitly submitted blank or duplicate names are rejected. Opt-in uninstall removes names with the timer option.
 
 The editor's explicit **Refresh campaigns** action makes one authenticated request to this site's WordPress admin AJAX handler. It sends a post-context ID and nonce and receives at most 250 campaign IDs and editor URLs. Permissions are rechecked on each request; there is no anonymous catalog, visitor polling or persistent client storage. The dashboard widget uses a native form and links, with no background requests or image generation. These editor/admin actions do not collect email opens or visitor analytics.
+
+Saving or removing a named preset is an explicit, same-origin admin action. A preset stores its administrator-entered name, appearance and display labels in the site option `email_countdown_timer_custom_presets`, with no timer identity or schedule. Only administrators can access presets in the timer editor and Quick Create. Their names are never published, but applying and saving the preset can make its display labels public. Opt-in uninstall removes the option.
+
+The review notice appears only in the site’s WordPress admin. The Tickloom plugins coordinate to display one notice and share a 30-day pause for that site and administrator. If an administrator uses it, WordPress stores a local per-site user option named `tickloom_ect_review_prompt` with a snooze timestamp or a dismissal marker and a timestamp. Following the optional review link opens the ordinary WordPress.org form without a chosen rating. The plugin cannot tell whether a review is submitted and never sends the saved preference to the directory. Opt-in uninstall removes this site’s reminder settings.
 
 ## Manual fonts and persistent storage
 

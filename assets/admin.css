@@ -21,8 +21,12 @@
 .email-countdown-admin .ect-editor-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
 .email-countdown-admin .ect-editor-grid > *, .email-countdown-admin .ect-two-fields > *, .email-countdown-admin .ect-colors > * { min-width:0; }
 .email-countdown-admin .ect-two-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-.email-countdown-admin .ect-colors { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
-.email-countdown-admin .ect-colors label[data-ect-picker] { font-size:.8125rem; font-weight:400; }
+.email-countdown-admin .ect-colors { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr)); gap:1rem; }
+.email-countdown-admin .ect-color-control { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:.5rem; }
+.email-countdown-admin .ect-color-control .ect-field { display:contents; }
+.email-countdown-admin .ect-color-control .ect-field > label, .email-countdown-admin .ect-color-control .ect-field > p { grid-column:1/-1; }
+.email-countdown-admin .ect-color-control input[type=text] { grid-column:1; grid-row:2; }
+.email-countdown-admin .ect-color-control label[data-ect-picker] { grid-column:2; grid-row:2; width:44px; margin:0; }
 .email-countdown-admin .ect-field { margin-block-end:1rem; }
 .email-countdown-admin input:not([type=checkbox]):not([type=hidden]), .email-countdown-admin select, .email-countdown-admin textarea { font-size:1rem; width:100%; max-width:none; min-width:0; min-height:44px; border:1px solid #787c82; border-radius:4px; background:#fff; color:#1d2327; padding:.5rem .625rem; }
 .email-countdown-admin input[type=color] { cursor:pointer; padding:4px; }
@@ -49,6 +53,9 @@
 .email-countdown-admin .ect-row-actions a { min-height:44px; display:inline-flex; align-items:center; }
 .email-countdown-admin .ect-pagination { justify-content:flex-end; margin-block-start:1rem; }
 .email-countdown-admin .ect-save-row { margin-block-end:1.5rem; }
+.email-countdown-admin [data-ect-custom-preset-controls][hidden] { display:none; }
+.email-countdown-admin #ect-preset-name { max-width:min(100%, 16rem); }
+.email-countdown-admin #ect-custom-preset-status:not(:empty) { flex-basis:100%; }
 .email-countdown-admin .ect-danger { border-inline-start:4px solid #b32d2e; }
 .email-countdown-admin .notice { margin:1rem 0; }
 .email-countdown-admin #ect-errors { padding:1rem; }
@@ -65,3 +72,27 @@
 @media (max-width:1100px) { .email-countdown-admin .ect-editor-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:480px) { .email-countdown-admin .ect-card { padding:1rem; } .email-countdown-admin .ect-two-fields, .email-countdown-admin .ect-colors { grid-template-columns:minmax(0,1fr); } .email-countdown-admin .ect-header { margin-block:1rem; } }
 @media (prefers-reduced-motion:reduce) { .email-countdown-admin *, .email-countdown-admin *::before, .email-countdown-admin *::after { scroll-behavior:auto !important; } }
+
+/* Shared editor primitives used only on the plugin’s administrative screens. */
+.tickloom-edit-tabs[hidden], [data-tickloom-panel][hidden] { display: none !important; }
+.tickloom-edit-tabs { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem .8rem; margin: 0 0 .85rem; }
+.tickloom-edit-tabs-list { display: flex; flex: 1 1 24rem; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid #dcdcde; border-radius: 6px; background: #f0f0f1; }
+.tickloom-edit-tabs-list button { border: 0; border-radius: 3px; padding: .5rem .7rem; background: transparent; color: #1d2327; font: inherit; font-weight: 600; cursor: pointer; }
+.tickloom-edit-tabs-list button:hover { background: #fff; }
+.tickloom-edit-tabs-list button[aria-selected="true"] { background: #fff; color: #135e96; box-shadow: 0 0 0 1px #b6d5eb; }
+.tickloom-edit-tabs-list button:focus-visible { outline: 2px solid #2271b1; outline-offset: -2px; }
+.tickloom-edit-tabs button[aria-pressed="true"] { background: #dceaf5; }
+.tickloom-companions { border: 1px solid #dcdcde; border-radius: 6px; background: #fff; margin: 0 0 1rem; padding: 14px; }
+.tickloom-companions h2 { margin: 0 0 .65rem; font-size: 15px; }
+.tickloom-companion { display: block; border: 1px solid #dcdcde; border-radius: 5px; background: #fff; overflow: hidden; color: #1d2327; text-decoration: none; overflow-wrap: anywhere; }
+.tickloom-companions-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.tickloom-companion:focus-within, .tickloom-companion:has(.tickloom-companion-link:hover) { border-color: #2271b1; color: #1d2327; }
+.tickloom-companion-link { display: block; }
+.tickloom-companion-link:focus-visible { outline: 3px solid #2271b1; outline-offset: -3px; }
+.tickloom-companion img { width: 100%; height: auto; display: block; }
+.tickloom-companion-info { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .55rem; padding: .45rem .65rem; }
+.tickloom-companion-status { display: inline-flex; align-items: center; gap: .32rem; padding: .12rem .45rem; border: 1px solid; border-radius: 999px; font-size: 11px; font-weight: 650; line-height: 1.4; }
+.tickloom-companion-status::before { content: ''; width: .43rem; height: .43rem; border-radius: 50%; border: 1px solid currentColor; background: currentColor; }
+.tickloom-companion-status--active { color: #14532d; background: #e4f6e8; border-color: #9acba4; }
+.tickloom-companion-status--inactive { color: #8d271d; background: #fff0ed; border-color: #e8aaa0; }
+.tickloom-companion-hint { flex-basis: 100%; color: #50575e; font-size: 12px; }

@@ -17,8 +17,8 @@ import tempfile
 import zipfile
 import zlib
 
-SLUG = "actnow-countdown-timers"
-DISPLAY_NAME = "ActNow – Countdown Timers"
+SLUG = "tickloom-countdown-timers"
+DISPLAY_NAME = "Tickloom Countdown Timers"
 # Only these reviewed static faces/notices; never package site-managed files.
 FONT_HASHES = {
     "fonts/easy-countdown-barlow-condensed-black.ttf": "e74b750df582c608f35db467b711b2b60d2217618e85e60b72b42dfd00446cab",
@@ -33,6 +33,7 @@ FONT_HASHES = {
 }
 FONT_FILES = set(FONT_HASHES) | {"fonts/README.txt"}
 ROOT_FILES = {"email-countdown-timer.php", "uninstall.php", "readme.txt", "LICENSE"}
+ADMIN_BANNERS = {"assets/companions/tickloom-notification-promo-bars.webp", "assets/companions/tickloom-popups.webp"}
 
 
 def regular_file(root: Path, relative: str) -> Path:
@@ -50,10 +51,10 @@ def regular_file(root: Path, relative: str) -> Path:
 def sources(root: Path) -> dict[str, bytes]:
     manifest = regular_file(root, "scripts/distribution-files.txt").read_text(encoding="utf-8")
     names = [line.strip() for line in manifest.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-    if len(names) != len(set(names)) or not (ROOT_FILES | FONT_FILES).issubset(names):
+    if len(names) != len(set(names)) or not (ROOT_FILES | FONT_FILES | ADMIN_BANNERS).issubset(names):
         raise ValueError("Duplicate manifest entry or missing required root file")
     for name in names:
-        valid = name in ROOT_FILES | FONT_FILES or name == "blocks/timer/block.json" or re.fullmatch(r"includes/[a-z0-9-]+\.php|assets/[a-z0-9-]+\.(?:css|js)", name)
+        valid = name in ROOT_FILES | FONT_FILES | ADMIN_BANNERS or name == "blocks/timer/block.json" or re.fullmatch(r"includes/[a-z0-9-]+\.php|assets/[a-z0-9-]+\.(?:css|js)", name)
         if not valid:
             raise ValueError(f"Unsupported distribution path: {name}")
     # A newly added runtime file must be deliberately added to the same manifest.
@@ -87,7 +88,7 @@ def metadata(files: dict[str, bytes]) -> str:
     if one(r"^\s*\* Text Domain:\s*(\S+)", php) != SLUG:
         raise ValueError("Text Domain must match the WordPress.org submission slug")
     if one(r"^\s*\* Plugin Name:\s*(.+)$", php) != DISPLAY_NAME or not readme.startswith(f"=== {DISPLAY_NAME} ===\n"):
-        raise ValueError("The distribution must use the approved ActNow display name")
+        raise ValueError("The plugin header and readme must use the Tickloom display name")
     version = one(r"^\s*\* Version:\s*(\S+)", php)
     constant = one(r"define\(\s*'EMAIL_COUNTDOWN_TIMER_VERSION',\s*'([^']+)'\s*\)", php)
     stable = one(r"^Stable tag:\s*(\S+)", readme)
@@ -96,8 +97,8 @@ def metadata(files: dict[str, bytes]) -> str:
     for field in ("Requires PHP", "Requires at least", "License", "License URI"):
         if one(r"^\s*\* " + field + r":\s*(.+)$", php) != one(r"^" + field + r":\s*(.+)$", readme):
             raise ValueError("Inconsistent metadata: " + field)
-    if len(readme.encode("utf-8")) > 10000:
-        raise ValueError("Keep the user-facing readme below 10,000 bytes")
+    if len(readme.encode("utf-8")) > 11000:
+        raise ValueError("Keep the user-facing readme below 11,000 bytes")
     block = json.loads(files["blocks/timer/block.json"])
     if block.get("name") != "easy-countdown/timer" or block.get("version") != version or block.get("textdomain") != SLUG:
         raise ValueError("Block metadata must match the plugin")

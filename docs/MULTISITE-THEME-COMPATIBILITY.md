@@ -47,8 +47,8 @@ GIFs require all 60 one-second frames. Requests for each sibling's private
 campaign must return the real 404 pixel, never that sibling's timer.
 
 Real browsers visit every dashboard and Media Library. Active sites show the
-correct preview/image dimensions and live deadline, tick/pause/resume without
-per-second image requests. A real form save changes the blue campaign's private
+correct preview/image dimensions and live deadline. Live text ticks without
+per-second image requests and shows a snapshot with reduced motion. A real form save changes the blue campaign's private
 name; CLI snapshots must prove both siblings unchanged and then all data restored
 after another real form save. Off controls retain the literal shortcode and no
 active endpoint, preview or live widget. This is not a claim about lower-role

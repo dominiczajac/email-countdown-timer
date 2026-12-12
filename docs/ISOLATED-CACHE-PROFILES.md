@@ -60,7 +60,7 @@ ordinary page hits using an origin-generation marker, with independent URLs and
 explicit cache purging between states. Optimizer profiles must prove a generated
 asset is served. Image requests must still reach the renderer and decode, with
 correct MIME/no-store policy; active states exercise saved timers, the native
-block/live text and pause/resume in a real browser. Keep timeouts and native-log
+block, live ticking and reduced-motion behavior in a real browser. Keep timeouts and native-log
 gates strict. Retain all negative outcomes and report the exact failing phase;
 no retry is used to replace a failed result.
 

@@ -1,6 +1,79 @@
 # Changelog
 
-## 12.9.0 (review candidate)
+## 12.15.0
+
+- Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.
+- Add page rules with one ID, same-site URL, path, or regex per line and priority for exclusions. Each list accepts up to 8,192 bytes, including up to eight 240-byte regexes with bounded work. Invalid rules are reported without saving changes.
+- Let the timed sale countdown on an opted-in simple WooCommerce product hide its visible deadline while retaining it for assistive technology.
+
+## 12.14.0
+
+- Let the standard WooCommerce single product template and Product Price block display a countdown from the opted-in simple product’s native sale dates. Clear product HTML once after opting in and keep `/wp-json/tickloom-countdown-timers/v1/sale/` (or its `rest_route` equivalent) uncached. Open pages recheck within about a minute and hide at the last confirmed deadline.
+
+## 12.13.0
+
+- Add an optional data layer for website timer views, linked clicks, and live completion.
+
+## 12.12.0
+
+- Save the editor’s current appearance and four labels as a named preset without saving the timer.
+- Apply saved presets in the editor and Quick Create, without copying campaign names, deadlines, coupons or media. Removing a preset leaves existing timers unchanged.
+
+## 12.10.1
+
+- Organize editor settings into tabs. Link companion banners to the native WordPress installer or the companion editor.
+
+## 12.10.0
+
+- Add calendar-day recurrence (1–365 days) and up to 32 calendar dates. The existing static image `HEAD` response carries public schedule metadata for rollover in Live text.
+- Add evergreen website timers and shared planned-send email timers (1–43,200 minutes). Evergreen saves a deadline only in the current browser. Changing the duration starts a new countdown for visitors. Planned-send previews use the shared bounded image cache.
+- Link a WooCommerce coupon expiry to a fixed or planned-send deadline. Saved fixed timers keep their existing IDs and output.
+
+## 12.9.10
+
+- Explain accepted HEX color formats in the editor and cover validation and shorthand persistence in real WordPress.
+- Verify the physical position of right-aligned Gutenberg countdowns across Chromium versions.
+
+## 12.9.9
+
+- Place a color picker next to each HEX field. Accept three- or six-digit HEX colors with an optional leading hash.
+
+## 12.9.8
+
+- Remove the unused label row from raster and iframe countdowns with all four labels empty. Center the numbers in live blocks.
+
+## 12.9.7
+
+- Keep the accessible deadline inside the iframe viewport to prevent a scrollbar in compact embeds.
+
+## 12.9.6
+
+- Update promo bar digits with reduced motion, without visual transitions.
+
+## 12.9.5
+
+- Add a transparent timer frame for Tickloom Notification & Promo Bars, preserving the saved font and text colors.
+
+## 12.9.4
+
+- Shorten the WordPress admin menu labels to Tickloom timers and Timers.
+
+## 12.9.3
+
+- Remove playback buttons from live website blocks, embedded timers and editor previews.
+- Show a current snapshot in live text and iframe views when reduced motion is enabled.
+
+## 12.9.2 (review candidate)
+
+- Sanitize or strictly validate timer, admin, and block editor request fields at their entry points.
+- Generate `tickloom_timer` shortcodes and `tickloom-timers` admin links. Keep the old shortcode as a compatibility alias and redirect existing admin bookmarks.
+
+## 12.9.1 (prior review candidate)
+
+- Use Tickloom Countdown Timers and `tickloom-countdown-timers` for the updated directory submission.
+- Preserve saved timers, embeds and access to custom fonts from earlier installations. Write new font access rules only to the Tickloom uploads directory.
+
+## 12.9.0 (prior review candidate)
 
 - Rename the display name, package directory and translation domain to ActNow – Countdown Timers. Continue using the persisted block name, saved timer settings and public URLs.
 - Store new fonts and rules under the ActNow uploads directory. Read legacy fonts and restrict opt-in cleanup to each original ownership directory.

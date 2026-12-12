@@ -101,7 +101,7 @@ try:
         executable = shutil.which('google-chrome') or shutil.which('chromium')
         assert executable, 'A real installed Chromium binary is required'
         browser = p.chromium.launch(executable_path=executable, args=['--no-sandbox'])
-        context = browser.new_context(viewport={'width':1440,'height':1000}, reduced_motion='reduce')
+        context = browser.new_context(viewport={'width':1440,'height':1000}, reduced_motion='no-preference')
         page = context.new_page()
         # Core hydrates preferences asynchronously and can show this guide after
         # the canvas is ready. Handle it whenever it blocks a real action; core
@@ -158,6 +158,8 @@ try:
         preview = frame.locator('.wp-block-easy-countdown-timer iframe').first
         expect(preview).to_be_visible()
         live=preview.content_frame.locator('#ect-frame-canvas');expect(live).to_be_visible()
+        expect(preview.content_frame.locator('button')).to_have_count(0)
+        expect(page.get_by_role('button', name='Pause preview')).to_have_count(0)
         left=int(live.get_attribute('data-remaining'));page.wait_for_timeout(2100)
         check(int(live.get_attribute('data-remaining'))<left,'native block preview counts locally')
         page.wait_for_timeout(8500)
@@ -206,6 +208,7 @@ try:
         blocks=page.evaluate("wp.data.select('core/block-editor').getBlocks().filter(b=>b.name==='easy-countdown/timer').map(b=>({attrs:b.attributes,valid:b.isValid}))")
         check(all(b['valid'] for b in blocks),'reopen has no invalid block')
         check(blocks[0]['attrs']['timerId']=='gutenberg-a' and blocks[0]['attrs']['alignment']=='center','selection and alignment survive reopen')
+        check(blocks[1]['attrs']['timerId']=='gutenberg-b' and blocks[1]['attrs']['alignment']=='right','right alignment survives reopen')
         check(json.loads(wp('option','get','easy_countdown_timers','--format=json'))==json.loads(original),'block edits do not mutate saved campaigns')
         # New anonymous context: no administrator cookie, actual frontend image fetches.
         anon=browser.new_context(viewport={'width':1280,'height':900})
@@ -228,7 +231,14 @@ try:
         check(len(set(imgs.evaluate_all('(xs)=>xs.map(x=>x.id)')))==2,'multiple block images have unique IDs')
         check(imgs.first.get_attribute('alt')=='Gutenberg campaign A','frontend uses saved alternative text')
         check(front.locator('.wp-block-easy-countdown-timer').first.evaluate('(el)=>getComputedStyle(el).justifyContent')=='center','frontend centered alignment')
-        check(front.locator('.wp-block-easy-countdown-timer').nth(1).evaluate('(el)=>getComputedStyle(el).justifyContent')=='flex-end','frontend right alignment')
+        # Chrome 158 exposes flex-end as flow-end in computed styles. Check the
+        # actual alignment of the saved timer image with room to move instead.
+        right_timer = front.get_by_role('img', name='Gutenberg campaign B', exact=True)
+        check(right_timer.evaluate('''image => {
+            const bounds = image.getBoundingClientRect();
+            const block = image.closest('.wp-block-easy-countdown-timer').getBoundingClientRect();
+            return block.width > bounds.width + 1 && Math.abs(block.right - bounds.right) < 1;
+        }'''), 'frontend right alignment')
         check(not any('block-editor.js' in x for x in front_requests),'new editor JS never loaded by frontend')
         for width in [320,768]:
             front.set_viewport_size({'width':width,'height':900})

@@ -24,7 +24,8 @@ final class Email_Countdown_Timer_Embed {
         }
         try {
             $config = Email_Countdown_Timer_Config::normalize( $data );
-            $box = ( new Email_Countdown_Timer_Renderer() )->measure( $config, Email_Countdown_Timer_Config::deadline( $config ), $now );
+            $deadline = Email_Countdown_Timer_Config::deadline( $config, $now );
+            $box = ( new Email_Countdown_Timer_Renderer() )->measure( $config, $deadline, Email_Countdown_Timer_Config::snapshot_time( $config, $deadline, $now ) );
             $size = array( 'width' => $box['width'], 'height' => $box['height'] );
         } catch ( Throwable $error ) {
             // A malformed legacy record or unavailable font must not break the page.

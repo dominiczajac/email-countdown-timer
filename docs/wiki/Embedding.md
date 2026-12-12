@@ -5,17 +5,21 @@
 In **Embed Codes > Website**, choose the native Easy Countdown block in Gutenberg or copy **Website Shortcode** for other editors. Create campaigns with Quick Create in the plugin panel or the Easy Countdown dashboard widget; the widget also links to existing timers and is limited to users who already have `manage_options`. If you create a campaign in another tab while using Gutenberg, select **Refresh campaigns** to update the list without reloading your post.
 
 ```text
-[ecd_timer id="promotion"]
+[tickloom_timer id="promotion"]
 ```
+
+Published `[ecd_timer]` shortcodes keep working as a compatibility alias.
 
 The shortcode creates a responsive `img` element and loads one shared script. When document visibility changes to `visible`, the images are fetched again with the `_t` parameter. There is no continuous server polling or new request for each frame.
 
 For a continuously updating website block, select **Website display > Live text**
 in its sidebar. This explicit choice uses theme typography with the saved colors,
-labels and deadline. It includes Pause/Resume, starts paused for reduced motion,
+labels and deadline. It shows a snapshot for reduced motion,
 and makes no repeated image requests. Without JavaScript it shows a labeled
 snapshot and the exact deadline. Image mode and the shortcode keep GIF behavior.
 Clear page caches after campaign changes; browser clock accuracy matters.
+
+Use **Website text and rules** in the timer editor to add optional formatted text before and after a timer. It sits beside the timer on wide screens and above or below it on mobile. To show or hide the embed on specific pages, enter one same-site URL, post or page ID, exact path, prefix path, or rule such as `regex ^/offers/[a-z-]+$` per line. Exclusions win. These settings apply to the WordPress shortcode and block. They do not change the GIF output, external iframe, or timer-only preview inside the block editor.
 
 ## Email HTML
 

@@ -8,13 +8,15 @@ set_error_handler(static function ($code, $message, $file, $line) {
 });
 ob_start(); // Endpoint tests intentionally write headers.
 define('ABSPATH', __DIR__.'/');
+define('DAY_IN_SECONDS', 86400);
 $options = $transients = $scripts = [];
 $admin = true; $nonce = true; $writes = 0; $checks = 0; $statusCode = 200;
 class ECD_Test_Stop extends RuntimeException {}
 function add_action(...$args) {}
 function do_action($name, ...$args) { foreach ($GLOBALS['test_actions'][$name] ?? [] as $handler) $handler(...$args); }
 function apply_filters($name, $value, ...$args) { foreach ($GLOBALS['test_filters'][$name] ?? [] as $handler) $value=$handler($value, ...$args); return $value; }
-function add_shortcode(...$args) {}
+function add_shortcode($tag, $handler) { $GLOBALS['shortcodes'][$tag] = $handler; }
+function shortcode_exists($tag) { return isset($GLOBALS['shortcodes'][$tag]); }
 function add_menu_page(...$args) {}
 function current_user_can($cap, ...$args) {
     if (array_key_exists($cap, $GLOBALS['test_capabilities'] ?? [])) {
@@ -23,7 +25,21 @@ function current_user_can($cap, ...$args) {
     }
     return $GLOBALS['admin'];
 }
+function get_post_type($id) { return $GLOBALS['test_post_types'][$id] ?? false; }
+if (!function_exists('is_multisite')) {
+    function is_multisite() { return false; }
+}
+function is_network_admin() { return $GLOBALS['test_network_admin'] ?? false; }
+function is_user_admin() { return false; }
+function is_admin() { return $GLOBALS['test_is_admin'] ?? false; }
+if (!function_exists('wp_create_nonce')) { function wp_create_nonce($action) { return 'test-nonce-'.$action; } }
+function wp_nonce_url($url, $action) { return add_query_arg('_wpnonce', 'unit-test-nonce', $url); }
 function check_admin_referer($action) { if (!$GLOBALS['nonce']) throw new ECD_Test_Stop('nonce'); }
+function get_current_user_id() { return $GLOBALS['test_current_user_id'] ?? 1; }
+function get_user_option($key, $id) { return $GLOBALS['test_user_options'][$id][$key] ?? false; }
+function update_user_option($id, $key, $value) { $GLOBALS['test_user_options'][$id][$key] = $value; return true; }
+function wp_get_referer() { return false; }
+function sanitize_key($value) { return preg_replace('/[^a-z0-9_\-]/','',strtolower($value)); }
 function get_option($key, $default=[]) { return $GLOBALS['options'][$key] ?? $default; }
 function update_option($key, $value, $autoload=false) { $GLOBALS['options'][$key]=$value; return true; }
 function get_transient($key) { return $GLOBALS['ect_transient_local'][$key] ?? $GLOBALS['transients'][$key] ?? false; }
@@ -40,6 +56,8 @@ function sanitize_hex_color($text) { return preg_match('/^#(?:[0-9a-f]{3}|[0-9a-
 function wp_unslash($text) { return is_array($text) ? array_map('wp_unslash', $text) : (is_string($text) ? stripslashes($text) : $text); }
 function __($text, $domain) { return $GLOBALS['test_translations'][$text] ?? $text; }
 function esc_html__($text, $domain) { return esc_html(__($text, $domain)); }
+function esc_html_e($text, $domain) { echo esc_html__($text, $domain); }
+function esc_attr_e($text, $domain) { echo esc_attr__($text, $domain); }
 function esc_attr__($text, $domain) { return esc_attr(__($text, $domain)); }
 function esc_html($text) { return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8'); }
 function esc_attr($text) { return esc_html($text); }
@@ -91,6 +109,23 @@ require __DIR__.'/accept-header.php';
 $base=ECD_Config::normalize(['deadline'=>'2027-12-31T23:59:59', 'label_d'=>'Dni', 'label_h'=>'Godz', 'label_m'=>'Min', 'label_s'=>'Sek']);
 ok($base['label_d']==='Dni' && $base['label_h']==='Godz' && $base['tz']==='Europe/Warsaw', 'saved legacy labels and time zone preserved');
 ok(ECD_Config::deadline($base)===(new DateTimeImmutable($base['deadline'], new DateTimeZone('Europe/Warsaw')))->getTimestamp(), 'timezone preserved');
+$warsaw = new DateTimeZone('Europe/Warsaw');
+$repeat = ECD_Config::normalize(['schedule_mode'=>'repeat','repeat_every_days'=>1,'deadline'=>'2027-03-27T18:00', 'tz'=>'Europe/Warsaw']);
+$repeatBoundary = (new DateTimeImmutable('2027-03-27 18:00', $warsaw))->getTimestamp();
+ok(ECD_Config::deadline($repeat, $repeatBoundary - 1) === $repeatBoundary, 'repeat holds until the exact boundary');
+ok(ECD_Config::deadline($repeat, $repeatBoundary) === $repeatBoundary + 23 * 3600, 'repeat preserves local time across the spring clock change');
+$dates = ECD_Config::normalize(['schedule_mode'=>'dates','deadline_list'=>'2027-02-02 18:00, 2027-01-15 18:00, 2027-02-02T18:00:00','tz'=>'UTC']);
+ok(substr_count($dates['deadline_list'], ',') === 1, 'equivalent wall-clock timestamps are deduplicated');
+$first = (new DateTimeImmutable('2027-01-15T18:00:00Z'))->getTimestamp();
+$last = (new DateTimeImmutable('2027-02-02T18:00:00Z'))->getTimestamp();
+ok(ECD_Config::deadline($dates, $first - 1) === $first && ECD_Config::deadline($dates, $first) === $last, 'the next deadline is selected from an unordered date list');
+ok(ECD_Config::deadline($dates, $last + 1) === $last, 'a date list ends at its final deadline');
+ok(rejects(fn()=>ECD_Config::normalize(['schedule_mode'=>'dates','deadline_list'=>'2027-02-30 18:00'])) &&
+    rejects(fn()=>ECD_Config::normalize(['schedule_mode'=>'repeat','repeat_every_days'=>0])), 'invalid schedules are rejected');
+$forever = ECD_Config::normalize(['schedule_mode'=>'evergreen','duration_minutes'=>12]);
+ok(ECD_Config::deadline($forever, $first) === $first + 720, 'evergreen resolves a relative preview duration');
+$fromSend = ECD_Config::normalize(['schedule_mode'=>'sent','deadline'=>'2027-01-15 18:00','duration_minutes'=>45,'tz'=>'UTC']);
+ok(ECD_Config::deadline($fromSend, $last) === $first + 2700, 'send mode is calculated from the planned send time independently of opening');
 foreach (['2027-02-30T12:00', '+1 hour', '', '2027-12-31T99:00'] as $date) ok(rejects(fn()=>ECD_Config::normalize(['deadline'=>$date])), 'invalid date');
 foreach (['font'=>'../outside.ttf', 'fixed_width'=>1000000, 'size_digit'=>[], 'lc'=>'red', 'label_s'=>str_repeat('x',257), 'tz'=>'not/a-zone'] as $key=>$value) {
     ok(rejects(fn()=>ECD_Config::normalize(array_replace($base, [$key=>$value]))), 'reject '.$key);
@@ -113,9 +148,26 @@ preg_match('/<input\b[^>]*\bid="ect-timer_id"[^>]*>/', $html, $id_control);
 ok(!empty($id_control[0]) && str_contains($id_control[0], 'readonly') && !preg_match('/\sdisabled(?:\s|=|>)/', $id_control[0]), 'editable form submits its enabled readonly ID control');
 ok(strpos($html, '2027-12-31T23:59:59')!==false, 'deadline seconds preserved');
 $_GET=['edit'=>['x']]; ob_start(); $plugin->renderAdminPage(); ob_end_clean(); ok(true,'array edit input');
+require __DIR__.'/admin-review.php';
+// Start a separate public request with a fresh enqueue registry.
+$scripts = [];
 $short=$plugin->renderShortcode(['id'=>'sale']); $short2=$plugin->renderShortcode(['id'=>'sale']);
 ok(strpos($short,'data-ecd-src=')!==false && strpos($short,'mode=anim')!==false && strpos($short,'<script')===false, 'safe shortcode');
 ok($short!==$short2 && count($scripts)===1, 'unique IDs, single script handle');
+ok(!str_contains($short, 'data-ecd-layer-id=') && !isset($scripts['email-countdown-timer-datalayer']), 'analytics remains off by default');
+$options[Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION] = '1';
+$scripts = [];
+$layer_short = $plugin->renderShortcode(['id'=>'sale']);
+ok(str_contains($layer_short, 'data-ecd-layer-id="sale"') && isset($scripts['email-countdown-timer-datalayer']), 'public shortcode opts in to analytics');
+$GLOBALS['test_is_admin'] = true;
+$scripts = [];
+$admin_short = $plugin->renderShortcode(['id'=>'sale']);
+ok(!str_contains($admin_short, 'data-ecd-layer-id=') && !isset($scripts['email-countdown-timer-datalayer']), 'admin previews do not report analytics');
+$GLOBALS['test_is_admin'] = false;
+unset($options[Email_Countdown_Timer_Data_Settings::DATALAYER_OPTION]);
+$options['easy_countdown_timers']['cycle']=$repeat;
+ok(str_contains($plugin->renderShortcode(['id'=>'cycle']),'mode=anim'), 'recurring shortcode keeps the styled image path');
+unset($options['easy_countdown_timers']['cycle']);
 ok($plugin->renderShortcode(['id'=>['x']])==='', 'array shortcode input');
 $_POST=['ecd_action'=>'email_countdown_timer_delete','timer_id'=>'sale','confirm_delete'=>'1'];
 try { $plugin->handleFormSave(); } catch (ECD_Test_Stop $e) {}
@@ -195,13 +247,30 @@ if (function_exists('imagecreatetruecolor')) {
     $skip='; SKIP native image tests (GD not installed)';
     if (getenv('ECD_REQUIRE_GD')==='1') throw new RuntimeException('GD required in CI');
 }
+$dispatch = ['schedule_mode'=>'shipping', 'tz'=>'Europe/Warsaw', 'shipping_cutoff'=>'14:00',
+    'shipping_days'=>'1,2,3,4,5', 'shipping_holidays'=>'2026-12-25',
+    'shipping_exceptions'=>'2026-12-26=11:00', 'shipping_closed_text'=>'Next dispatch window'];
+$shipping=Email_Countdown_Timer_Config::normalize($dispatch);
+$state=static fn(string $at): array => Email_Countdown_Timer_Config::shipping_state($shipping,strtotime($at));
+ok($state('2026-12-24T12:59:59Z')===['active'=>true,'until'=>strtotime('2026-12-24T13:00:00Z')], 'shipping closes at 14:00 in the timer zone, not the browser zone');
+ok(!$state('2026-12-24T13:00:00Z')['active'], 'shipping cutoff is an exclusive boundary');
+ok(!$state('2026-12-25T10:00:00Z')['active'], 'a holiday overrides the working weekdays');
+ok($state('2026-12-26T09:00:00Z')===['active'=>true,'until'=>strtotime('2026-12-26T10:00:00Z')], 'a special cutoff can reopen a Saturday');
+ok(!$state('2026-12-27T09:00:00Z')['active'], 'an ordinary weekend is closed');
+ok($state('2026-06-02T10:00:00Z')['until']===strtotime('2026-06-02T12:00:00Z'), 'shipping follows summer daylight saving offsets');
+try { Email_Countdown_Timer_Config::normalize(['shipping_holidays'=>'2027-02-29'] + $dispatch); ok(false,'invalid holiday rejected'); }
+catch (InvalidArgumentException $expected) { ok(true,'invalid holiday rejected'); }
+try { Email_Countdown_Timer_Config::normalize(['coupon_id'=>'5'] + $dispatch); ok(false,'shipping cannot alter coupons'); }
+catch (InvalidArgumentException $expected) { ok(true,'shipping cannot alter coupons'); }
 require __DIR__.'/english-ui.php';
 require __DIR__.'/internationalization.php';
 require __DIR__.'/admin-ui.php';
 require __DIR__.'/timezone-ui.php';
 require __DIR__.'/campaign-management.php';
 require __DIR__.'/label-presets.php';
+require __DIR__.'/custom-presets.php';
 require __DIR__.'/timer-names.php';
+require __DIR__.'/coupon-deadline.php';
 require __DIR__.'/alt-privacy-lock.php';
 $summary='PASS '.$checks.' assertions on PHP '.PHP_VERSION.$skip."\n";
 ob_end_clean(); echo $summary;
