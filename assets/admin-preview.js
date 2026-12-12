@@ -9,7 +9,23 @@
         document.addEventListener('submit', event => event.preventDefault(), true);
         document.addEventListener('DOMContentLoaded', () => {
             if (window.parent === window) return;
-            document.querySelector('[data-tickloom-popup-preview]')?.click();
+            const shipping = document.querySelector('[data-ecd-preview-cutoff]');
+            if (shipping) {
+                const cutoff = Number(shipping.dataset.ecdPreviewCutoff);
+                function tick() {
+                    const left = Math.max(0, cutoff - Math.floor(Date.now() / 1000));
+                    const values = {h: Math.floor(left / 3600), m: Math.floor(left % 3600 / 60), s: left % 60};
+                    for (const digit of shipping.querySelectorAll('[data-ecd-unit]')) {
+                        digit.textContent = String(values[digit.dataset.ecdUnit]).padStart(2, '0');
+                    }
+                    shipping.toggleAttribute('data-shipping-active', left > 0);
+                    shipping.querySelector('[data-shipping-open]').hidden = left === 0;
+                    shipping.querySelector('[data-shipping-cutoff]').hidden = left === 0;
+                    shipping.querySelector('[data-shipping-closed]').hidden = left > 0;
+                    if (left > 0) setTimeout(tick, 1000 - Date.now() % 1000);
+                }
+                tick();
+            }
             window.parent.postMessage({type}, location.origin);
         }, {once: true});
         return;
@@ -68,7 +84,7 @@
         if (!document.hidden) waiting = snapshot();
         pending = null;
         clearTimeout(request.timeout);
-        if (ready && (!waiting || waiting.key === request.key)) {
+        if (ready && (!active || !waiting || waiting.key === request.key)) {
             active?.remove();
             active = request.frame;
             active.classList.remove('tickloom-preview-pending');
@@ -96,11 +112,9 @@
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.setAttribute('aria-hidden', 'true');
         frame.tabIndex = -1;
-        stage.append(frame);
         pending = {frame, key: waiting.key, timeout: setTimeout(() => finish(false), 9000)};
         stage.setAttribute('aria-busy', 'true');
         status.textContent = pane.dataset.loading;
-        resize();
 
         const post = document.createElement('form');
         post.hidden = true;
@@ -113,9 +127,14 @@
             item.value = value;
             post.append(item);
         }
-        document.body.append(post);
-        HTMLFormElement.prototype.submit.call(post);
-        post.remove();
+        frame.addEventListener('load', () => {
+            if (pending?.frame !== frame) return;
+            document.body.append(post);
+            HTMLFormElement.prototype.submit.call(post);
+            post.remove();
+        }, {once: true});
+        stage.append(frame);
+        resize();
     }
 
     window.addEventListener('message', event => {

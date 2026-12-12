@@ -245,9 +245,6 @@ final class Email_Countdown_Timer_Admin {
             wp_die( esc_html__( 'Use the timer editor to preview a design.', 'tickloom-countdown-timers' ), '', array( 'response' => 405 ) );
         }
         check_admin_referer( 'email_countdown_timer_admin' );
-        if ( ! function_exists( 'imagecreatetruecolor' ) ) {
-            wp_die( esc_html__( 'The design preview requires PHP GD.', 'tickloom-countdown-timers' ), '', array( 'response' => 422 ) );
-        }
         $surface = Email_Countdown_Timer_Design_Preview::choice( 'tickloom_preview_surface', array( 'website', 'email' ) );
         $sample = Email_Countdown_Timer_Design_Preview::choice( 'tickloom_preview_sample', array( 'current', 'under-day', 'expired' ) );
         $data = array();
@@ -264,27 +261,50 @@ final class Email_Countdown_Timer_Admin {
         $copy_input = array();
         $copy_errors = array();
         $copy = self::website_input( array(), $copy_input, $copy_errors );
+        if ( $copy_errors ) {
+            wp_die( esc_html( reset( $copy_errors ) ), '', array( 'response' => 422 ) );
+        }
         $now = time();
+        $website_markup = '';
+        $frame = null;
+        $handle = '';
         try {
             $config = Email_Countdown_Timer_Config::normalize( $data );
-            $shipping = 'shipping' === ( $config['schedule_mode'] ?? '' );
+            $mode = $config['schedule_mode'] ?? 'fixed';
+            $shipping = 'shipping' === $mode;
             $shipping_state = $shipping ? Email_Countdown_Timer_Config::shipping_state( $config, $now ) : array();
             $deadline = Email_Countdown_Timer_Config::deadline( $config, $now );
+            $website_only = in_array( $mode, array( 'evergreen', 'shipping' ), true );
+            $native_website = 'website' === $surface && $website_only;
+            $unavailable_email = 'email' === $surface && $website_only;
             if ( 'current' !== $sample || $shipping ) {
                 $deadline = match ( $sample ) {
                     'expired' => $now - 60,
                     'under-day' => $now + 3 * HOUR_IN_SECONDS + 135,
                     default => ! empty( $shipping_state['active'] ) ? $shipping_state['until'] : $now - 60,
                 };
-                $config['schedule_mode'] = 'fixed';
-                $config['deadline'] = ( new DateTimeImmutable( '@' . $deadline ) )->setTimezone( new DateTimeZone( $config['tz'] ) )->format( 'Y-m-d\TH:i:s' );
+                if ( ! $native_website ) {
+                    $config['schedule_mode'] = 'fixed';
+                    $config['deadline'] = ( new DateTimeImmutable( '@' . $deadline ) )->setTimezone( new DateTimeZone( $config['tz'] ) )->format( 'Y-m-d\TH:i:s' );
+                }
             }
             $ending = empty( $config['expiry_image_id'] ) ? null : Email_Countdown_Timer_End_Image::resolve( $config['expiry_image_id'] );
             unset( $config['expiry_image_id'] );
-            $active = $deadline > $now;
-            $live = 'website' === $surface && $active;
             $raster = new Email_Countdown_Timer_Renderer();
-            if ( $live ) {
+            if ( $native_website ) {
+                require_once __DIR__ . '/class-email-countdown-timer-live.php';
+                $preview = array( 'now' => $now, 'deadline' => $deadline );
+                if ( ! $shipping && $ending && $deadline <= $now && function_exists( 'imagecreatetruecolor' ) ) {
+                    // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- An in-memory PNG for an editor-only preview.
+                    $preview['end_image'] = 'data:image/png;base64,' . base64_encode( $raster->render_static( $config, $deadline, $deadline, 'png', $ending ) );
+                }
+                $website_markup = Email_Countdown_Timer_Live::render( 'design-preview', $config, $preview );
+                $handle = 'email-countdown-timer-live';
+            } elseif ( $unavailable_email ) {
+                $website_markup = '<p>' . esc_html__( 'This timing mode is available for website countdowns.', 'tickloom-countdown-timers' ) . '</p>';
+            } elseif ( ! function_exists( 'imagecreatetruecolor' ) ) {
+                wp_die( esc_html__( 'The image preview requires PHP GD.', 'tickloom-countdown-timers' ), '', array( 'response' => 422 ) );
+            } elseif ( 'website' === $surface && $deadline > $now ) {
                 $frame = Email_Countdown_Timer_Frame::payload( 'design-preview', $config, $now );
                 if ( 'sent' === ( $config['schedule_mode'] ?? '' ) ) {
                     $frame['notBefore'] = $deadline - $config['duration_minutes'] * MINUTE_IN_SECONDS;
@@ -295,6 +315,8 @@ final class Email_Countdown_Timer_Admin {
                     // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- An in-memory PNG for an editor-only preview.
                     $frame['end'] = 'data:image/png;base64,' . base64_encode( $raster->render_static( $config, $deadline, $deadline, 'png', $ending ) );
                 }
+                $handle = 'email-countdown-timer-design-clock';
+                wp_enqueue_script( $handle, plugins_url( 'assets/frame.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
             } else {
                 $snapshot = Email_Countdown_Timer_Config::snapshot_time( $config, $deadline, $now );
                 // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- An in-memory PNG for an editor-only preview.
@@ -306,35 +328,29 @@ final class Email_Countdown_Timer_Admin {
         Email_Countdown_Timer_Design_Preview::headers();
         Email_Countdown_Timer_Design_Preview::assets();
         $alt = Email_Countdown_Timer_Config::alt( $config, __( 'Countdown', 'tickloom-countdown-timers' ) );
-        $handle = 'email-countdown-timer-design-clock';
-        if ( $live ) {
-            wp_enqueue_script( $handle, plugins_url( 'assets/frame.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
-        }
         ?>
         <!doctype html><html <?php language_attributes(); ?>>
         <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?php esc_html_e( 'Countdown design preview', 'tickloom-countdown-timers' ); ?></title>
-            <?php Email_Countdown_Timer_Design_Preview::print_styles(); ?>
+            <?php Email_Countdown_Timer_Design_Preview::print_styles( $native_website ? array( 'email-countdown-timer-live' ) : array() ); ?>
         </head><body class="tickloom-preview-document" data-tickloom-preview-document>
         <header class="tickloom-preview-document-header"><?php echo 'email' === $surface ? esc_html__( 'Email image · first frame', 'tickloom-countdown-timers' ) : esc_html__( 'Website countdown', 'tickloom-countdown-timers' ); ?></header>
         <main class="tickloom-preview-document-main">
         <?php
-        if ( $shipping && 'website' === $surface ) {
-            $message = $active ? __( 'Order before the cutoff for dispatch today.', 'tickloom-countdown-timers' ) : ( $config['shipping_closed_text'] ?: __( 'Today’s dispatch window is closed.', 'tickloom-countdown-timers' ) );
-            echo '<p>' . esc_html( $message ) . '</p>';
-        }
-        ob_start();
+        if ( ! $native_website && ! $unavailable_email ) :
+            ob_start();
         ?>
             <img id="ect-frame-fallback" src="<?php echo esc_attr( $image ); ?>" alt="<?php echo esc_attr( $alt ); ?>">
-            <?php if ( $live ) : ?>
+            <?php if ( $frame ) : ?>
                 <canvas id="ect-frame-canvas" width="<?php echo esc_attr( (string) $frame['w'] ); ?>" height="<?php echo esc_attr( (string) $frame['h'] ); ?>" role="img" aria-label="<?php echo esc_attr( $alt ); ?>" hidden></canvas>
                 <script type="application/json" id="ect-frame-data"><?php echo wp_json_encode( $frame, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inert, hex-escaped JSON. ?></script>
             <?php endif; ?>
         <?php
-        $markup = (string) ob_get_clean();
-        echo 'website' === $surface ? Email_Countdown_Timer_Website::wrap( $markup, $copy ) : $markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The timer markup is escaped above and website copy is allowlisted.
+            $website_markup = (string) ob_get_clean();
+        endif;
+        echo 'website' === $surface ? Email_Countdown_Timer_Website::wrap( $website_markup, $copy ) : $website_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The timer markup is escaped above and website copy is allowlisted.
         ?>
-        </main><?php Email_Countdown_Timer_Design_Preview::print_scripts( $live ? array( $handle ) : array() ); ?></body></html>
+        </main><?php Email_Countdown_Timer_Design_Preview::print_scripts( $handle ? array( $handle ) : array() ); ?></body></html>
         <?php
         exit;
     }
@@ -611,11 +627,11 @@ final class Email_Countdown_Timer_Admin {
         exit;
     }
 
-    /** Called only by the capability- and nonce-checked timer save. */
+    /** Read website fields after the save or design preview has verified capability and nonce. */
     private static function website_input( array $previous, array &$data, array &$errors ): array {
         $website = array();
         foreach ( array( 'website_prefix', 'website_suffix', 'website_include', 'website_exclude' ) as $field ) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The parent save has verified the nonce. Older and quick-create forms omit these fields.
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The caller verified the nonce. Older and quick-create forms omit these fields.
             if ( ! array_key_exists( $field, $_POST ) ) {
                 if ( array_key_exists( $field, $previous ) ) {
                     $website[ $field ] = $previous[ $field ];
