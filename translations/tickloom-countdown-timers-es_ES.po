@@ -715,7 +715,7 @@ msgstr "Introduzca un nombre de temporizador único."
 
 #: includes/class-email-countdown-timer-admin.php:378
 msgid "Enter a valid time zone, for example Europe/Warsaw."
-msgstr "Introduzca una zona horaria válida, por ejemplo Europa/Varsovia."
+msgstr "Introduzca una zona horaria válida, por ejemplo Europe/Warsaw."
 
 #: includes/class-email-countdown-timer-admin.php:349
 msgid "Enter a valid timer ID (maximum 200 bytes)."

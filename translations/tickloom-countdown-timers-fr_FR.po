@@ -719,7 +719,7 @@ msgstr "Entrez un nom de minuterie unique."
 
 #: includes/class-email-countdown-timer-admin.php:378
 msgid "Enter a valid time zone, for example Europe/Warsaw."
-msgstr "Saisissez un fuseau horaire valide, par exemple Europe/Varsovie."
+msgstr "Saisissez un fuseau horaire valide, par exemple Europe/Warsaw."
 
 #: includes/class-email-countdown-timer-admin.php:349
 msgid "Enter a valid timer ID (maximum 200 bytes)."

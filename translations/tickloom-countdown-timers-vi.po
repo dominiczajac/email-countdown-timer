@@ -692,7 +692,7 @@ msgstr "Nhập tên bộ hẹn giờ duy nhất."
 
 #: includes/class-email-countdown-timer-admin.php:378
 msgid "Enter a valid time zone, for example Europe/Warsaw."
-msgstr "Nhập múi giờ hợp lệ, ví dụ Châu Âu/Warsaw."
+msgstr "Nhập múi giờ hợp lệ, ví dụ Europe/Warsaw."
 
 #: includes/class-email-countdown-timer-admin.php:349
 msgid "Enter a valid timer ID (maximum 200 bytes)."

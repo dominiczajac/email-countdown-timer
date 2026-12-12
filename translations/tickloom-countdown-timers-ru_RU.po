@@ -711,7 +711,7 @@ msgstr "Введите уникальное имя таймера."
 
 #: includes/class-email-countdown-timer-admin.php:378
 msgid "Enter a valid time zone, for example Europe/Warsaw."
-msgstr "Введите действительный часовой пояс, например Европа/Варшава."
+msgstr "Введите действительный часовой пояс, например Europe/Warsaw."
 
 #: includes/class-email-countdown-timer-admin.php:349
 msgid "Enter a valid timer ID (maximum 200 bytes)."

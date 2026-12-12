@@ -706,7 +706,7 @@ msgstr "Voer een unieke timernaam in."
 
 #: includes/class-email-countdown-timer-admin.php:378
 msgid "Enter a valid time zone, for example Europe/Warsaw."
-msgstr "Voer een geldige tijdzone in, bijvoorbeeld Europa/Warschau."
+msgstr "Voer een geldige tijdzone in, bijvoorbeeld Europe/Warsaw."
 
 #: includes/class-email-countdown-timer-admin.php:349
 msgid "Enter a valid timer ID (maximum 200 bytes)."
