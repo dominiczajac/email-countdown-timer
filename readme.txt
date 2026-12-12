@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, ev
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 12.14.0
+Stable tag: 12.15.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -112,6 +112,11 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 6. See a live countdown on a WordPress page.
 
 == Changelog ==
+
+= 12.15.0 =
+* Add optional formatted text before and after the website countdown in the shortcode and block.
+* Show or hide website embeds using one same-site URL, post or page ID, path or regular expression per line.
+* Let simple WooCommerce products hide the visible sale-end date above the countdown.
 
 = 12.14.0 =
 * Put coupon expiry settings in a dedicated WooCommerce tab in the timer editor.

@@ -20,6 +20,7 @@ email-countdown-timer.php
 includes/admin-view.php
 includes/admin-suite.php
 includes/admin-review-state.php
+includes/url-rules.php
 includes/class-ecd-config.php
 includes/class-ecd-plugin.php
 includes/class-ecd-renderer.php
@@ -51,3 +52,5 @@ fonts/easy-countdown-barlow-condensed-black.ttf
 
 includes/class-email-countdown-timer-frame.php
 assets/frame.js
+assets/website-timer.css
+includes/class-email-countdown-timer-website.php

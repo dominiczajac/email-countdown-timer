@@ -92,10 +92,13 @@ class Email_Countdown_Timer_Plugin {
         $id = Email_Countdown_Timer_Config::id(Email_Countdown_Timer_Config::text($a, 'id'));
         if ($id === '') return '';
         $timers = $this->getTimers();
-        $schedule = $timers[$id]['schedule_mode'] ?? 'fixed';
+        $saved = $timers[$id] ?? [];
+        require_once __DIR__.'/class-email-countdown-timer-website.php';
+        if (!Email_Countdown_Timer_Website::visible($saved)) return '';
+        $schedule = $saved['schedule_mode'] ?? 'fixed';
         if (in_array($schedule, ['evergreen', 'shipping'], true)) {
             require_once __DIR__.'/class-email-countdown-timer-live.php';
-            return Email_Countdown_Timer_Live::render($id, $timers[$id]);
+            return Email_Countdown_Timer_Website::wrap(Email_Countdown_Timer_Live::render($id, $saved), $saved);
         }
         $alt = Email_Countdown_Timer_Config::alt($timers[$id] ?? [], __('Countdown', 'tickloom-countdown-timers'));
         $base = add_query_arg(['ecd_action'=>'render', 'ecd'=>$id, 'mode'=>'anim'], home_url('/'));
@@ -107,7 +110,7 @@ class Email_Countdown_Timer_Plugin {
         $html = sprintf('<img class="email-countdown-timer-image" loading="eager" data-no-lazy="1" referrerpolicy="no-referrer" id="%s" src="%s" data-ecd-src="%s" alt="%s" style="display:block; max-width:100%%; height:auto;"%s>',
             esc_attr(wp_unique_id('ecd_')), esc_url(add_query_arg('_t', time(), $base)), esc_url($base), esc_attr($alt), $layer);
         require_once __DIR__.'/class-email-countdown-timer-embed.php';
-        return Email_Countdown_Timer_Embed::reserve($html, $timers[$id] ?? []);
+        return Email_Countdown_Timer_Website::wrap(Email_Countdown_Timer_Embed::reserve($html, $saved), $saved);
     }
     private function isImageRequest(): bool {
         return Email_Countdown_Timer_Config::public_action() === 'render';

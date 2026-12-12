@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Email_Countdown_Timer_Woo_Sale {
     public const META = '_tickloom_sale_countdown';
+    public const META_HIDE_LABEL = '_tickloom_sale_countdown_hide_label';
     private const API = 'tickloom-countdown-timers/v1';
     private static bool $printed = false;
 
@@ -31,6 +32,13 @@ final class Email_Countdown_Timer_Woo_Sale {
             'description' => __( 'Display the time left beside the price during a scheduled sale for this simple product.', 'tickloom-countdown-timers' ),
             'value' => (string) $product_object->get_meta( self::META ),
         ) );
+        echo '<input type="hidden" name="tickloom_sale_countdown_label_controls" value="1">';
+        woocommerce_wp_checkbox( array(
+            'id' => self::META_HIDE_LABEL,
+            'label' => __( 'Hide the sale end date above the timer', 'tickloom-countdown-timers' ),
+            'description' => __( 'Keep the countdown and hide the default Sale ends line on this product page.', 'tickloom-countdown-timers' ),
+            'value' => (string) $product_object->get_meta( self::META_HIDE_LABEL ),
+        ) );
         echo '</div>';
     }
 
@@ -47,6 +55,13 @@ final class Email_Countdown_Timer_Woo_Sale {
             $product->update_meta_data( self::META, 'yes' );
         } else {
             $product->delete_meta_data( self::META );
+        }
+        if ( isset( $_POST['tickloom_sale_countdown_label_controls'] ) && '1' === $_POST['tickloom_sale_countdown_label_controls'] ) {
+            if ( $product->is_type( 'simple' ) && isset( $_POST['_tickloom_sale_countdown_hide_label'] ) && 'yes' === $_POST['_tickloom_sale_countdown_hide_label'] ) {
+                $product->update_meta_data( self::META_HIDE_LABEL, 'yes' );
+            } else {
+                $product->delete_meta_data( self::META_HIDE_LABEL );
+            }
         }
     }
 
@@ -88,10 +103,11 @@ final class Email_Countdown_Timer_Woo_Sale {
         }
         self::$printed = true;
         $url = wp_make_link_relative( rest_url( self::API . '/sale/' . $product->get_id() ) );
+        $deadline_class = 'ecd-live__deadline' . ( 'yes' === $product->get_meta( self::META_HIDE_LABEL ) ? ' ecd-woo-sale__label-sr-only' : '' );
         ob_start();
         ?>
         <section class="ecd-live ecd-woo-sale" data-ecd-woo-sale="<?php echo esc_url( $url ); ?>" hidden aria-label="<?php esc_attr_e( 'WooCommerce sale countdown', 'tickloom-countdown-timers' ); ?>">
-            <p class="ecd-live__deadline"><?php esc_html_e( 'Sale ends', 'tickloom-countdown-timers' ); ?> <time></time></p>
+            <p class="<?php echo esc_attr( $deadline_class ); ?>"><?php esc_html_e( 'Sale ends', 'tickloom-countdown-timers' ); ?> <time></time></p>
             <div class="ecd-live__digits" aria-hidden="true">
                 <?php foreach ( array( 'd' => __( 'Days', 'tickloom-countdown-timers' ), 'h' => __( 'Hours', 'tickloom-countdown-timers' ), 'm' => __( 'Minutes', 'tickloom-countdown-timers' ), 's' => __( 'Seconds', 'tickloom-countdown-timers' ) ) as $unit => $label ) : ?>
                     <div class="ecd-live__unit"><span class="ecd-live__number" data-sale-unit="<?php echo esc_attr( $unit ); ?>">00</span><span class="ecd-live__label"><?php echo esc_html( $label ); ?></span></div>
@@ -115,9 +131,10 @@ final class Email_Countdown_Timer_Woo_Sale {
 
     public static function state( WP_REST_Request $request ): WP_REST_Response {
         $now = (int) floor( microtime( true ) * 1000 );
-        $data = array( 'now' => $now, 'end' => 0, 'start' => 0 );
+        $data = array( 'now' => $now, 'end' => 0, 'start' => 0, 'showLabel' => true );
         $product = self::product( (int) ( $request->get_url_params()['id'] ?? 0 ) );
         if ( $product ) {
+            $data['showLabel'] = 'yes' !== $product->get_meta( self::META_HIDE_LABEL );
             $start = $product->get_date_on_sale_from();
             $end = $product->get_date_on_sale_to();
             $sale = $product->get_sale_price();

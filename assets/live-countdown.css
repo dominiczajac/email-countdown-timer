@@ -64,3 +64,9 @@
 .ecd-shipping__messages p { margin: 0; }
 .ecd-shipping:not([data-shipping-active]) [data-shipping-digits] { visibility: hidden; }
 .ecd-shipping [data-shipping-digits] { min-height: 3rem; }
+
+/* The date remains readable by assistive technology even if the shop hides it visually. */
+.ecd-woo-sale .ecd-woo-sale__label-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  white-space: nowrap; overflow: hidden; clip-path: inset(50%);
+}

@@ -55,7 +55,9 @@ jobs:
         env:
           ECD_REQUIRE_GD: '1'
           ECD_REQUIRE_IMAGICK: ${{ matrix.backend == 'imagick' && '1' || '0' }}
-        run: php tests/run.php
+        run: |
+          php tests/run.php
+          php tests/url-rules.php
       - name: Review prompt state and upgrade regressions
         run: |
           php tests/admin-review.php

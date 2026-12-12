@@ -36,7 +36,7 @@ function delete_transient( $key ) {
 }
 function delete_metadata( $type, $object, $key, $value, $all ) {
     if ( 'post' === $type ) {
-        expect( 0 === $object && $all && '_tickloom_sale_countdown' === $key, 'delete only the Tickloom sale flag on opted-in uninstall' );
+        expect( 0 === $object && $all && in_array( $key, array( '_tickloom_sale_countdown', '_tickloom_sale_countdown_hide_label' ), true ), 'delete only the Tickloom sale flag on opted-in uninstall' );
         return true;
     }
     $prefix = $GLOBALS['wpdb']->get_blog_prefix();
