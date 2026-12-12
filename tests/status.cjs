@@ -6,12 +6,13 @@ let checks = 0;
 const check = (value, message) => { assert.ok(value, message); checks++; };
 const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
 function harness({ ok = true, status = 200, mime = 'image/png', width = 300, network = false, hang = false, decodeHang = false,
-    decodeError = false, blobHang = false, sendy = false, bytes = Uint8Array.of(0), responseHeaders = {},
+    decodeError = false, blobHang = false, bodyFailure = false, sendy = false, bytes = Uint8Array.of(0), responseHeaders = {},
     target = 'https://example.test/?ecd_action=render&ecd=private-id&mode=static' } = {}) {
     const requests = [], timeouts = new Map(), revoked = [];
-    let blobs = 0;
+    let blobs = 0, bodyCancelled = false;
     const button = { hidden: true, disabled: false, dataset: { ectImageUrl: target, loading: 'Loading', success: 'Success', failure: 'Fixed failure',
-        static: 'Static image', beforeSend: 'Scheduled snapshot', cacheWarning: 'Check the cache', decode: 'Cannot decode', size: 'Image is too large' },
+        static: 'Static image', beforeSend: 'Scheduled snapshot', cacheWarning: 'Check the cache', decode: 'Cannot decode',
+        size: 'Image is too large', network: 'Check the connection' },
         addEventListener(name, fn) { this.click = fn; } };
     const report = { value: JSON.stringify({ format: 1, checks: [{ status: 'pass' }], image_test: { status: 'not_run', code: 'not_run', http_status: null } }) };
     const result = { textContent: '' };
@@ -37,11 +38,14 @@ function harness({ ok = true, status = 200, mime = 'image/png', width = 300, net
                 start(controller) {
                     if (blobHang) {
                         options.signal.addEventListener('abort', () => controller.error(new Error('private body details')));
+                    } else if (bodyFailure) {
+                        controller.error(new Error('synthetic response interrupted'));
                     } else {
                         controller.enqueue(bytes);
-                        controller.close();
+                        if (bytes.length <= 16 * 1024 * 1024) controller.close();
                     }
                 },
+                cancel() { bodyCancelled = true; },
             });
             return { ok, status, headers: new Headers({ 'Content-Type': mime, ...responseHeaders }),
                 body: { getReader() { blobs++; return stream.getReader(); } } };
@@ -49,7 +53,8 @@ function harness({ ok = true, status = 200, mime = 'image/png', width = 300, net
     });
     const execute = () => vm.runInContext(code, context); execute();
     return { requests, button, report, image, result, destination, output, copy, destinationError,
-        timeouts, revoked, execute, blobs: () => blobs, click: () => button.click(), expire: () => [...timeouts.values()].forEach(fn => fn()) };
+        timeouts, revoked, execute, blobs: () => blobs, bodyCancelled: () => bodyCancelled,
+        click: () => button.click(), expire: () => [...timeouts.values()].forEach(fn => fn()) };
 }
 async function main() {
     const h = harness();
@@ -109,6 +114,13 @@ async function main() {
         probe.click(); await settle();
         check(probe.requests.length === 0, 'email probe rejects an unsuitable public HTTPS target before making a request');
     }
+    const interrupted = harness({ ...email, bodyFailure: true });
+    interrupted.click(); await settle();
+    check(interrupted.result.textContent === 'Fixed failure Check the connection', 'a response interrupted mid-download remains a network error');
+    const streamed = harness({ ...email, bytes: new Uint8Array(16 * 1024 * 1024 + 1) });
+    streamed.click(); await settle();
+    check(streamed.result.textContent === 'Fixed failure Image is too large' && streamed.bodyCancelled(),
+        'a response exceeding the streaming cap is cancelled without relying on Content-Length');
     console.log(`STATUS JAVASCRIPT DOUBLES PASS: ${checks} assertions`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
