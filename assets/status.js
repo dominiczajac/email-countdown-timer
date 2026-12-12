@@ -110,7 +110,7 @@
                 || !url.searchParams.get('ecd') || url.searchParams.get('mode') !== (email ? 'email' : 'static')) throw new Error('target');
             if (!email) url.searchParams.set('_t', String(Date.now()));
             reason = 'network_or_cors';
-            return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal });
+            return window.fetch(url.href, { credentials: 'omit', cache: 'no-store', redirect: email ? 'error' : 'follow', referrerPolicy: 'no-referrer', signal: controller.signal });
         }).then(async function (response) {
             status = response.status;
             mime = response.headers.get('Content-Type') || '';
