@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Check the saved email image and cache headers in the timer editor. The Sendy example includes a linked image and the saved deadline as text.
+
 ## 12.15.0
 
 - Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.

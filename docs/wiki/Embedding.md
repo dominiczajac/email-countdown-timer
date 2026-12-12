@@ -49,6 +49,12 @@ GET and HEAD are supported. HEAD does not generate an image and does not fully t
 
 A GIF is a finite 60-second sequence. Replaying it in an application does not automatically fetch a new value from the server. The shared cache uses 15-second buckets, so the first frame may come from an earlier request in the same bucket.
 
+### Check a timer before sending through Sendy
+
+Open **Embed Codes → Email → Check email timer before sending**. Run the anonymous image check and review its cache headers. Copy the Sendy HTML with a linked image and visible deadline into a test campaign. Send to a list you control and check Gmail, Outlook and Apple Mail.
+
+When wp-admin and the public Site Address use different origins, the image host must allow the editor origin through CORS. Expose `Age`, `CF-Cache-Status` or `X-Cache`, and `X-Email-Countdown-Mode` if you want the probe to show those headers. Use the final HTTPS URL because the email probe rejects redirects.
+
 <a id="ograniczenia-klientow-pocztowych"></a>
 <a id="email-client-limitations"></a>
 ## Email client limitations
