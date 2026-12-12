@@ -103,7 +103,7 @@ msgstr "Архив"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "Архив %s"
+msgstr "Архивировать %s"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -325,7 +325,7 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Контраст на фоне: цифры {цифры}:1; ярлыки {ярлыки}:1. Стремитесь к "
+"Контраст на фоне: цифры {digits}:1; ярлыки {labels}:1. Стремитесь к "
 "соотношению не менее 4,5:1. Цвета не изменяются автоматически."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
@@ -1235,10 +1235,10 @@ msgid ""
 "created only when copying fonts, installing access rules, or manually "
 "through your hosting tools."
 msgstr ""
-"Постоянное местоположение: базовый каталог загрузок, затем Ticketloom-"
-"Countdown-Timers/fonts/. Мультисайт добавляет идентификатор сайта/внутри "
-"шрифтов/. Каталог создается только при копировании шрифтов, установке правил"
-" доступа или вручную с помощью инструментов вашего хостинга."
+"Постоянное местоположение: базовый каталог загрузок, затем tickloom-"
+"countdown-timers/fonts/. В режиме мультисайта подкаталог site-ID/ создаётся "
+"внутри fonts/. Каталог создается только при копировании шрифтов, установке "
+"правил доступа или вручную с помощью инструментов вашего хостинга."
 
 #: includes/class-email-countdown-timer-admin.php:123
 msgid "Polish"

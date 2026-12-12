@@ -105,7 +105,7 @@ msgstr "Archivio"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "Archivio %s"
+msgstr "Archivia %s"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -330,7 +330,7 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Contrasto sullo sfondo: cifre {cifre}:1; etichette {etichette}:1. Obiettivo "
+"Contrasto sullo sfondo: cifre {digits}:1; etichette {labels}:1. Obiettivo "
 "per almeno 4,5:1. I colori non vengono modificati automaticamente."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
@@ -1246,10 +1246,9 @@ msgid ""
 "through your hosting tools."
 msgstr ""
 "Posizione persistente: la directory di base dei caricamenti, quindi "
-"tickloom-countdown-timer/fonts/. Multisito aggiunge l'ID sito/caratteri "
-"interni/. La directory viene creata solo durante la copia di caratteri, "
-"l'installazione di regole di accesso o manualmente tramite gli strumenti di "
-"hosting."
+"tickloom-countdown-timers/fonts/. Multisito aggiunge site-ID/ in fonts/. La "
+"directory viene creata solo durante la copia di caratteri, l'installazione "
+"di regole di accesso o manualmente tramite gli strumenti di hosting."
 
 #: includes/class-email-countdown-timer-admin.php:123
 msgid "Polish"

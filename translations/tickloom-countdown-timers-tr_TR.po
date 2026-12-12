@@ -104,7 +104,7 @@ msgstr "Arşivi"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "Arşivi %s"
+msgstr "%s zamanlayıcısını arşivle"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -325,7 +325,7 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Arka planda kontrast: rakamlar {rakamlar}:1; etiketler {etiketler}:1. En az "
+"Arka planda kontrast: rakamlar {digits}:1; etiketler {labels}:1. En az "
 "4,5:1'i hedefleyin. Renkler otomatik olarak değişmez."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
@@ -1234,10 +1234,10 @@ msgid ""
 "created only when copying fonts, installing access rules, or manually "
 "through your hosting tools."
 msgstr ""
-"Kalıcı konum: yüklemelerin temel dizini, ardından checkloom-geri sayım "
-"zamanlayıcıları/yazı tipleri/. Çoklu site, site kimliğini/ yazı tiplerinin "
-"içine/ ekler. Dizin yalnızca yazı tipleri kopyalanırken, erişim kuralları "
-"yüklenirken veya barındırma araçlarınız aracılığıyla manuel olarak "
+"Kalıcı konum: yüklemelerin temel dizini, ardından tickloom-countdown-"
+"timers/fonts/. WordPress çoklu site kurulumunda fonts/ dizinine site-ID/ alt"
+" dizini eklenir. Dizin yalnızca yazı tipleri kopyalanırken, erişim kuralları"
+" yüklenirken veya barındırma araçlarınız aracılığıyla manuel olarak "
 "oluşturulur."
 
 #: includes/class-email-countdown-timer-admin.php:123

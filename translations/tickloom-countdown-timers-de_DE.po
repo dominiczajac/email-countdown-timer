@@ -104,7 +104,7 @@ msgstr "Archiv"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "Archiv %s"
+msgstr "%s archivieren"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -331,7 +331,7 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Kontrast zum Hintergrund: Ziffern {digits}:1; Etiketten {Labels}:1. Streben "
+"Kontrast zum Hintergrund: Ziffern {digits}:1; Etiketten {labels}:1. Streben "
 "Sie mindestens 4,5:1 an. Farben werden nicht automatisch geändert."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
@@ -1253,10 +1253,9 @@ msgid ""
 "through your hosting tools."
 msgstr ""
 "Permanenter Speicherort: das Upload-Basisverzeichnis, dann tickloom-"
-"countdown-timers/fonts/. Multisite fügt Site-ID/ innerhalb von Schriftarten/"
-" hinzu. Das Verzeichnis wird nur beim Kopieren von Schriftarten, beim "
-"Installieren von Zugriffsregeln oder manuell über Ihre Hosting-Tools "
-"erstellt."
+"countdown-timers/fonts/. Multisite fügt site-ID/ innerhalb von fonts/ hinzu."
+" Das Verzeichnis wird nur beim Kopieren von Schriftarten, beim Installieren "
+"von Zugriffsregeln oder manuell über Ihre Hosting-Tools erstellt."
 
 #: includes/class-email-countdown-timer-admin.php:123
 msgid "Polish"

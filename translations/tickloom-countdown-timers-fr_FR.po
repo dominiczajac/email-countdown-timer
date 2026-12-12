@@ -105,7 +105,7 @@ msgstr "Archive"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "%s"
+msgstr "Archiver %s"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -331,8 +331,8 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Contraste sur fond : chiffres {chiffres} : 1 ; étiquettes {étiquettes} : 1. "
-"Visez au moins 4,5:1. Les couleurs ne sont pas modifiées automatiquement."
+"Contraste sur fond : chiffres {digits} : 1 ; étiquettes {labels} : 1. Visez "
+"au moins 4,5:1. Les couleurs ne sont pas modifiées automatiquement."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
 #: includes/admin-view.php:230 includes/admin-view.php:232
@@ -1256,8 +1256,8 @@ msgid ""
 "through your hosting tools."
 msgstr ""
 "Emplacement persistant : le répertoire de base des uploads, puis tickloom-"
-"countdown-timers/fonts/. Multisite ajoute l'ID du site/dans les polices/. Le"
-" répertoire est créé uniquement lors de la copie des polices, de "
+"countdown-timers/fonts/. Multisite ajoute site-ID/ dans fonts/. Le "
+"répertoire est créé uniquement lors de la copie des polices, de "
 "l'installation des règles d'accès ou manuellement via vos outils "
 "d'hébergement."
 

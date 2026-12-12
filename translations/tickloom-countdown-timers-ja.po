@@ -96,7 +96,7 @@ msgstr "アーカイブ"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "アーカイブ %s"
+msgstr "%sをアーカイブ"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -296,7 +296,8 @@ msgstr "既存のタイマーの削除を確認します。"
 msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
-msgstr "背景のコントラスト: 桁 {桁}:1;ラベル {ラベル}:1。少なくとも 4.5:1 を目指してください。色は自動的には変更されません。"
+msgstr ""
+"背景のコントラスト: 桁 {digits}:1;ラベル {labels}:1。少なくとも 4.5:1 を目指してください。色は自動的には変更されません。"
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
 #: includes/admin-view.php:230 includes/admin-view.php:232

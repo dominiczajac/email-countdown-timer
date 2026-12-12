@@ -104,7 +104,7 @@ msgstr "Arquivo"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "%s"
+msgstr "Arquivar %s"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -325,7 +325,7 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Contraste no fundo: dígitos {dígitos}:1; rótulos {rótulos}:1. Procure pelo "
+"Contraste no fundo: dígitos {digits}:1; rótulos {labels}:1. Procure pelo "
 "menos 4,5:1. As cores não são alteradas automaticamente."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224

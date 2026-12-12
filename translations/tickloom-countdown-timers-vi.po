@@ -320,8 +320,8 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Độ tương phản trên nền: chữ số {chữ số}:1; nhãn {nhãn}:1. Hãy nhắm đến tỷ lệ"
-" ít nhất là 4,5:1. Màu sắc không được thay đổi tự động."
+"Độ tương phản trên nền: chữ số {digits}:1; nhãn {labels}:1. Hãy nhắm đến tỷ "
+"lệ ít nhất là 4,5:1. Màu sắc không được thay đổi tự động."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
 #: includes/admin-view.php:230 includes/admin-view.php:232
@@ -1211,9 +1211,9 @@ msgid ""
 "through your hosting tools."
 msgstr ""
 "Vị trí cố định: thư mục cơ sở tải lên, sau đó là tickloom-countdown-"
-"timers/fonts/. Multisite thêm site-ID/ bên trong phông chữ/. Thư mục chỉ "
-"được tạo khi sao chép phông chữ, cài đặt quy tắc truy cập hoặc thủ công "
-"thông qua các công cụ lưu trữ của bạn."
+"timers/fonts/. Multisite thêm site-ID/ bên trong fonts/. Thư mục chỉ được "
+"tạo khi sao chép phông chữ, cài đặt quy tắc truy cập hoặc thủ công thông qua"
+" các công cụ lưu trữ của bạn."
 
 #: includes/class-email-countdown-timer-admin.php:123
 msgid "Polish"

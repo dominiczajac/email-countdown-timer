@@ -104,7 +104,7 @@ msgstr "archief"
 
 #: includes/admin-view.php:77
 msgid "Archive %s"
-msgstr "Archief %s"
+msgstr "%s archiveren"
 
 #: includes/admin-view.php:63
 msgid "Archived"
@@ -324,8 +324,8 @@ msgid ""
 "Contrast on background: digits {digits}:1; labels {labels}:1. Aim for at "
 "least 4.5:1. Colors are not changed automatically."
 msgstr ""
-"Contrast op achtergrond: cijfers {cijfers}:1; etiketten {etiketten}:1. "
-"Streef naar minimaal 4,5:1. Kleuren worden niet automatisch gewijzigd."
+"Contrast op achtergrond: cijfers {digits}:1; etiketten {labels}:1. Streef "
+"naar minimaal 4,5:1. Kleuren worden niet automatisch gewijzigd."
 
 #: includes/admin-view.php:217 includes/admin-view.php:224
 #: includes/admin-view.php:230 includes/admin-view.php:232
@@ -1235,9 +1235,9 @@ msgid ""
 "through your hosting tools."
 msgstr ""
 "Persistente locatie: de basismap voor uploads en vervolgens tickloom-"
-"countdown-timers/fonts/. Multisite voegt site-ID/ binnen lettertypen/ toe. "
-"De map wordt alleen aangemaakt bij het kopiëren van lettertypen, het "
-"installeren van toegangsregels of handmatig via uw hostingtools."
+"countdown-timers/fonts/. Multisite voegt site-ID/ binnen fonts/ toe. De map "
+"wordt alleen aangemaakt bij het kopiëren van lettertypen, het installeren "
+"van toegangsregels of handmatig via uw hostingtools."
 
 #: includes/class-email-countdown-timer-admin.php:123
 msgid "Polish"
