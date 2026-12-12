@@ -294,7 +294,7 @@ final class Email_Countdown_Timer_Admin {
             if ( $native_website ) {
                 require_once __DIR__ . '/class-email-countdown-timer-live.php';
                 $preview = array( 'now' => $now, 'deadline' => $deadline );
-                if ( ! $shipping && $ending && $deadline <= $now && function_exists( 'imagecreatetruecolor' ) ) {
+                if ( ! $shipping && $ending && function_exists( 'imagecreatetruecolor' ) ) {
                     // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- An in-memory PNG for an editor-only preview.
                     $preview['end_image'] = 'data:image/png;base64,' . base64_encode( $raster->render_static( $config, $deadline, $deadline, 'png', $ending ) );
                 }

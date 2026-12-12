@@ -75,6 +75,7 @@ final class Email_Countdown_Timer_Live {
         $labels = Email_Countdown_Timer_Config::labels( $config );
         $has_labels = Email_Countdown_Timer_Config::has_labels( $labels );
         $end_url = null !== $preview || empty( $config['expiry_image_id'] ) ? '' : add_query_arg( array( 'ecd_action' => 'render', 'ecd' => $id, 'mode' => 'end' ), home_url( '/' ) );
+        $show_preview_end = ! empty( $preview['end_image'] ) && 0 === $remaining;
         $alt = Email_Countdown_Timer_Config::alt( $config, __( 'Countdown', 'tickloom-countdown-timers' ) );
         $style = '--ecd-bg:' . $config['bg'] . ';--ecd-digit:' . $config['dc'] . ';--ecd-label:' . $config['lc'] . ';';
         ob_start();
@@ -89,9 +90,9 @@ final class Email_Countdown_Timer_Live {
             <?php endif; ?>>
             <div class="ecd-live__stage">
                 <?php if ( ! empty( $preview['end_image'] ) ) : ?>
-                    <img class="ecd-live__end-image" src="<?php echo esc_attr( $preview['end_image'] ); ?>" alt="<?php echo esc_attr( $alt ); ?>">
+                    <img class="ecd-live__end-image" data-ecd-preview-end src="<?php echo esc_attr( $preview['end_image'] ); ?>" alt="<?php echo esc_attr( $alt ); ?>"<?php echo $show_preview_end ? '' : ' hidden'; ?>>
                 <?php endif; ?>
-                <div class="ecd-live__digits<?php echo $omit_days ? ' ecd-live__digits--three' : ''; ?>" aria-hidden="true"<?php echo empty( $preview['end_image'] ) ? '' : ' hidden'; ?>>
+                <div class="ecd-live__digits<?php echo $omit_days ? ' ecd-live__digits--three' : ''; ?>" aria-hidden="true"<?php echo $show_preview_end ? ' hidden' : ''; ?>>
                     <?php foreach ( $values as $unit => $value ) : ?>
                         <div class="ecd-live__unit"<?php echo 'd' === $unit && $omit_days ? ' hidden' : ''; ?>>
                             <span class="ecd-live__number" data-ecd-unit="<?php echo esc_attr( $unit ); ?>" style="--ecd-length:<?php echo esc_attr( (string) max( 2, strlen( (string) $value ) ) ); ?>;"><?php echo esc_html( str_pad( (string) $value, 2, '0', STR_PAD_LEFT ) ); ?></span>

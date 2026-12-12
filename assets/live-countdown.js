@@ -173,8 +173,21 @@
             }
 
             function endImage() {
+                if (imageAttempted) return;
+                var preview = root.querySelector('[data-ecd-preview-end]');
+                if (preview) {
+                    imageAttempted = true;
+                    function showPreview() {
+                        if (preview.naturalWidth <= 1) return;
+                        preview.hidden = false;
+                        digits.hidden = true;
+                    }
+                    if (preview.complete) showPreview();
+                    else preview.addEventListener('load', showPreview, {once: true});
+                    return;
+                }
                 var source = root.getAttribute('data-ecd-end-image');
-                if (!source || imageAttempted) return;
+                if (!source) return;
                 imageAttempted = true;
                 try {
                     var url = new URL(source, document.baseURI);
