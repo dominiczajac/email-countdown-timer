@@ -38,6 +38,7 @@ $email_countdown_timer_sendy_html = '<p><a href="' . esc_url( $email_countdown_t
     <label for="ect-email-destination"><?php esc_html_e( 'Link destination for the test timer', 'tickloom-countdown-timers' ); ?></label>
     <input id="ect-email-destination" class="widefat" type="url" value="<?php echo esc_attr( $email_countdown_timer_destination ); ?>" data-ect-email-destination data-invalid="<?php esc_attr_e( 'Enter a complete HTTP or HTTPS destination.', 'tickloom-countdown-timers' ); ?>">
     <label for="ect-sendy-html"><?php esc_html_e( 'Sendy test HTML', 'tickloom-countdown-timers' ); ?></label>
+    <template data-ect-sendy-template><?php echo $email_countdown_timer_sendy_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- All interpolated URLs, attributes and text are escaped when constructing the snippet. ?></template>
     <textarea id="ect-sendy-html" rows="7" readonly data-ect-sendy-html><?php echo esc_textarea( $email_countdown_timer_sendy_html ); ?></textarea>
     <button type="button" class="button" data-ect-copy="ect-sendy-html" hidden data-success="<?php esc_attr_e( 'Copied to clipboard.', 'tickloom-countdown-timers' ); ?>" data-fallback="<?php esc_attr_e( 'Select and copy manually.', 'tickloom-countdown-timers' ); ?>"><?php esc_html_e( 'Copy Sendy test HTML', 'tickloom-countdown-timers' ); ?></button>
     <p id="ect-sendy-html-result" class="description" role="status"></p>

@@ -5,15 +5,20 @@ const code = fs.readFileSync('assets/status.js', 'utf8');
 let checks = 0;
 const check = (value, message) => { assert.ok(value, message); checks++; };
 const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(setImmediate); };
-function harness({ ok = true, status = 200, mime = 'image/png', width = 300, network = false, hang = false, decodeHang = false, decodeError = false, blobHang = false, target = 'https://example.test/?ecd_action=render&ecd=private-id&mode=static' } = {}) {
+function harness({ ok = true, status = 200, mime = 'image/png', width = 300, network = false, hang = false, decodeHang = false, decodeError = false, blobHang = false, sendy = false, target = 'https://example.test/?ecd_action=render&ecd=private-id&mode=static' } = {}) {
     const requests = [], timeouts = new Map(), revoked = [];
     let blobs = 0;
     const button = { hidden: true, disabled: false, dataset: { ectImageUrl: target, loading: 'Loading', success: 'Success', failure: 'Fixed failure' }, addEventListener(name, fn) { this.click = fn; } };
     const report = { value: JSON.stringify({ format: 1, checks: [{ status: 'pass' }], image_test: { status: 'not_run', code: 'not_run', http_status: null } }) };
     const result = { textContent: '' };
     const image = { hidden: true, naturalWidth: width, removeAttribute(name) { if (name === 'src') delete this.source; }, set src(value) { this.source = value; if (!decodeHang) queueMicrotask(() => decodeError ? this.onerror(new Error('private decode details')) : this.onload()); } };
-    const root = { dataset: {}, hasAttribute: () => false,
-        querySelector: selector => ({ 'button[data-ect-image-url]': button, img: image, '[data-ect-image-result]': result })[selector] };
+    const destination = { value: '', dataset: { invalid: 'Invalid URL' }, addEventListener(name, handler) { this.input = handler; }, setCustomValidity(message) { this.validation = message; } };
+    const output = { value: 'Untrusted textarea text' };
+    const anchor = { href: 'https://example.test/' };
+    const template = { content: { querySelector: () => anchor }, get innerHTML() { return '<p><a href="' + anchor.href + '"><img></a></p>'; } };
+    const root = { dataset: {}, hasAttribute: () => sendy,
+        querySelector: selector => ({ 'button[data-ect-image-url]': button, img: image, '[data-ect-image-result]': result,
+            ...(sendy ? { '[data-ect-email-destination]': destination, '[data-ect-sendy-html]': output, 'template[data-ect-sendy-template]': template } : {}) })[selector] };
     class TestURL extends URL { static createObjectURL() { return 'blob:synthetic-result'; } static revokeObjectURL(value) { revoked.push(value); } }
     const context = vm.createContext({ URL: TestURL, AbortController, Blob, Promise, Date, document: { baseURI: 'https://example.test/', querySelectorAll: () => [root], getElementById: () => report },
         setTimeout(fn, delay) { check(delay === 15000, 'test has a bounded 15-second deadline'); const id = timeouts.size + 1; timeouts.set(id, fn); return id; }, clearTimeout(id) { timeouts.delete(id); },
@@ -36,7 +41,7 @@ function harness({ ok = true, status = 200, mime = 'image/png', width = 300, net
         } }
     });
     const execute = () => vm.runInContext(code, context); execute();
-    return { requests, button, report, image, result, timeouts, revoked, execute, blobs: () => blobs, click: () => button.click(), expire: () => [...timeouts.values()].forEach(fn => fn()) };
+    return { requests, button, report, image, result, destination, output, timeouts, revoked, execute, blobs: () => blobs, click: () => button.click(), expire: () => [...timeouts.values()].forEach(fn => fn()) };
 }
 async function main() {
     const h = harness();
@@ -63,6 +68,12 @@ async function main() {
     }
     const bad = harness({ target: 'javascript:alert(1)' }); bad.click(); await settle();
     check(bad.requests.length === 0 && JSON.parse(bad.report.value).image_test.code === 'invalid_target', 'malformed target never becomes a request');
+    const sendy = harness({ sendy: true });
+    sendy.destination.input();
+    check(sendy.output.value === '' && sendy.destination.validation === 'Invalid URL', 'an invalid destination clears the snippet');
+    sendy.destination.value = 'https://example.test/offer';
+    sendy.destination.input();
+    check(sendy.output.value === '<p><a href="https://example.test/offer"><img></a></p>' && sendy.destination.validation === '', 'changing the destination rebuilds the snippet from server markup');
     console.log(`STATUS JAVASCRIPT DOUBLES PASS: ${checks} assertions`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
