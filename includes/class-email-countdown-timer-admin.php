@@ -286,7 +286,7 @@ final class Email_Countdown_Timer_Admin {
             $raster = new Email_Countdown_Timer_Renderer();
             if ( $live ) {
                 $frame = Email_Countdown_Timer_Frame::payload( 'design-preview', $config, $now );
-                if ( 'sent' === $config['schedule_mode'] ) {
+                if ( 'sent' === ( $config['schedule_mode'] ?? '' ) ) {
                     $frame['notBefore'] = $deadline - $config['duration_minutes'] * MINUTE_IN_SECONDS;
                 }
                 $image = $frame['fallback'];
