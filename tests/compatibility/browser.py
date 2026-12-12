@@ -20,6 +20,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     ctx=browser.new_context(viewport={'width':1440,'height':1000});ctx.route('**/*',route)
     page=ctx.new_page();page.on('pageerror',lambda e:js_errors.append(str(e)));page.on('dialog',lambda d:d.accept())
+    stage = 'public timer and third-party pages'
     try:
         page.goto(base+'/',wait_until='domcontentloaded')
         image=page.locator('img[data-ecd-src]').first
@@ -38,14 +39,16 @@ with sync_playwright() as p:
             if name=='elementor_url':
                 expect(page.locator('.elementor-widget-shortcode')).to_be_visible()
                 check(page.locator('.elementor-widget-shortcode img[data-ecd-src]').count()>0,'real Elementor shortcode widget renders countdown')
-        page.goto(base+'/wp-login.php')
+        stage = 'administrator login'
+        page.goto(base+'/wp-login.php',wait_until='domcontentloaded')
         # Core focuses the username on a timer. Let it settle before filling either field.
         page.wait_for_function("document.activeElement === document.getElementById('user_login')")
         page.locator('#user_login').fill('ci-admin');page.locator('#user_pass').fill(os.environ['ECD_BROWSER_PASSWORD'])
         # WooCommerce can legitimately redirect a successful login to the storefront.
         with page.expect_response(lambda response: response.request.method=='POST' and '/wp-login.php' in response.url):
             page.locator('#wp-submit').click()
-        page.goto(base+'/wp-admin/index.php')
+        stage = 'administrator Dashboard'
+        page.goto(base+'/wp-admin/index.php',wait_until='domcontentloaded')
         # A fresh Elementor install offers its own onboarding before Dashboard.
         # Use its visible opt-out rather than mutating onboarding internals.
         if 'page=elementor-app' in page.url:
@@ -54,7 +57,8 @@ with sync_playwright() as p:
             expect(page.locator('#adminmenu')).to_be_visible(timeout=20000)
         expect(page.locator('#adminmenu')).to_be_visible()
         check(page.locator('[src*="assets/end-image.js"]').count()==0,'End-image picker assets stay off Dashboard')
-        page.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new')
+        stage = 'timer editor and Media Library'
+        page.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new',wait_until='domcontentloaded')
         page.locator('#ect-campaign_name').fill('Compatibility browser');page.locator('#ect-deadline').fill('2001-01-01T00:00:05')
         page.get_by_role('tab',name='After Countdown',exact=True).click()
         page.locator('#ect-alt').fill('Compatibility image after expiry')
@@ -77,12 +81,14 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':375,'height':900})
         check(page.locator('.email-countdown-admin').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'plugin editor retains narrow-screen layout')
         page.screenshot(path=str(evidence/'editor.png'),full_page=True)
+        stage = 'save without JavaScript'
         nojs=browser.new_context(java_script_enabled=False,storage_state=ctx.storage_state());nojs.route('**/*',route);plain=nojs.new_page()
         plain.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new');plain.locator('#ect-campaign_name').fill('Compatibility without JavaScript');plain.locator('#ect-deadline').fill('2001-01-01T00:00:05');plain.locator('#ect-expiry_image_id').fill(str(fixture['attachment_id']));submit(plain)
+        expect(plain.get_by_text('Timer saved.',exact=True)).to_be_visible()
         check(plain.locator('#ect-expiry_image_id').input_value()==str(fixture['attachment_id']),'no-JavaScript form remains functional')
         check(not js_errors,'no uncaught JavaScript exceptions in tested pages')
     except Exception as e:
-        failures.append(type(e).__name__+': '+str(e))
+        failures.append(stage+' | '+type(e).__name__+': '+str(e))
         page.screenshot(path=str(evidence/'failure.png'),full_page=True)
     finally: browser.close()
 report={'profile':os.environ['ECD_COMPAT_PROFILE'],'checks':checks,'failures':failures,'js_errors':js_errors,'blocked_external_hosts':sorted(blocked),'limitations':'Remote services intentionally blocked. No payment, newsletter, WAF-cloud, editor drag-and-drop or screen-reader certification.'}

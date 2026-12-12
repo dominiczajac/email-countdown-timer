@@ -1,6 +1,6 @@
 <?php
 // Only used by the loopback CLI server; allows real WordPress pretty-permalink routing.
-$root = getenv('ECD_COMPAT_WP');
+$root = realpath(getenv('ECD_COMPAT_WP') ?: '/nonexistent');
 if (getenv('ECD_INTEGRATION_DISPOSABLE') !== '1' || !$root) { exit; }
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $file = realpath($root . $path);

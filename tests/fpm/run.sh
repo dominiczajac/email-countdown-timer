@@ -100,11 +100,18 @@ http {
     }
 }
 EOF
-# Unprivileged masters; bind loopback ports only. No system configuration is changed.
+# Use dedicated unprivileged services with loopback ports and fixture-specific configuration.
 "php-fpm$ECD_FPM_PHP" -d "opcache.enable=$ECD_FPM_OPCACHE" --nodaemonize --fpm-config "$ECD_FPM_ROOT/fpm.conf" > "$ECD_FPM_EVIDENCE/fpm-console.log" 2>&1 &
 fpm=$!
 nginx -p "$ECD_FPM_ROOT/" -c "$ECD_FPM_ROOT/nginx.conf" -g 'daemon off;' > "$ECD_FPM_EVIDENCE/nginx-console.log" 2>&1 &
 web=$!
 trap 'kill "$web" "$fpm" 2>/dev/null || true; unset ECD_BROWSER_PASSWORD' EXIT
-for i in {1..25}; do if curl -fsS http://localhost:8091/wp-login.php -o /dev/null; then break; fi; sleep 1; done
+export ECD_FPM_READY=0
+for i in {1..25}; do
+  if curl -fsS --max-time 2 http://localhost:8091/wp-login.php -o /dev/null; then
+    ECD_FPM_READY=1
+    break
+  fi
+  sleep 1
+done
 python3 "$root/tests/fpm/repeat.py"

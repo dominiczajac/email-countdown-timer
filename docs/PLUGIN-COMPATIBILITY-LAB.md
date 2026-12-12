@@ -1,6 +1,6 @@
 # Isolated plugin compatibility lab
 
-Target runtime: **Easy Countdown 12.5.0**, main `642edc2c15992243cd8b4aff939707a40a9e060c`. This is a tests/documentation-only change; installed distribution files must remain unchanged.
+The lab installs the Tickloom Countdown Timers ZIP built from the workflow checkout. Both workflows record the exact revision under test. Historical results from older versions remain tied to their own runs.
 
 ## Reproducible profiles
 
@@ -8,8 +8,8 @@ All profiles use WordPress 7.1.2 and native GD/Imagick in separate Ubuntu GitHub
 
 | Profile | PHP / database series | Actual plugins | Theme |
 |---|---|---|---|
-| Baseline | 8.4 / MySQL 8.4 | Easy Countdown only | Twenty Twenty-Five 1.5 |
-| Publishing | 8.3 / MariaDB 10.11 | WP Super Cache 3.1.3; Autoptimize 3.1.16; Yoast SEO 28.6; Contact Form 7 6.1.7 | Twenty Twenty-Five 1.5 |
+| Baseline | 8.4 / MySQL 8.4 | Tickloom Countdown Timers only | Twenty Twenty-Five bundled with WordPress 7.1.2 |
+| Publishing | 8.3 / MariaDB 10.11 | WP Super Cache 3.1.3; Autoptimize 3.1.16; Yoast SEO 28.6; Contact Form 7 6.1.7 | Twenty Twenty-Five bundled with WordPress 7.1.2 |
 | Commerce | 8.4 / MySQL 8.4 | WooCommerce 11.1.2; W3 Total Cache 2.10.6 | Storefront 4.6.2 |
 | Builder | 8.4 / MariaDB 11.4 | Elementor 4.3.2; Rank Math 1.0.279; Query Monitor 4.0.7; Limit Login Attempts Reloaded 3.3.10 | Hello Elementor 3.5.1 |
 
@@ -28,7 +28,9 @@ A test-only MU shortcode supplies the page-generation marker and disables outgoi
 
 ## Execution and limitations
 
-`.github/workflows/compatibility.yml` runs on relevant pull-request changes and supports manual dispatch. It is an additional exploratory workflow, not a replacement for the existing 17-job required gate. No merge or ruleset change is made by this test task. Read the exact-head Actions results and associated PR before making a compatibility claim; earlier failed attempts remain visible.
+`.github/workflows/compatibility.yml` runs on relevant pull-request changes and supports manual dispatch. It is an additional diagnostic workflow alongside the repository's required checks. Read the exact-head Actions results and associated PR before making a compatibility claim. Earlier failed attempts remain visible. The recorded list of external hosts is informational.
+
+`.github/workflows/fpm.yml` uses real PHP-FPM and nginx, and runs three paired comparisons with Countdown Timers active or inactive. The profiles cover WooCommerce and W3 Total Cache separately and together. Additional comparison cells run PHP 8.3 and PHP 8.4 with OPcache disabled. The runner's FPM packages use the current Ubuntu PPA patch release for the requested PHP version. PHP patch levels, partial timing summaries and native diagnostics are recorded in the artifacts. A historical W3-only native crash occurred with Countdown Timers inactive and remains part of that run's evidence.
 
 The server is an eight-worker **PHP CLI loopback server**, not PHP-FPM, Apache/nginx request handling, LiteSpeed or real Cloudflare. MySQL/MariaDB containers test different databases but not a managed proxy/replica topology. Existing font-access CI separately exercises Apache/nginx rules. No paid FlyingPress/WP Rocket package, Cloudflare account/WAF/Workers/APO, real mail client, ARM/Windows host, production capacity or exhaustive security/accessibility/privacy certification is included. A passing profile establishes the specified behavior only for these versions and settings, not all features or combinations.
 

@@ -23,7 +23,8 @@ assert os.environ.get('GITHUB_ACTIONS') == 'true'
 assert os.environ.get('ECD_INTEGRATION_DISPOSABLE') == '1'
 assert ROOT.is_relative_to(Path(os.environ['RUNNER_TEMP']))
 report = {'profile': PROFILE, 'php_requested': PHP_VERSION, 'opcache_requested': EXPECTED_OPCACHE, 'source': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
-          'design': 'Independent plugin profiles and separately labelled PHP/OPcache diagnostic cells; each runs three counterbalanced Easy Countdown on/off pairs on one disposable site. Same theme, data, 30s PHP limit, 35s FPM termination, four workers. No failed attempt is silently retried.',
+          'pull_request_head': os.environ.get('ECD_FPM_PR_HEAD') or None,
+          'design': 'Independent plugin profiles and separately labelled PHP/OPcache diagnostic cells; each runs three counterbalanced Countdown Timers on/off pairs on one disposable site. Same theme, data, 30s PHP limit, 35s FPM termination, four workers. No failed attempt is silently retried.',
           'requests': [], 'checks': [], 'failures': []}
 
 
@@ -50,11 +51,6 @@ def wp(*args):
 
 jar = http.cookiejar.CookieJar()
 session = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-session.open(BASE + '/wp-login.php', timeout=40).read()
-login = urllib.parse.urlencode({'log': 'ci-admin', 'pwd': os.environ['ECD_BROWSER_PASSWORD'],
-                               'wp-submit': 'Log In', 'redirect_to': BASE + '/wp-admin/', 'testcookie': '1'}).encode()
-session.open(BASE + '/wp-login.php', data=login, timeout=40).read()
-assert any(c.name.startswith('wordpress_logged_in_') for c in jar), 'Admin login failed'
 
 
 def request(path, phase, target, sample, auth=True):
@@ -83,6 +79,16 @@ def request(path, phase, target, sample, auth=True):
 
 
 try:
+    if os.environ.get('ECD_FPM_READY', '1') != '1':
+        raise RuntimeError('FPM did not serve the login page during readiness checks')
+    with session.open(BASE + '/wp-login.php', timeout=40) as response:
+        response.read()
+    login = urllib.parse.urlencode({'log': 'ci-admin', 'pwd': os.environ['ECD_BROWSER_PASSWORD'],
+                                   'wp-submit': 'Log In', 'redirect_to': BASE + '/wp-admin/', 'testcookie': '1'}).encode()
+    with session.open(BASE + '/wp-login.php', data=login, timeout=40) as response:
+        response.read()
+    if not any(c.name.startswith('wordpress_logged_in_') for c in jar):
+        raise RuntimeError('Admin login failed')
     # Each state occurs once per pair. Alternate order to reduce warm-up/order bias.
     for pair in range(3):
         for active in ([False, True] if pair % 2 == 0 else [True, False]):
@@ -121,6 +127,9 @@ try:
                       and image.endswith(b';'), phase + '/binary-GIF')
             if len(report['failures']) >= 6:
                 raise RuntimeError('Six failed checks reached; stop bounded experiment, remaining cells untested')
+except Exception as error:
+    report['failures'].append(type(error).__name__ + ': ' + str(error))
+finally:
     groups = {}
     for item in report['requests']:
         key = ('on' if item['phase'].endswith('-on') else 'off') + '/' + item['target']
@@ -128,9 +137,6 @@ try:
     report['summary'] = {key: {'n': len(items), 'failures': sum(i.get('status') != 200 for i in items),
                               'median_ms': round(statistics.median(i['elapsed_ms'] for i in items), 3),
                               'max_ms': max(i['elapsed_ms'] for i in items)} for key, items in groups.items()}
-except Exception as error:
-    report['failures'].append(type(error).__name__ + ': ' + str(error))
-finally:
     # Preserve native crashes and timeouts even if a worker recovers before the next request.
     diagnostics = []
     pattern = re.compile(r'SIGSEGV|SIGBUS|segmentation fault|Maximum execution time|Allowed memory size|execution timed out', re.I)
