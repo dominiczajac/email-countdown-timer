@@ -31,10 +31,26 @@ final class Email_Countdown_Timer_Campaign {
     }
 
     private static function connected( string $companion ): bool {
-        return is_callable( array( $companion, 'can_create' ) ) && $companion::can_create();
+        $methods = self::POPUPS === $companion
+            ? array( 'can_create', 'draft', 'choices', 'uses_deadline', 'edit_url', 'discard_new_draft' )
+            : array( 'can_create', 'draft', 'edit_url' );
+        foreach ( $methods as $method ) {
+            if ( ! is_callable( array( $companion, $method ) ) ) {
+                return false;
+            }
+        }
+        return $companion::can_create();
     }
 
-    private static function fit_name( string $name ): string {
+    private static function unicode_names( bool $uses_popup ): bool {
+        return defined( self::BARS . '::UNICODE_DRAFT_NAMES' )
+            && ( ! $uses_popup || defined( self::POPUPS . '::UNICODE_DRAFT_NAMES' ) );
+    }
+
+    private static function fit_name( string $name, bool $unicode ): string {
+        if ( $unicode ) {
+            return preg_match( '/\A.{0,' . self::NAME_LIMIT . '}/us', $name, $match ) ? $match[0] : '';
+        }
         $name = substr( $name, 0, self::NAME_LIMIT );
         // A byte boundary can fall inside the last UTF-8 character.
         while ( '' !== $name && ! preg_match( '//u', $name ) ) {
@@ -50,10 +66,11 @@ final class Email_Countdown_Timer_Campaign {
         $bars = self::connected( self::BARS );
         $popups = self::connected( self::POPUPS );
         $deadline = self::deadline( $id );
+        $unicode = self::unicode_names( $popups );
         ?>
         <section class="ect-card" id="ect-campaign-companions" aria-labelledby="ect-companions-title">
             <h3 id="ect-companions-title"><?php esc_html_e( 'Shared campaign deadline', 'tickloom-countdown-timers' ); ?></h3>
-            <p><?php esc_html_e( 'Create a promo bar draft and optionally a linked popup. All linked offers use this timer’s fixed deadline. Edit and activate each draft in its own plugin.', 'tickloom-countdown-timers' ); ?></p>
+            <p><?php esc_html_e( 'Create a promo bar draft and optionally a linked popup. All linked offers use the timer’s saved fixed deadline. Edit and activate each draft in its own plugin.', 'tickloom-countdown-timers' ); ?></p>
             <?php self::result(); ?>
             <?php if ( ! $bars ) : ?>
                 <p><?php esc_html_e( 'Activate or update Tickloom Notification & Promo Bars to create a draft here.', 'tickloom-countdown-timers' ); ?></p>
@@ -65,7 +82,14 @@ final class Email_Countdown_Timer_Campaign {
                     <input type="hidden" name="timer_id" value="<?php echo esc_attr( $id ); ?>">
                     <?php wp_nonce_field( self::ACTION . '_' . $id ); ?>
                     <p><label for="ect-shared-name"><?php esc_html_e( 'Name for the new drafts', 'tickloom-countdown-timers' ); ?></label>
-                        <input type="text" class="widefat" name="draft_name" id="ect-shared-name" maxlength="<?php echo esc_attr( (string) self::NAME_LIMIT ); ?>" value="<?php echo esc_attr( self::fit_name( Email_Countdown_Timer_Admin::display_name( $saved, $id ) ) ); ?>"></p>
+                        <input type="text" class="widefat" name="draft_name" id="ect-shared-name" aria-describedby="ect-shared-name-limit" maxlength="<?php echo esc_attr( (string) ( $unicode ? self::NAME_LIMIT * 2 : self::NAME_LIMIT ) ); ?>" value="<?php echo esc_attr( self::fit_name( Email_Countdown_Timer_Admin::display_name( $saved, $id ), self::unicode_names( false ) ) ); ?>">
+                        <span class="description" id="ect-shared-name-limit"><?php
+                            if ( $unicode ) {
+                                esc_html_e( 'Use up to 160 characters.', 'tickloom-countdown-timers' );
+                            } else {
+                                esc_html_e( 'Older companion versions allow up to 160 bytes per name. Update both companion plugins to use longer names with accented characters.', 'tickloom-countdown-timers' );
+                            }
+                        ?></span></p>
                     <?php if ( $popups ) : ?>
                         <p><label for="ect-shared-popup"><?php esc_html_e( 'Linked popup', 'tickloom-countdown-timers' ); ?></label>
                             <select class="widefat" id="ect-shared-popup" name="linked_popup">
@@ -112,16 +136,29 @@ final class Email_Countdown_Timer_Campaign {
         check_admin_referer( self::ACTION . '_' . $id );
         $name = isset( $_POST['draft_name'] ) && is_string( $_POST['draft_name'] ) ? sanitize_text_field( wp_unslash( $_POST['draft_name'] ) ) : '';
         $choice = isset( $_POST['linked_popup'] ) && is_string( $_POST['linked_popup'] ) ? sanitize_text_field( wp_unslash( $_POST['linked_popup'] ) ) : '0';
-        if ( self::deadline( $id ) <= time() || strlen( $name ) > self::NAME_LIMIT || ! preg_match( '/^(?:0|new|[1-9][0-9]{0,15})$/D', $choice )
+        if ( self::deadline( $id ) <= time() || ! preg_match( '/^(?:0|new|[1-9][0-9]{0,15})$/D', $choice )
             || ( '0' !== $choice && ! self::connected( self::POPUPS ) ) ) {
-            wp_die( esc_html__( 'The timer or popup is unavailable, or the draft name is too long. Reload the timer and try again.', 'tickloom-countdown-timers' ), '', array( 'response' => 422, 'back_link' => true ) );
+            wp_die( esc_html__( 'The timer or popup is unavailable. Reload the timer and try again.', 'tickloom-countdown-timers' ), '', array( 'response' => 422, 'back_link' => true ) );
         }
-        $name = '' !== $name ? $name : __( 'Shared Tickloom campaign', 'tickloom-countdown-timers' );
+        $unicode = self::unicode_names( 'new' === $choice );
+        if ( self::fit_name( $name, $unicode ) !== $name ) {
+            wp_die(
+                $unicode
+                    ? esc_html__( 'Use up to 160 characters for the draft name.', 'tickloom-countdown-timers' )
+                    : esc_html__( 'Shorten the draft name or update your companion plugins to support longer names with accented characters.', 'tickloom-countdown-timers' ),
+                '',
+                array( 'response' => 422, 'back_link' => true )
+            );
+        }
+        $name = '' !== $name ? $name : self::fit_name( __( 'Shared Tickloom campaign', 'tickloom-countdown-timers' ), $unicode );
         $popup = 0;
         $created_popup = false;
         try {
             if ( 'new' === $choice ) {
                 $popup = ( self::POPUPS )::draft( $id, $name );
+                if ( ! is_int( $popup ) || $popup < 1 ) {
+                    throw new RuntimeException();
+                }
                 $created_popup = true;
             } elseif ( '0' !== $choice ) {
                 $popup = (int) $choice;
@@ -130,9 +167,19 @@ final class Email_Countdown_Timer_Campaign {
                 }
             }
             $bar = ( self::BARS )::draft( $id, $name, $popup );
-        } catch ( InvalidArgumentException | RuntimeException $exception ) {
+            if ( ! is_int( $bar ) || $bar < 1 ) {
+                throw new RuntimeException();
+            }
+        } catch ( Throwable $exception ) {
             if ( $created_popup ) {
-                ( self::POPUPS )::discard_new_draft( $popup, $id );
+                try {
+                    ( self::POPUPS )::discard_new_draft( $popup, $id );
+                } catch ( Throwable $cleanup_exception ) {
+                    // Report any remaining popup without undoing edits made by a companion editor.
+                }
+                if ( false !== get_post_status( $popup ) ) {
+                    wp_die( esc_html__( 'The promo bar could not be created and the linked popup remains. Check it in the Popups list before trying again.', 'tickloom-countdown-timers' ), '', array( 'response' => 422, 'back_link' => true ) );
+                }
             }
             wp_die( esc_html__( 'The campaign drafts could not be created. Check that the selected timer and popup are still available, then try again.', 'tickloom-countdown-timers' ), '', array( 'response' => 422, 'back_link' => true ) );
         }

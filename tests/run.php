@@ -272,5 +272,6 @@ require __DIR__.'/custom-presets.php';
 require __DIR__.'/timer-names.php';
 require __DIR__.'/coupon-deadline.php';
 require __DIR__.'/alt-privacy-lock.php';
+require __DIR__.'/campaign-drafts.php';
 $summary='PASS '.$checks.' assertions on PHP '.PHP_VERSION.$skip."\n";
 ob_end_clean(); echo $summary;
