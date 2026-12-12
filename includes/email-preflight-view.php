@@ -36,7 +36,8 @@ $email_countdown_timer_sendy_html = '<p><a href="' . esc_url( $email_countdown_t
     <p><a href="<?php echo esc_url( Email_Countdown_Timer_Status::url() ); ?>"><?php esc_html_e( 'Open GD, Imagick, font and database lock checks', 'tickloom-countdown-timers' ); ?></a></p>
     <h5><?php esc_html_e( 'Sendy test email', 'tickloom-countdown-timers' ); ?></h5>
     <label for="ect-email-destination"><?php esc_html_e( 'Link destination for the test timer', 'tickloom-countdown-timers' ); ?></label>
-    <input id="ect-email-destination" class="widefat" type="url" value="<?php echo esc_attr( $email_countdown_timer_destination ); ?>" data-ect-email-destination data-invalid="<?php esc_attr_e( 'Enter a complete HTTP or HTTPS destination.', 'tickloom-countdown-timers' ); ?>">
+    <input id="ect-email-destination" class="widefat" type="url" aria-describedby="ect-email-destination-error" value="<?php echo esc_attr( $email_countdown_timer_destination ); ?>" data-ect-email-destination data-invalid="<?php esc_attr_e( 'Enter a complete HTTP or HTTPS destination.', 'tickloom-countdown-timers' ); ?>">
+    <p id="ect-email-destination-error" class="description" role="status"></p>
     <label for="ect-sendy-html"><?php esc_html_e( 'Sendy test HTML', 'tickloom-countdown-timers' ); ?></label>
     <template data-ect-sendy-template><?php echo $email_countdown_timer_sendy_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- All interpolated URLs, attributes and text are escaped when constructing the snippet. ?></template>
     <textarea id="ect-sendy-html" rows="7" readonly data-ect-sendy-html><?php echo esc_textarea( $email_countdown_timer_sendy_html ); ?></textarea>
