@@ -38,9 +38,12 @@ with sync_playwright() as p:
             if name=='elementor_url':
                 expect(page.locator('.elementor-widget-shortcode')).to_be_visible()
                 check(page.locator('.elementor-widget-shortcode img[data-ecd-src]').count()>0,'real Elementor shortcode widget renders countdown')
-        page.goto(base+'/wp-login.php');page.locator('#user_login').fill('ci-admin');page.locator('#user_pass').fill(os.environ['ECD_BROWSER_PASSWORD'])
+        page.goto(base+'/wp-login.php')
+        # Core focuses the username on a timer. Let it settle before filling either field.
+        page.wait_for_function("document.activeElement === document.getElementById('user_login')")
+        page.locator('#user_login').fill('ci-admin');page.locator('#user_pass').fill(os.environ['ECD_BROWSER_PASSWORD'])
         # WooCommerce can legitimately redirect a successful login to the storefront.
-        with page.expect_navigation(wait_until='domcontentloaded'):
+        with page.expect_response(lambda response: response.request.method=='POST' and '/wp-login.php' in response.url):
             page.locator('#wp-submit').click()
         page.goto(base+'/wp-admin/index.php')
         # A fresh Elementor install offers its own onboarding before Dashboard.
@@ -50,9 +53,10 @@ with sync_playwright() as p:
             expect(skip).to_be_visible();skip.click()
             expect(page.locator('#adminmenu')).to_be_visible(timeout=20000)
         expect(page.locator('#adminmenu')).to_be_visible()
-        check(page.locator('[src*="assets/admin.js"]').count()==0,'Easy Countdown assets stay off Dashboard with other plugins active')
-        page.goto(base+'/wp-admin/admin.php?page=ecd-timers&view=new')
-        page.locator('#ect-timer_id').fill('compat-browser');page.locator('#ect-deadline').fill('2001-01-01T00:00:05')
+        check(page.locator('[src*="assets/end-image.js"]').count()==0,'End-image picker assets stay off Dashboard')
+        page.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new')
+        page.locator('#ect-campaign_name').fill('Compatibility browser');page.locator('#ect-deadline').fill('2001-01-01T00:00:05')
+        page.get_by_role('tab',name='After Countdown',exact=True).click()
         page.locator('#ect-alt').fill('Compatibility image after expiry')
         page.get_by_role('button',name='Choose Image',exact=True).click()
         page.locator('.media-modal .media-router').get_by_role('tab',name='Media Library',exact=True).click()
@@ -60,11 +64,13 @@ with sync_playwright() as p:
         expect(item).to_be_visible(timeout=20000);item.click();page.get_by_role('button',name='Use This Image',exact=True).click()
         submit(page);expect(page.get_by_text('Timer saved.',exact=True)).to_be_visible()
         check(page.locator('#ect-expiry_image_id').input_value()==str(fixture['attachment_id']),'native Media Library choice saves with other plugins active')
-        expect(page.locator('#ect-preview')).to_have_js_property('complete',True)
-        check(page.locator('#ect-preview').evaluate('(e)=>e.naturalWidth>1'),'expired admin preview is a valid image')
+        end_image=page.frame_locator('#ect-preview').locator('main > img')
+        expect(end_image).to_have_js_property('complete',True)
+        check(end_image.evaluate('(e)=>e.naturalWidth>1'),'expired admin preview is a valid image')
+        page.get_by_role('tab',name='After Countdown',exact=True).click()
         page.locator('#ect-alt').fill('Updated compatibility alt');submit(page)
         check(page.locator('#ect-alt').input_value()=='Updated compatibility alt','existing timer edits and alt persist')
-        missing=page.locator('.email-countdown-admin input:not([type=hidden]),.email-countdown-admin select,.email-countdown-admin textarea').evaluate_all('(es)=>es.filter(e=>!e.labels.length).map(e=>e.id)')
+        missing=page.locator('.email-countdown-admin input:not([type=hidden]),.email-countdown-admin select,.email-countdown-admin textarea').evaluate_all('(es)=>es.filter(e=>e.getClientRects().length && !e.labels.length && !e.getAttribute("aria-label") && !e.getAttribute("aria-labelledby")).map(e=>e.id)')
         check(not missing,'plugin controls retain associated labels')
         # Do not abort a native cross-document view transition by resizing mid-flight.
         page.wait_for_function("!document.activeViewTransition && !document.getAnimations().some(a => a.playState === 'running')")
@@ -72,7 +78,7 @@ with sync_playwright() as p:
         check(page.locator('.email-countdown-admin').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1'),'plugin editor retains narrow-screen layout')
         page.screenshot(path=str(evidence/'editor.png'),full_page=True)
         nojs=browser.new_context(java_script_enabled=False,storage_state=ctx.storage_state());nojs.route('**/*',route);plain=nojs.new_page()
-        plain.goto(base+'/wp-admin/admin.php?page=ecd-timers&view=new');plain.locator('#ect-timer_id').fill('compat-nojs');plain.locator('#ect-deadline').fill('2001-01-01T00:00:05');plain.locator('#ect-expiry_image_id').fill(str(fixture['attachment_id']));submit(plain)
+        plain.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new');plain.locator('#ect-campaign_name').fill('Compatibility without JavaScript');plain.locator('#ect-deadline').fill('2001-01-01T00:00:05');plain.locator('#ect-expiry_image_id').fill(str(fixture['attachment_id']));submit(plain)
         check(plain.locator('#ect-expiry_image_id').input_value()==str(fixture['attachment_id']),'no-JavaScript form remains functional')
         check(not js_errors,'no uncaught JavaScript exceptions in tested pages')
     except Exception as e:

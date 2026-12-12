@@ -17,8 +17,8 @@ wp=(wp --path="$ECD_COMPAT_WP" --no-color)
 "${wp[@]}" config set WP_DEBUG_DISPLAY false --raw
 "${wp[@]}" config set WP_DEBUG_LOG "$ECD_COMPAT_EVIDENCE/php-debug.log"
 "${wp[@]}" core install --url=http://localhost:8081 --title='Disposable compatibility lab' --admin_user=ci-admin --admin_password="$ECD_BROWSER_PASSWORD" --admin_email=ci@example.invalid --skip-email
-bash "$root/scripts/build-zip.sh" --output "$RUNNER_TEMP/easy-countdown.zip" --report "$ECD_COMPAT_EVIDENCE/distribution.json"
-"${wp[@]}" plugin install "$RUNNER_TEMP/easy-countdown.zip" --activate
+bash "$root/scripts/build-zip.sh" --output "$RUNNER_TEMP/tickloom-countdown-timers.zip" --report "$ECD_COMPAT_EVIDENCE/distribution.json"
+"${wp[@]}" plugin install "$RUNNER_TEMP/tickloom-countdown-timers.zip" --activate
 "${wp[@]}" theme activate twentytwentyfive
 "${wp[@]}" option update timezone_string Europe/Warsaw
 "${wp[@]}" rewrite structure '/%postname%/'
@@ -83,8 +83,8 @@ for package in root.iterdir():
  report[package.name]={'file_count':len(files),'source_digest':hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()}
 (pathlib.Path(os.environ['ECD_COMPAT_EVIDENCE'])/'plugin-source-digests.json').write_text(json.dumps(report,indent=2)+'\n')
 PY
-# Negative attribution control: bootstrap other plugins with Easy Countdown skipped.
+# Negative attribution control: bootstrap other plugins with Countdown Timers skipped.
 # Retain all resulting third-party diagnostics; never filter real image responses.
-"${wp[@]}" --skip-plugins=easy-countdown eval 'if (defined("EMAIL_COUNTDOWN_TIMER_VERSION")) { WP_CLI::error("Control did not skip Easy Countdown."); } WP_CLI::line("Control: WordPress and other active plugins loaded without Easy Countdown.");' > "$ECD_COMPAT_EVIDENCE/without-easy-countdown.log" 2>&1
+"${wp[@]}" --skip-plugins=tickloom-countdown-timers eval 'if (defined("EMAIL_COUNTDOWN_TIMER_VERSION")) { WP_CLI::error("Control did not skip Countdown Timers."); } WP_CLI::line("Control: WordPress and other active plugins loaded without Countdown Timers.");' > "$ECD_COMPAT_EVIDENCE/without-countdown-timers.log" 2>&1
 test "$http_result" -eq 0
 test "$browser_result" -eq 0

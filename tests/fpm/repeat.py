@@ -87,7 +87,7 @@ try:
     for pair in range(3):
         for active in ([False, True] if pair % 2 == 0 else [True, False]):
             phase = f'pair{pair + 1}-' + ('on' if active else 'off')
-            wp('plugin', 'activate' if active else 'deactivate', 'easy-countdown')
+            wp('plugin', 'activate' if active else 'deactivate', 'tickloom-countdown-timers')
             if PROFILE in ('woo', 'both'):
                 wp('eval', 'delete_transient("_wc_activation_redirect");')
             if PROFILE in ('w3', 'both'):
@@ -99,7 +99,7 @@ try:
                        ('/wp-admin/admin.php?page=ect-fpm-probe', 'media-control', b'id="ect-fpm-probe"'),
                        ('/index.php?rest_route=/', 'rest-index', b'"namespaces"')]
             if active:
-                targets.append(('/wp-admin/admin.php?page=ecd-timers&edit=fpm-timer', 'timer-editor', b'id="ect-editor"'))
+                targets.append(('/wp-admin/admin.php?page=tickloom-timers&edit=fpm-timer', 'timer-editor', b'id="ect-editor"'))
             for sample in range(3):
                 for path, target, marker in targets:
                     item, body = request(path, phase, target, sample)

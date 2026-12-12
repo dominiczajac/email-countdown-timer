@@ -23,8 +23,8 @@ wp=(wp --path="$ECD_FPM_ROOT/wp" --no-color)
 "${wp[@]}" core install --url=http://localhost:8091 --title='Disposable FPM lab' --admin_user=ci-admin --admin_password="$ECD_BROWSER_PASSWORD" --admin_email=ci@example.invalid --skip-email
 # Hold the theme constant so plugin factors are not confounded with theme changes.
 "${wp[@]}" theme activate twentytwentyfive
-bash "$root/scripts/build-zip.sh" --output "$ECD_FPM_ROOT/easy-countdown.zip" --report "$ECD_FPM_EVIDENCE/distribution.json"
-"${wp[@]}" plugin install "$ECD_FPM_ROOT/easy-countdown.zip" --activate
+bash "$root/scripts/build-zip.sh" --output "$ECD_FPM_ROOT/tickloom-countdown-timers.zip" --report "$ECD_FPM_EVIDENCE/distribution.json"
+"${wp[@]}" plugin install "$ECD_FPM_ROOT/tickloom-countdown-timers.zip" --activate
 if [[ "$ECD_FPM_PROFILE" == woo || "$ECD_FPM_PROFILE" == both ]]; then
     "${wp[@]}" plugin install woocommerce --version=11.1.2 --activate
     "${wp[@]}" plugin verify-checksums woocommerce
