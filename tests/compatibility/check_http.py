@@ -6,6 +6,7 @@ evidence = pathlib.Path(os.environ['ECD_COMPAT_EVIDENCE'])
 root = pathlib.Path(__file__).resolve().parents[2]
 from cli_json import read_cli_json
 fixture = read_cli_json(evidence / 'fixture.json')
+environment = read_cli_json(evidence / 'environment.json')
 profile = os.environ['ECD_COMPAT_PROFILE']
 wp = ['wp', '--path=' + os.environ['ECD_COMPAT_WP'], '--no-color', 'eval-file', str(root/'tests/compatibility/fixture.php')]
 checks, failures, observations = [], [], {}
@@ -72,7 +73,11 @@ try:
 except Exception as e:
     failures.append(type(e).__name__+': '+str(e))
 finally:
-    report={'profile':profile,'checks':checks,'failures':failures,'observations':observations,'target':'Easy Countdown 12.5.0; runtime unchanged','methodology':'Loopback HTTP, actual plugins and databases. No TLS, Cloudflare, FPM or paid plugin binaries. Marker is a test shortcode, not a mocked cache.'}
+    report={'profile':profile,'checks':checks,'failures':failures,'observations':observations,
+            'target':{'slug':'tickloom-countdown-timers','version':environment['countdown_version'],
+                      'source':subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
+                      'pull_request_head':os.environ.get('ECD_COMPAT_PR_HEAD') or None},
+            'methodology':'Loopback HTTP, actual plugins and databases. No TLS, Cloudflare, FPM or paid plugin binaries. Marker is a test shortcode, not a mocked cache.'}
     (evidence/'http-checks.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))
 raise SystemExit(1 if failures else 0)

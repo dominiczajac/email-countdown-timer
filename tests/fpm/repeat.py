@@ -24,6 +24,7 @@ assert os.environ.get('ECD_INTEGRATION_DISPOSABLE') == '1'
 assert ROOT.is_relative_to(Path(os.environ['RUNNER_TEMP']))
 report = {'profile': PROFILE, 'php_requested': PHP_VERSION, 'opcache_requested': EXPECTED_OPCACHE, 'source': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
           'pull_request_head': os.environ.get('ECD_FPM_PR_HEAD') or None,
+          'countdown_version': os.environ['ECD_FPM_RUNTIME'],
           'design': 'Independent plugin profiles and separately labelled PHP/OPcache diagnostic cells; each runs three counterbalanced Countdown Timers on/off pairs on one disposable site. Same theme, data, 30s PHP limit, 35s FPM termination, four workers. No failed attempt is silently retried.',
           'requests': [], 'checks': [], 'failures': []}
 

@@ -47,6 +47,8 @@ mkdir -p "$ECD_FPM_ROOT/wp/wp-content/mu-plugins"
 cp "$root/tests/fpm/probe.php" "$ECD_FPM_ROOT/wp/wp-content/mu-plugins/ect-fpm-probe.php"
 "${wp[@]}" eval 'require_once EMAIL_COUNTDOWN_TIMER_DIR."includes/class-email-countdown-timer-admin.php"; $c=Email_Countdown_Timer_Config::normalize(Email_Countdown_Timer_Admin::defaults()); $c["deadline"]="2035-12-31T23:59:59"; update_option("easy_countdown_timers",array("fpm-timer"=>$c),false); $p=wp_insert_post(array("post_type"=>"page","post_status"=>"publish","post_title"=>"FPM fixture","post_content"=>"[ect_fpm_origin][ecd_timer id=\"fpm-timer\"]")); update_option("show_on_front","page"); update_option("page_on_front",$p);'
 "${wp[@]}" plugin list --fields=name,status,version --format=json > "$ECD_FPM_EVIDENCE/plugins.json"
+ECD_FPM_RUNTIME="$("${wp[@]}" --skip-plugins --skip-themes plugin get tickloom-countdown-timers --field=version)"
+export ECD_FPM_RUNTIME
 "${wp[@]}" core version --extra > "$ECD_FPM_EVIDENCE/versions.txt"
 php -v >> "$ECD_FPM_EVIDENCE/versions.txt"
 "php-fpm$ECD_FPM_PHP" -v >> "$ECD_FPM_EVIDENCE/versions.txt" 2>&1

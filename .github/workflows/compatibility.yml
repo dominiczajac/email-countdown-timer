@@ -66,6 +66,7 @@ jobs:
         env:
           ECD_INTEGRATION_DISPOSABLE: '1'
           ECD_COMPAT_PROFILE: ${{ matrix.profile }}
+          ECD_COMPAT_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: bash tests/compatibility/run.sh
       - name: Preserve results, including failures
         if: always()
