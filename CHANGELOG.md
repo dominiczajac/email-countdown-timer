@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Check the saved email image and cache headers in the timer editor. The Sendy example includes a linked image and the saved deadline as text.
+- Create paused bar and popup drafts that use the saved fixed deadline of the same timer. An archived, deleted or non-fixed timer disables the shared campaign. Updated companions accept up to 160 characters in draft names.
 
 ## 12.15.0
 
