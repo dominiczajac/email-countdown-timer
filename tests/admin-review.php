@@ -72,6 +72,7 @@ $b = new Email_Countdown_Timer_Review_State( $b_key );
 $c = new Email_Countdown_Timer_Review_State( $c_key );
 $old_use = array( 'used_at' => ago( 8 ) );
 if ( $sqlite ) {
+    expect( ! $a->needs_use() && $a->observe() && 0 === $writes, 'SQLite skips automatic embed observation without a failed write' );
     seed( $a_key . '_v2', $old_use );
     expect( 0 === $a->visit() && '' === value( $clock ), 'SQLite raises no automatic card' );
     expect( $a->respond( 'rate' ) && 'muted' === value( $a_key . '_v2' )['preference'], 'manual review can still save the opt-out' );
