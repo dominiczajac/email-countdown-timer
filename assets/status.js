@@ -29,15 +29,21 @@
         return 0;
     }
 
+    class ImageLimitError extends Error {}
+
     async function readImage(response) {
         var limit = 16 * 1024 * 1024;
-        if (Number(response.headers.get('Content-Length')) > limit || !response.body) throw new Error('size');
+        if (Number(response.headers.get('Content-Length')) > limit) throw new ImageLimitError();
+        if (!response.body) throw new Error('body');
         var reader = response.body.getReader(), chunks = [], total = 0;
         while (true) {
             var part = await reader.read();
             if (part.done) break;
             total += part.value.length;
-            if (total > limit) { await reader.cancel(); throw new Error('size'); }
+            if (total > limit) {
+                reader.cancel().catch(() => {});
+                throw new ImageLimitError();
+            }
             chunks.push(part.value);
         }
         return new Blob(chunks, { type: (response.headers.get('Content-Type') || '').split(';')[0] });
@@ -123,8 +129,13 @@
                 + (cdn ? ' · CDN: ' + cdn : '') + (mode ? ' · Tickloom: ' + mode : '')).slice(0, 750);
             if (!response.ok) { reason = 'http_error'; throw new Error('http'); }
             if (!/^image\/(png|gif|webp)(;|$)/i.test(mime)) { reason = 'not_image'; throw new Error('mime'); }
-            reason = 'size';
-            var blob = await readImage(response);
+            var blob;
+            try {
+                blob = await readImage(response);
+            } catch (error) {
+                if (error instanceof ImageLimitError) reason = 'size';
+                throw error;
+            }
             reason = 'decode_error';
             if (email && /^image\/gif(;|$)/i.test(mime)) {
                 frames = gifImages(new Uint8Array(await blob.arrayBuffer()));
