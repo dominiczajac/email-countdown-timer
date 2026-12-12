@@ -13,11 +13,11 @@ foreach ($files as $file) {
         if ($token[0]===T_STRING && strtolower($token[1])==='fwrite'
             && basename($file)==='class-email-countdown-timer-font-access.php'
             && trim(file($file)[$token[2]-1])==='$written = fwrite( $stream, $content );') continue;
-        // Reviewed administrator-only preference, not visitor or campaign data.
+        // Reviewed administrator-only review clock, publication candidate and preferences.
         if ($token[0]===T_STRING && in_array(strtolower($token[1]), ['get_current_user_id', 'update_user_option'], true)
-            && basename($file)==='admin-suite.php' && in_array(trim(file($file)[$token[2]-1]), [
+            && basename($file)==='admin-review-state.php' && in_array(trim(file($file)[$token[2]-1]), [
                 '$user = get_current_user_id();',
-                '$saved = $next === $previous || update_user_option( $user, self::REVIEW_PROMPT, $next );',
+                'return (bool) update_user_option( $user, $key, $value ) || self::read( $user, $key, true ) === $value;',
             ], true)) continue;
         if ($token[0]===T_STRING && in_array(strtolower($token[1]),$deny,true)) throw new RuntimeException('Privacy-sensitive API needs review: '.basename($file).':'.$token[2]);
         if ($token[0]===T_VARIABLE && $token[1]==='$_COOKIE') throw new RuntimeException('Cookie access needs review');
@@ -58,13 +58,11 @@ foreach (glob($root.'/assets/*.js') as $file) {
             if (false !== $offset) $code = substr_replace($code, 'timing_api()', $offset, strlen($call));
         }
     }
-    if (basename($file) === 'admin-review.js') {
-        // Explicit click POST to the WordPress admin form action, protected by a nonce.
-        $call = "fetch(endpoint, {method: 'POST', credentials: 'same-origin', body: data})";
-        $offset = strpos($code, $call);
-        if (false !== $offset) $code = substr_replace($code, 'reviewed_admin_preference()', $offset, strlen($call));
-    }
     if (basename($file) === 'admin.js') {
+        // Explicit copy of a saved embed, using only an authenticated, same-origin admin nonce.
+        $call = "window.fetch(endpoint.href, {method: 'POST', credentials: 'same-origin', redirect: 'error', keepalive: true, body})";
+        $offset = strpos($code, $call);
+        if (false !== $offset) $code = substr_replace($code, 'reviewed_admin_embed_use()', $offset, strlen($call));
         // Explicit admin interaction, only same-origin checked, nonce-gated preset data.
         $call = "window.fetch(url.href, { method: 'POST', credentials: 'same-origin', redirect: 'error', body: payload })";
         $offset = strpos($code, $call);

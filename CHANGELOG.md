@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Replace the global rating notice with a Timers-list card after use of a saved embed. Keep review actions in the list footer. Preserve legacy opt-outs and coordinate the new local 30-day or 14-day interval across updated Tickloom plugins. Older companions may continue showing their former notices during staged upgrades.
+
 ## 12.15.0
 
 - Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.

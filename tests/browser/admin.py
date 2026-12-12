@@ -4,6 +4,7 @@ import os
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
@@ -86,21 +87,11 @@ with sync_playwright() as p:
     tabbed.get_by_role('button', name='Show all sections').click()
     expect(tabbed.locator('#tickloom-panel-general')).to_be_visible()
     expect(tabbed.locator('#tickloom-panel-appearance')).to_be_visible()
-    global_notice = context.new_page()
-    global_notice.goto(base + '/wp-admin/options-general.php')
-    expect(global_notice.get_by_role('region', name='Share your experience with Tickloom Countdown Timers')).to_be_visible()
-    global_notice.close()
-    prompt = tabbed.get_by_role('region', name='Share your experience with Tickloom Countdown Timers')
-    expect(prompt.get_by_role('link', name='Rate plugin')).to_have_attribute('href', 'https://wordpress.org/support/plugin/tickloom-countdown-timers/reviews/#new-post')
-    expect(prompt.locator('.tickloom-review-stars')).to_have_text('☆☆☆☆☆')
-    expect(prompt.get_by_role('button', name='Already rated')).to_be_visible()
-    expect(prompt.get_by_role('button', name='Dismiss review notice')).to_be_visible()
-    tabbed.locator('#ect-campaign_name').fill('Unsaved review-reminder fixture')
-    prompt.get_by_role('button', name='Remind me later').click()
-    expect(prompt).to_be_hidden()
-    expect(tabbed.locator('#ect-campaign_name')).to_have_value('Unsaved review-reminder fixture')
-    tabbed.reload()
-    expect(tabbed.get_by_role('region', name='Share your experience with Tickloom Countdown Timers')).to_have_count(0)
+    unrelated = context.new_page()
+    unrelated.goto(base + '/wp-admin/options-general.php')
+    expect(unrelated.locator('[data-tickloom-review-card], #tickloom-review-links')).to_have_count(0)
+    unrelated.close()
+    expect(tabbed.locator('[data-tickloom-review-card]')).to_have_count(0)
     tabbed.close()
     check(True, 'Editor tabs support the keyboard and preserve the independent companion sidebar')
     # WordPress 7.2 adds this core style on Dashboard; it is unrelated to Tickloom assets.
@@ -161,6 +152,52 @@ with sync_playwright() as p:
     page.wait_for_url('**edit=**')
     generated_id=saved_id(page)
     original_url = page.locator('#ect-embed-code').input_value()
+    # Autosaved previews and a newly saved timer do not start the review clock.
+    def review_meta(code):
+        return subprocess.run(['wp', '--path=' + os.environ['ECD_BROWSER_WP'], '--user=ci-admin',
+                               '--no-color', 'eval', code], text=True, capture_output=True, check=True).stdout.strip()
+
+    key = 'tickloom_ect_review_prompt_v2'
+    assert review_meta(f'echo get_user_option("{key}") ? "present" : "none";') == 'none'
+    expect(page.locator('[data-tickloom-review-card]')).to_have_count(0)
+    marker = page.locator('[data-tickloom-review-embed]')
+    endpoint = marker.get_attribute('data-url')
+    assert endpoint == base + '/wp-admin/admin-ajax.php'
+    embed_action = marker.get_attribute('data-action')
+    embed_nonce = marker.get_attribute('data-nonce')
+    assert page.request.get(endpoint, params={'action': embed_action}).status == 403
+    assert page.request.post(endpoint, form={'action': embed_action, 'timer': generated_id, 'nonce': 'invalid'}).status == 403
+    assert page.request.post(endpoint, form={'action': embed_action, 'timer': 'different-timer', 'nonce': embed_nonce}).status == 403
+    assert review_meta(f'echo get_user_option("{key}") ? "present" : "none";') == 'none'
+    page.bring_to_front()
+    # Stub only OS clipboard access so test runners do not depend on desktop permissions.
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => {} } })")
+    page.get_by_role('button', name='Copy shortcode').press('Enter')
+    expect(page.locator('#ect-manual-shortcode-result')).to_have_text('Copied to clipboard.')
+    for _ in range(25):
+        if review_meta(f'echo (int) (get_user_option("{key}")["used_at"] ?? 0);') != '0':
+            break
+        page.wait_for_timeout(100)
+    else:
+        raise AssertionError('The copied embed must record first use on the saved timer')
+    review_context = browser.new_context(java_script_enabled=False, storage_state=context.storage_state())
+    review_page = review_context.new_page()
+    main = base + '/wp-admin/admin.php?page=tickloom-timers'
+    review_page.goto(main)
+    expect(review_page.locator('[data-tickloom-review-card]')).to_have_count(0)
+    expect(review_page.locator('#tickloom-review-links').get_by_role('button', name='Already reviewed')).to_be_visible()
+    review_meta(f'update_user_option(get_current_user_id(), "{key}", ["used_at" => time()-7*DAY_IN_SECONDS]);')
+    review_page.reload()
+    prompt = review_page.get_by_role('region', name='Have you used Tickloom Countdown Timers on your site?')
+    expect(prompt).to_be_visible()
+    expect(prompt.get_by_role('button', name='Remind me later')).to_be_visible()
+    expect(prompt.locator('.tickloom-review-stars')).to_have_count(0)
+    prompt.get_by_role('button', name="Don't ask again").press('Enter')
+    expect(review_page.locator('#tickloom-review-links').get_by_role('status')).to_have_text('Review preference saved.')
+    review_page.goto(main)
+    expect(prompt).to_have_count(0)
+    review_context.close()
+    check(True, 'Only copying a saved embed qualifies the timer review card, with a seven-day wait and native keyboard opt-out')
     check(page.locator('#ect-timer_id').input_value() == generated_id and 'Private' not in original_url and 'Private' not in page.locator('#ect-manual-html').input_value(), 'private name does not enter generated ID, public URL or email HTML')
     page.get_by_role('link', name='Back to Timers', exact=True).click()
     page.locator('#ect-search').fill('Private named campaign')

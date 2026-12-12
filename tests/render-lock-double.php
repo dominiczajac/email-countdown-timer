@@ -10,6 +10,7 @@ final class Email_Countdown_Timer_Lock_DB_Double {
     public string $failure = '';
     public string $last_error = '';
     public bool $suppressed = false;
+    public function get_blog_prefix(): string { return 'wp_'; }
     public function suppress_errors($value = true) { $old = $this->suppressed; $this->suppressed = (bool)$value; return $old; }
     public ?int $owner = null;
     public bool $lose_on_check = false;

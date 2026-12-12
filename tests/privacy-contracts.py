@@ -30,10 +30,10 @@ for path in js:
             "fetch(url.href, { method: 'HEAD', credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal })",
         ):
             code = code.replace(call, 'timing_api()', 1)
-    if path.name == 'admin-review.js':
-        code = code.replace("typeof window.fetch !== 'function'", 'missing_admin_preference_api', 1)
-        code = code.replace("fetch(endpoint, {method: 'POST', credentials: 'same-origin', body: data})", 'reviewed_admin_preference()', 1)
     if path.name == 'admin.js':
+        # Explicit copy of a saved embed, using only an authenticated, same-origin admin nonce.
+        code = code.replace("typeof window.fetch !== 'function'", 'missing_admin_embed_api', 1)
+        code = code.replace("window.fetch(endpoint.href, {method: 'POST', credentials: 'same-origin', redirect: 'error', keepalive: true, body})", 'reviewed_admin_embed_use()', 1)
         # Explicit admin interaction sends only appearance and labels to the same-origin, nonce-gated handler.
         code = code.replace("typeof window.fetch === 'function'", 'named_preset_request_available()', 1)
         code = code.replace("window.fetch(url.href, { method: 'POST', credentials: 'same-origin', redirect: 'error', body: payload })", 'reviewed_preset_save()', 1)

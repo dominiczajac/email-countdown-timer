@@ -58,6 +58,10 @@ jobs:
         run: |
           php tests/run.php
           php tests/url-rules.php
+      - name: Review prompt state and upgrade regressions
+        run: |
+          php tests/admin-review.php
+          php tests/admin-review.php sqlite
       - name: Reconciled alt, privacy and image-only cache contracts
         run: |
           php tests/alt-run.php
