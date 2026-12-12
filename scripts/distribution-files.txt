@@ -13,6 +13,8 @@ assets/admin.css
 assets/admin-review.css
 assets/admin-review.js
 assets/admin.js
+assets/admin-preview.css
+assets/admin-preview.js
 assets/companions/tickloom-notification-promo-bars.webp
 assets/companions/tickloom-popups.webp
 assets/end-image.js
@@ -21,6 +23,7 @@ assets/timer-datalayer.js
 email-countdown-timer.php
 includes/admin-view.php
 includes/admin-suite.php
+includes/admin-design-preview.php
 includes/url-rules.php
 includes/class-ecd-config.php
 includes/class-ecd-plugin.php

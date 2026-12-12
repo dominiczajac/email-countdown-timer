@@ -375,9 +375,18 @@
     }
     const preview = root.querySelector('#ect-preview'), previewError = root.querySelector('#ect-image-error');
     if (preview && previewError) {
-        let timeout = setTimeout(() => { previewError.hidden = false; },10000);
+        const comparison = root.querySelector('#ect-saved-preview');
+        let timeout;
         const ping = () => preview.contentWindow && preview.contentWindow.postMessage({type:'ecd-frame-ping'},'*');
-        preview.addEventListener('load',ping); ping();
+        const start = () => {
+            clearTimeout(timeout);
+            if (!comparison.open) return;
+            timeout = setTimeout(() => { previewError.hidden = false; }, 10000);
+            ping();
+        };
+        preview.addEventListener('load', ping);
+        comparison.addEventListener('toggle', start);
+        start();
         window.addEventListener('message', event => {
             if (event.source === preview.contentWindow && event.data && event.data.type === 'ecd-frame-status' && typeof event.data.ready === 'boolean') {
                 clearTimeout(timeout); previewError.hidden = event.data.ready;

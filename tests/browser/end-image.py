@@ -33,6 +33,7 @@ with sync_playwright() as p:
     check(page.locator('#ect-expiry_image_id').input_value()==aid,'selected ID persists in real WordPress')
     # Nonzero seconds avoid Playwright's strict comparison against minute-normalized input.
     page.locator('#ect-deadline').fill('2001-01-01T00:00:05');submit(page);page.wait_for_url('**status=saved**')
+    page.locator('#ect-saved-preview summary').click()
     end_preview=page.locator('#ect-preview').content_frame.locator('main > img')
     expect(end_preview).to_be_visible()
     check(end_preview.evaluate('(e)=>e.naturalWidth>1'),'expired saved preview remains a valid local image')

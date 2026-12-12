@@ -16,6 +16,7 @@ class Email_Countdown_Timer_Plugin {
         add_action('admin_menu', [$this, 'registerAdminMenu']);
         add_action('wp_dashboard_setup', [$this, 'registerDashboardWidget']);
         add_action('admin_init', [$this, 'handleFormSave']);
+        add_action('admin_post_email_countdown_timer_design_preview', [$this, 'designPreview']);
         add_action('admin_enqueue_scripts', [$this, 'enqueueAdminAssets']);
         add_action('init', [$this, 'listenForImageRequest']);
         add_shortcode(self::SHORTCODE, [$this, 'renderShortcode']);
@@ -60,6 +61,8 @@ class Email_Countdown_Timer_Plugin {
         return true;
     }
     public function handleFormSave(): void {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The design endpoint handles its own checks and never dispatches a save.
+        if (isset($_POST['action']) && 'email_countdown_timer_design_preview' === $_POST['action']) return;
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Selects a handler; capability, POST and nonce are checked before saving.
         $action = isset($_POST['ecd_action']) && is_string($_POST['ecd_action']) ? sanitize_text_field(wp_unslash($_POST['ecd_action'])) : '';
         if (in_array($action, ['email_countdown_timer_save', 'email_countdown_timer_delete', 'email_countdown_timer_archive', 'email_countdown_timer_restore'], true)) {
@@ -86,6 +89,10 @@ class Email_Countdown_Timer_Plugin {
     public function renderAdminPage(): void {
         require_once __DIR__.'/class-email-countdown-timer-admin.php';
         Email_Countdown_Timer_Admin::render();
+    }
+    public function designPreview(): void {
+        require_once __DIR__.'/class-email-countdown-timer-admin.php';
+        Email_Countdown_Timer_Admin::design_preview();
     }
     public function renderShortcode($atts): string {
         $a = shortcode_atts(['id'=>''], is_array($atts) ? $atts : []);

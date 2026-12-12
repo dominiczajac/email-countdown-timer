@@ -291,6 +291,7 @@ with sync_playwright() as p:
     check(page.locator('#ect-label_h').input_value() == '', 'empty label roundtrips through actual database')
     page.get_by_text('Custom Labels', exact=True).click()
     check(page.locator('#ect-preview').get_attribute('sandbox')=='allow-scripts', 'saved preview uses an isolated active frame')
+    page.locator('#ect-saved-preview summary').click()
     live=page.locator('#ect-preview').content_frame.locator('#ect-frame-canvas')
     expect(live).to_be_visible()
     left=live.get_attribute('data-remaining')
