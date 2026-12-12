@@ -51,6 +51,10 @@ A GIF is a finite 60-second sequence. Replaying it in an application does not au
 
 <a id="ograniczenia-klientow-pocztowych"></a>
 <a id="email-client-limitations"></a>
+### Check a timer before sending through Sendy
+
+Open **Embed Codes → Email → Check email timer before sending**. Run the anonymous image check and review its cache headers. Copy the Sendy HTML with a linked image and visible deadline into a test campaign. Send to a list you control and check Gmail, Outlook and Apple Mail.
+
 ## Email client limitations
 
 Identical behavior across all clients or a fresh countdown on every opening cannot be guaranteed. Apple describes Mail Privacy Protection fetching remote content automatically in the background, regardless of recipient engagement. Google documents serving Gmail images through a secure proxy. Image blocking, prefetching, and animation handling remain outside the plugin's control.
