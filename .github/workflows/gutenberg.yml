@@ -1,0 +1,66 @@
+name: Native Gutenberg block
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        wordpress: ['6.4', 'latest']
+        theme: [twentytwentyone, twentytwentyfour]
+        # Keep the original runner-JIT cells required; add a controlled JIT-disabled comparison.
+        jit: ['1235', 'disable']
+    services:
+      mysql:
+        image: mysql:8.4.13@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
+        env:
+          MYSQL_ROOT_PASSWORD: block-disposable-only
+          MYSQL_DATABASE: ect_block
+        ports: ['3307:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pblock-disposable-only"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: ${{ matrix.wordpress == '6.4' && '8.1' || '8.4' }}
+          extensions: mysqli, gd, imagick
+          tools: wp-cli:2.12.0
+          coverage: none
+          ini-values: opcache.enable=1, opcache.jit=${{ matrix.jit }}, opcache.jit_buffer_size=256M
+      - name: Verify tools and install isolated browser dependency
+        run: |
+          python3 tests/gutenberg/test-log-gate.py
+          test "$(wp cli version)" = 'WP-CLI 2.12.0'
+          php_minor="$(php -r 'echo PHP_MAJOR_VERSION,".",PHP_MINOR_VERSION;')"
+          mkdir -p "$RUNNER_TEMP/block-evidence"
+          # setup-php's cached build includes FPM; nginx is supplied by the runner image.
+          nginx -v
+          "/usr/sbin/php-fpm${php_minor}" -v
+          bash scripts/ci-ubuntu-packages.sh gdb
+          gdb --version
+          python3 -m venv "$RUNNER_TEMP/block-venv"
+          "$RUNNER_TEMP/block-venv/bin/pip" install playwright==1.57.0
+      - name: Installed block, real editor and anonymous front end
+        env:
+          ECD_INTEGRATION_DISPOSABLE: '1'
+          ECD_WORDPRESS_VERSION: ${{ matrix.wordpress }}
+          ECD_BLOCK_THEME: ${{ matrix.theme }}
+          ECD_BLOCK_JIT: ${{ matrix.jit }}
+        run: bash tests/gutenberg/run.sh
+      - name: Preserve successful and failed checks
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          archive: true
+          name: gutenberg-${{ matrix.wordpress }}-${{ matrix.theme }}-jit-${{ matrix.jit }}
+          path: ${{ runner.temp }}/block-evidence/
+          retention-days: 14
+          if-no-files-found: error

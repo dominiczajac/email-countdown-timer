@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "easy-countdown/timer",
+  "version": "12.15.0",
+  "title": "Tickloom Countdown Timers",
+  "category": "widgets",
+  "icon": "clock",
+  "description": "Display an existing countdown with its saved appearance and deadline.",
+  "keywords": [
+    "countdown",
+    "timer",
+    "campaign"
+  ],
+  "textdomain": "tickloom-countdown-timers",
+  "attributes": {
+    "timerId": {
+      "type": "string",
+      "default": ""
+    },
+    "alignment": {
+      "type": "string",
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left"
+    },
+    "displayMode": {
+      "type": "string",
+      "enum": [
+        "image",
+        "live"
+      ],
+      "default": "image"
+    }
+  },
+  "supports": {
+    "html": false,
+    "customClassName": false
+  },
+  "editorScript": "easy-countdown-block-editor"
+}

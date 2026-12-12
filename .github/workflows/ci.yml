@@ -25,44 +25,82 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: "${{ matrix.backend == 'gd' && 'gd, :imagick' || 'gd, imagick' }}"
           coverage: none
           tools: none
-      - name: Plugin Check gate negative tests
-        run: python3 tests/test-pcp-gate.py
+      - name: Plugin Check and native-log gate negative tests
+        run: |
+          python3 tests/test-pcp-gate.py
+          python3 tests/test-native-log-gate.py
+          python3 tests/test-review-context.py
+          python3 tests/test-review-publication.py
+          python3 tests/cache-profiles/test-contracts.py
+          python3 tests/litespeed/test_native.py
+          python3 tests/multisite/test_evidence.py
       - name: Distribution build negative tests and privacy guide
         run: |
           python3 tests/test-build.py
+          python3 tests/test-label-font.py
           php tests/privacy-policy.php
           php tests/privacy-policy.php missing
+      - name: Pinned reviewer CLI boundary checks with a synthetic loopback API
+        if: matrix.php == '8.4' && matrix.backend == 'imagick'
+        run: npm exec --yes --package @anthropic-ai/claude-code@2.1.322 -- python3 tests/review-cli.py --claude claude
       - name: PHP syntax
         run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Security and rendering regression tests
         env:
           ECD_REQUIRE_GD: '1'
           ECD_REQUIRE_IMAGICK: ${{ matrix.backend == 'imagick' && '1' || '0' }}
-        run: php tests/run.php
+        run: |
+          php tests/run.php
+          php tests/url-rules.php
       - name: Reconciled alt, privacy and image-only cache contracts
         run: |
           php tests/alt-run.php
           php tests/cache-bootstrap.php normal
           php tests/cache-bootstrap.php image
           php tests/cache-bootstrap.php array
+          php tests/cache-bootstrap.php new-slug
+          php tests/cache-bootstrap.php same-basename
+          php tests/cache-bootstrap.php old-site
+          php tests/cache-bootstrap.php old-network
+          php tests/cache-bootstrap.php previous-candidate
           python3 tests/privacy-contracts.py
           node tests/countdown.test.cjs
+          node tests/admin-unit.cjs
       - name: Persistent fonts and layout preflight
-        run: php tests/font-storage.php
+        env:
+          ECD_REQUIRE_GD: '1'
+          ECD_REQUIRE_IMAGICK: ${{ matrix.backend == 'imagick' && '1' || '0' }}
+        run: |
+          php tests/font-defaults.php
+          php tests/font-storage.php
+          php tests/bundled-font-render.php
       - name: Lock outcome and current static fallback
-        run: php tests/lock-outcomes.php
+        run: |
+          php tests/lock-outcomes.php
+          php tests/cache-persistence.php
       - name: Font access and approved maintenance contracts
         run: |
           php tests/font-access.php
           php tests/maintenance.php
+          php tests/status.php
+          node tests/status.cjs
       - name: Local end-image and branding regression tests
         run: php tests/end-image.php
+      - name: Gutenberg adapter contracts
+        run: |
+          php tests/gutenberg.php
+          php tests/frame.php
+          node tests/gutenberg/editor-unit.cjs
+          node tests/frame-clock.cjs
+          node tests/live-countdown.cjs
+          node tests/timer-datalayer.cjs
+          node tests/shipping-datalayer.cjs
       - name: Uninstall safety regression tests
         run: php tests/uninstall.php
       - name: Privacy-sensitive API guardrail
@@ -70,7 +108,7 @@ jobs:
       - name: Optimizer timing simulation
         run: node tests/frontend-compat.js
       - name: JavaScript syntax
-        run: node --check assets/countdown.js && node --check assets/admin.js && node --check assets/end-image.js
+        run: node --check assets/status.js && node --check assets/live-countdown.js && node --check assets/block-editor.js && node --check assets/countdown.js && node --check assets/admin.js && node --check assets/end-image.js
   font-http:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -78,14 +116,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install test servers
-        run: sudo apt-get update -qq && sudo apt-get install -y apache2 nginx php-cli
+      - name: Verify runner test servers
+        run: |
+          /usr/sbin/apache2 -v
+          /usr/sbin/nginx -v
+          php -v
       - name: Isolated Apache and nginx font access tests
         run: sudo python3 tests/font-http.py --report "$RUNNER_TEMP/font-http.json"
       - name: Preserve font HTTP evidence
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          archive: true
           name: font-http-evidence
           path: ${{ runner.temp }}/font-http.json
           retention-days: 14
@@ -94,21 +136,29 @@ jobs:
     uses: ./.github/workflows/plugin-check.yml
   wordpress:
     uses: ./.github/workflows/wordpress.yml
+  delivery:
+    uses: ./.github/workflows/delivery.yml
+  gutenberg:
+    uses: ./.github/workflows/gutenberg.yml
   # Fail closed on failed, skipped or cancelled unit/integration jobs.
   required-checks:
     name: required-checks
     if: ${{ always() }}
-    needs: [test, wordpress, plugin-check, font-http]
+    needs: [test, wordpress, plugin-check, font-http, delivery, gutenberg]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Require unit and real WordPress matrices to pass
         env:
+          GUTENBERG_RESULT: ${{ needs.gutenberg.result }}
+          DELIVERY_RESULT: ${{ needs.delivery.result }}
           FONT_HTTP_RESULT: ${{ needs.font-http.result }}
           TEST_RESULT: ${{ needs.test.result }}
           PCP_RESULT: ${{ needs.plugin-check.result }}
           WORDPRESS_RESULT: ${{ needs.wordpress.result }}
         run: |
+          test "$GUTENBERG_RESULT" = success
+          test "$DELIVERY_RESULT" = success
           test "$FONT_HTTP_RESULT" = success
           test "$TEST_RESULT" = success
           test "$WORDPRESS_RESULT" = success

@@ -40,7 +40,7 @@ final class Email_Countdown_Timer_Uninstaller {
         $timers = get_option( self::TIMERS_OPTION, array() );
         if ( is_array( $timers ) ) {
             foreach ( array_keys( $timers ) as $id ) {
-                foreach ( array( 'png', 'gif', 'webp' ) as $format ) {
+                foreach ( array( 'png', 'gif', 'webp', 'frame' ) as $format ) {
                     self::delete_image_cache( 'ecd_v1211_' . hash( 'sha256', (string) $id . '|' . $format ) );
                 }
             }
@@ -50,8 +50,15 @@ final class Email_Countdown_Timer_Uninstaller {
         require_once __DIR__ . '/class-email-countdown-timer-fonts.php';
         Email_Countdown_Timer_Fonts::delete_owned();
         delete_option( self::TIMERS_OPTION );
+        delete_option( 'email_countdown_timer_custom_presets' );
+        delete_option( 'email_countdown_timer_datalayer' );
+        delete_option( 'email_countdown_timer_data_settings_revision' );
         delete_option( self::POLICY_OPTION );
-        // The plugin schedules no cron hooks and creates no custom tables or metadata.
+        delete_metadata( 'post', 0, '_tickloom_sale_countdown', '', true );
+        delete_metadata( 'post', 0, '_tickloom_sale_countdown_hide_label', '', true );
+        global $wpdb;
+        delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'tickloom_ect_review_prompt', '', true );
+        // The plugin schedules no cron hooks and creates no custom tables.
         // Do not delete the shared `cron` option, guess hooks, or flush a global object cache.
     }
 
@@ -74,7 +81,7 @@ final class Email_Countdown_Timer_Uninstaller {
                 self::BATCH_SIZE
             ), ARRAY_A );
             if ( ! is_array( $rows ) || '' !== $wpdb->last_error ) {
-                throw new RuntimeException( 'Easy Countdown could not enumerate its database cache for uninstall.' );
+                throw new RuntimeException( 'Tickloom Countdown Timers could not enumerate its database cache for uninstall.' );
             }
             foreach ( $rows as $row ) {
                 $cursor = (int) $row['option_id'];

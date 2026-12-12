@@ -33,6 +33,15 @@ final class Email_Countdown_Timer_End_Image {
             || ! in_array( get_post_status( $post ), array( 'inherit', 'publish' ), true ) ) {
             return null;
         }
+        // This is shared public output, not a viewer-specific password challenge.
+        // A valid post-password cookie or administrator login must not grant publication.
+        if ( '' !== (string) ( $post->post_password ?? '' ) ) {
+            return null;
+        }
+        $parent = ! empty( $post->post_parent ) ? get_post( (int) $post->post_parent ) : null;
+        if ( $parent && '' !== (string) ( $parent->post_password ?? '' ) ) {
+            return null;
+        }
         // Bypass offload/URL filters: an absent local copy is not downloaded.
         $file = get_attached_file( $id, true );
         $uploads = wp_get_upload_dir();
@@ -96,7 +105,7 @@ final class Email_Countdown_Timer_End_Image {
     }
 
     /** One decoded source frame, preserving aspect ratio on the timer's background. */
-    public static function canvas( array $asset, int $width, int $height, string $background ): ?GdImage {
+    public static function canvas( array $asset, int $width, int $height, ?string $background ): ?GdImage {
         Email_Countdown_Timer_Config::checkCanvas( $width, $height );
         $source = self::decode( $asset );
         if ( ! $source instanceof GdImage ) {
@@ -106,11 +115,7 @@ final class Email_Countdown_Timer_End_Image {
         if ( ! $target instanceof GdImage ) {
             return null;
         }
-        $hex = ltrim( $background, '#' );
-        if ( 3 === strlen( $hex ) ) {
-            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-        }
-        imagefill( $target, 0, 0, imagecolorallocate( $target, hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) ) );
+        Email_Countdown_Timer_Renderer::fill_background( $target, $background );
         $sw = imagesx( $source );
         $sh = imagesy( $source );
         $scale = min( $width / $sw, $height / $sh );

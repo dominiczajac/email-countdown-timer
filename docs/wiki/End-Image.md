@@ -2,7 +2,7 @@
 
 In **Easy Countdown > Create/Edit Timer > After Countdown**, choose a local Media Library image and save. Without JavaScript, enter the image's WordPress attachment ID. **Remove End Image** sets the ID to 0; save to apply. Previously sent emails keep the same timer URL.
 
-Use a JPEG, PNG, GIF or WebP file stored locally in this site's uploads. Limits: **4 MiB**, **4096 pixels per side**, **4 million pixels total**. Remote-only/offloaded assets and SVG are not fetched or accepted. An animated input contributes only its first frame. The selected content becomes public through the timer; do not choose personal or confidential material.
+Use a JPEG, PNG, GIF or WebP file stored locally in this site's uploads. Limits: **4 MiB**, **4096 pixels per side**, **4 million pixels total**. SVG, remote-only assets and symlinks are rejected. Password-protected attachments and their immediate protected parent are not served, even to visitors with cookies. Missing or restricted images fall back to zeros. An animated input contributes only its first frame. The selected image is public through the timer; do not choose personal or confidential material.
 
 The image is scaled proportionally to fit the timer canvas, with the configured background in unused space. A wide image with a similar aspect ratio works best. It replaces zeros on new requests at/after the deadline, and replaces the remaining frames when a newly generated 60-second GIF crosses the deadline. The existing output MIME type is preserved; no redirect or original-file metadata is sent.
 

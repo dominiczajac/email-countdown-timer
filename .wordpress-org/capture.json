@@ -1,0 +1,234 @@
+{
+  "plugin_version": "12.8.0",
+  "capture_source_commit": "ce440055ed545d19e7bcf3c3ae3a62a78b9f08c3",
+  "zip_sha256": "75cf2f312c0d67b5fd9023e56c400a04021b5da3cf7285ded4d288d289bdfa5f",
+  "zip_bytes": 656370,
+  "installed_distribution_files": {
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "assets/admin.css": "24bd76db0be6ddc2fee4211e532c18160a0c7b1184cc2ff3aec246e730fdeeba",
+    "assets/admin.js": "d5bd25eaf74952838ea82990d6a2692071cd47c9db5637a98c5ac216f07708fa",
+    "assets/block-editor.js": "76001a9224f785b3ebdc88be7657938f0490aecf8c86b58cbefc3b680883aa53",
+    "assets/countdown.js": "8e546b071af64c5288e7ffa6942c4cae97e6a2505989027c069282ee380c9c09",
+    "assets/end-image.js": "1ebe68bc841771c5dcf73a570afb25c5301365d92dd17324bec66369a8164598",
+    "assets/frame.js": "74f963cdfea148a6ddc4bd5a120d6e8c3a142d14cfbabe9a4a3eff6d79f1dd8d",
+    "assets/live-countdown.css": "540a32139b3394a3fe381d0cbe15cdafb83c09c64a870bb98b7887da91163793",
+    "assets/live-countdown.js": "8b132a2dfc5110934c40b31e401aa2309ba86dcaf53f35c4e18d86073c31e70c",
+    "assets/status.js": "d3f6307a801f90e1917a11a3895a7c8a827ab33a295472f6dd6a97b229faa15b",
+    "blocks/timer/block.json": "1e9813cc1ed0e588699ad082841e738bdb33726bc18ecb175a5f3edbc765f7fa",
+    "email-countdown-timer.php": "ab92b6f0bebf5ca147734a2dec2549c7f096ef2fcfe53309c256abfc792e2e7c",
+    "fonts/OFL-barlow-condensed.txt": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+    "fonts/OFL-crimson-text.txt": "50fd67cddc097377a5c871e8452b778bc5aedfa3480a705cb27c5e3a078218df",
+    "fonts/OFL-ibm-plex-mono.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+    "fonts/OFL.txt": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+    "fonts/README.txt": "89872d5ef06c705e6f2a0caa0f647c52497fea3c7603dc71c7ae10679f08c72c",
+    "fonts/easy-countdown-barlow-condensed-black.ttf": "e74b750df582c608f35db467b711b2b60d2217618e85e60b72b42dfd00446cab",
+    "fonts/easy-countdown-barlow-condensed-regular.ttf": "583cec5da3b84bc4dc7c9c72e2a565c94d34e431518b19d7e250b7830ad5f996",
+    "fonts/easy-countdown-crimson-text-regular.ttf": "48e6c5d5ad1d01599d374ecb817e15890d1feb3b8a3a88e527d44c90389e1f06",
+    "fonts/easy-countdown-ibm-plex-mono-regular.ttf": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+    "fonts/easy-countdown-lato-regular.ttf": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+    "includes/admin-view.php": "830a7dec8451bab922d9a2e723deb9400319f96464b32747488f3fbfdfab7221",
+    "includes/class-ecd-config.php": "39112d815dceedb2fe2f1b2132aa9b9d73942dd937a0dcf7c8af93c29883c66a",
+    "includes/class-ecd-plugin.php": "1b36586268b96a1aeaf6972d5550e386c57ba6ce4b793ba6cb807c9867e1e833",
+    "includes/class-ecd-renderer.php": "73c0d90e7d066a8d90094a5a284f30c57dec7a611758a0f10dc9b1f1792b67e1",
+    "includes/class-email-countdown-timer-admin.php": "61e89c104055439d75d1038973932e5bcd9c9bf7c7276bd7b22df69eda459e25",
+    "includes/class-email-countdown-timer-block.php": "a78ec4d1c1bef0bd6228287b775ca2982b95f1272efa7bb1d5bd55c026f632b2",
+    "includes/class-email-countdown-timer-data-settings.php": "ec165d18066354f5775a36729921fe14552f719a08891e15e102bcd25eefdd44",
+    "includes/class-email-countdown-timer-embed.php": "8f2343c4c2f89ad787abf1150b0ac49c43a890910ab92f7a0b22d1d6eef70729",
+    "includes/class-email-countdown-timer-end-image.php": "70c654cd5b8fd92065648d32a6d8335536928c9fd25c045efccd249fca592970",
+    "includes/class-email-countdown-timer-font-access.php": "d030ae551da81aa0054e64cd5d0fb718683b34c8a0af1b07408077a0b05bf840",
+    "includes/class-email-countdown-timer-fonts.php": "9aa07e78cc7562e123a6c82e6c8337889f04463b4d3f9452f561250f40274897",
+    "includes/class-email-countdown-timer-frame.php": "9debeb15ed566405c1067895176a1e5247161aa74b79f8e490cba191551011fe",
+    "includes/class-email-countdown-timer-live.php": "1ad3b1bf897c9e7f3493b7a88fda3aaca04d8ce3347f1fdd3a932b842bdca9b3",
+    "includes/class-email-countdown-timer-privacy.php": "590149d55af8376ff59e93fdcdb5cc14b3d801ef4edab82b6b8c52e44a3e2181",
+    "includes/class-email-countdown-timer-render-lock.php": "a5f72c2db072524bc0eef55bb7b79cc9701e45bb3146724655754e4dc4b6c8c3",
+    "includes/class-email-countdown-timer-status.php": "e19ec1d8594b0cb57c538dc4d818bf3e223e27a0580e97eab1224e39ea08dbe7",
+    "includes/class-email-countdown-timer-uninstaller.php": "80f9d04f02ba4113969506d569bdbb34fd8266922ddd08fb72353c403ff71b3a",
+    "readme.txt": "bb511867333b19d317448632188f089fabeaa7b2d8dd4089d69427aa0a6b8acf",
+    "uninstall.php": "52d1eb1af496b455805bc9b9c2920945d7c8725946dbb0b8cadacb08724312cf"
+  },
+  "environment": {
+    "wordpress": "7.1.4",
+    "php_cli": "8.4.27",
+    "theme": "Twenty Twenty-Five",
+    "theme_version": "1.5",
+    "plugins": {
+      "easy-countdown": "12.8.0"
+    },
+    "mysql": "8.4.13",
+    "server": "Native Apache in a disposable Docker container",
+    "capture_source_commit": "ce440055ed545d19e7bcf3c3ae3a62a78b9f08c3"
+  },
+  "fixture_preferences": "Synthetic demo administrator, avatars disabled; native dashboard preferences; core welcome guide uses its real Close control when shown",
+  "capture_kind": "Genuine browser screenshots of an owned synthetic WordPress installation; no edited UI pixels",
+  "sapi": "apache2handler",
+  "scope": "Catalog presentation and local functional checks on native Apache; hosted FPM/JIT CI and owner acceptance remain separate",
+  "screenshots": [
+    {
+      "file": "screenshot-1.png",
+      "sha256": "b6d7c583e1ec9b0c6b483cc0c369254be4297a1c7c777f8ecf3b922aa1c931e0",
+      "bytes": 69455,
+      "dimensions": [
+        605,
+        815
+      ],
+      "view": "Dashboard Quick Create",
+      "area": "#email_countdown_timer_quick_access",
+      "page_path": "/wp-admin/"
+    },
+    {
+      "file": "screenshot-2.png",
+      "sha256": "0aef73b2e0b27654095cc5a3e8451f68a00debfa1f33c93e8ef0b0a057dca79c",
+      "bytes": 472331,
+      "dimensions": [
+        1440,
+        2948
+      ],
+      "view": "Saved timer, occasion presets and included Barlow Condensed",
+      "area": "full-page",
+      "page_path": "/wp-admin/admin.php"
+    },
+    {
+      "file": "screenshot-3.png",
+      "sha256": "c05c98de90050e58fab720d7b8ad8c38a275bdb3ef5c3a49ec230ae2ae2cf136",
+      "bytes": 137483,
+      "dimensions": [
+        822,
+        1333
+      ],
+      "view": "Separate Website and Email embeds",
+      "area": "#ect-embed",
+      "page_path": "/wp-admin/admin.php"
+    },
+    {
+      "file": "screenshot-4.png",
+      "sha256": "0659dac168871f2e0d06d0ab99d0b40bd724e3eee28e0f1a0cfa1f786ba72e30",
+      "bytes": 90520,
+      "dimensions": [
+        1440,
+        1100
+      ],
+      "view": "Native block selection and live-text option",
+      "area": "viewport",
+      "page_path": "/wp-admin/post.php"
+    },
+    {
+      "file": "screenshot-5.png",
+      "sha256": "dc443fc926d4a6fe1f19abfb62bccb17164df2239e2038271b77e0b55ff92610",
+      "bytes": 234064,
+      "dimensions": [
+        1440,
+        2091
+      ],
+      "view": "On-demand diagnostics and redacted report",
+      "area": "full-page",
+      "page_path": "/wp-admin/admin.php"
+    },
+    {
+      "file": "screenshot-6.png",
+      "sha256": "73b905ee8bd4860bd27db417d32b28578fe00a7259290db4ac7f2c04ed8e855e",
+      "bytes": 138720,
+      "dimensions": [
+        1440,
+        1100
+      ],
+      "view": "WordPress Privacy Policy Guide",
+      "area": "viewport",
+      "page_path": "/wp-admin/privacy-policy-guide.php"
+    }
+  ],
+  "facts": {
+    "included_fonts": [
+      {
+        "value": "builtin:barlow-condensed-black",
+        "label": "Barlow Condensed Black (included)"
+      },
+      {
+        "value": "builtin:barlow-condensed-regular",
+        "label": "Barlow Condensed Regular (included)"
+      },
+      {
+        "value": "builtin:crimson-text-regular",
+        "label": "Crimson Text Regular (included)"
+      },
+      {
+        "value": "builtin:ibm-plex-mono-regular",
+        "label": "IBM Plex Mono Regular (included)"
+      },
+      {
+        "value": "builtin:lato-regular",
+        "label": "Lato Regular (included)"
+      }
+    ],
+    "diagnostics": {
+      "format": 1,
+      "plugin": "12.8.0",
+      "wordpress": "7.1.4",
+      "php": "8.4.27",
+      "checks": [
+        {
+          "name": "GD",
+          "status": "pass",
+          "code": "available",
+          "message": "GD image functions are available.",
+          "action": "Test a public image below; function availability alone does not verify codecs or hosting capacity."
+        },
+        {
+          "name": "FreeType",
+          "status": "pass",
+          "code": "available",
+          "message": "FreeType text functions are available.",
+          "action": "Use available local fonts with FreeType, or printable ASCII bitmap labels. Check the actual image for glyph coverage."
+        },
+        {
+          "name": "Imagick",
+          "status": "pass",
+          "code": "available",
+          "message": "Imagick is available for GIF animation.",
+          "action": "If GIFs stay static, check advisory locks, GIF codec policy and hosting memory. Test the actual image."
+        },
+        {
+          "name": "Database locking",
+          "status": "pass",
+          "code": "acquired",
+          "message": "A zero-wait database advisory lock was acquired; its cleanup was requested immediately.",
+          "action": "No lock configuration change is indicated. This probe does not certify database proxies or multiple primaries."
+        },
+        {
+          "name": "Campaign font",
+          "status": "pass",
+          "code": "local_font_available",
+          "message": "The selected local font resolves to a readable file with FreeType support.",
+          "action": "Inspect the actual image: file availability does not certify glyph coverage or layout."
+        }
+      ],
+      "image_test": {
+        "status": "pass",
+        "code": "loaded",
+        "http_status": 200
+      }
+    },
+    "public_png": {
+      "status": 200,
+      "dimensions": [
+        600,
+        79
+      ],
+      "sha256": "098af0d8fb4bbc187af1880408d9384f023d32175aa35bccc193e041e49427b3",
+      "php_sapi": "apache2handler",
+      "php": "8.4.27"
+    },
+    "browser": "156.0.8078.79"
+  },
+  "blocked_external_hosts": [],
+  "page_errors": [],
+  "capture_source_tree": "7eee7cbf455acc45a74dfd2000f7248c935b3d6a",
+  "capture_finished_at_utc": "2026-11-13T13:44:08.208878+00:00",
+  "captions": {
+    "screenshot-1.png": "Use Quick Create on the WordPress dashboard.",
+    "screenshot-2.png": "Set a deadline, time zone, local font and saved appearance.",
+    "screenshot-3.png": "Copy Website/Email embeds with image and deadline guidance.",
+    "screenshot-4.png": "Select a campaign in the native block and opt into live text.",
+    "screenshot-5.png": "Run local diagnostics and copy a redacted report.",
+    "screenshot-6.png": "Read suggested wording in the WordPress Privacy Policy Guide."
+  }
+}

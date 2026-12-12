@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 15
     services:
       mysql:
-        image: mysql:8.4
+        image: mysql:8.4.13@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902
         env:
           MYSQL_ROOT_PASSWORD: pcp-ci-only
           MYSQL_DATABASE: pcp_ci
@@ -23,12 +23,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
           php-version: '8.4'
           extensions: mysqli, gd, imagick
-          tools: wp-cli
+          tools: wp-cli:2.12.0
           coverage: none
+      - name: Verify pinned WP-CLI before provisioning
+        run: test "$(wp cli version)" = 'WP-CLI 2.12.0'
       - name: Provision disposable WordPress and exact distribution files
         shell: bash
         run: |
@@ -41,9 +43,9 @@ jobs:
           wp --path="$wpdir" config set WP_ENVIRONMENT_TYPE local
           wp --path="$wpdir" config set DISABLE_WP_CRON true --raw
           wp --path="$wpdir" core install --url=http://localhost:8080 --title='Disposable PCP' --admin_user=ci-admin --admin_password="$(openssl rand -hex 20)" --admin_email=ci@example.invalid --skip-email
-          target="$wpdir/wp-content/plugins/easy-countdown"
-          bash scripts/build-zip.sh --output "$RUNNER_TEMP/pcp-evidence/easy-countdown.zip" --report "$RUNNER_TEMP/pcp-evidence/distribution.json"
-          wp --path="$wpdir" plugin install "$RUNNER_TEMP/pcp-evidence/easy-countdown.zip"
+          target="$wpdir/wp-content/plugins/tickloom-countdown-timers"
+          bash scripts/build-zip.sh --output "$RUNNER_TEMP/pcp-evidence/tickloom-countdown-timers.zip" --report "$RUNNER_TEMP/pcp-evidence/distribution.json"
+          wp --path="$wpdir" plugin install "$RUNNER_TEMP/pcp-evidence/tickloom-countdown-timers.zip"
           python3 scripts/verify-distribution.py "$RUNNER_TEMP/pcp-evidence/distribution.json" "$target"
           wp --path="$wpdir" plugin install plugin-check --version=2.1.0 --activate
           {
@@ -66,7 +68,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          wp --path="$PCP_WP_PATH" --require="$PCP_WP_PATH/wp-content/plugins/plugin-check/cli.php" --no-color plugin check easy-countdown --format=strict-json > "$RUNNER_TEMP/pcp-evidence/plugin-check.json" 2> "$RUNNER_TEMP/pcp-evidence/plugin-check.stderr"
+          wp --path="$PCP_WP_PATH" --require="$PCP_WP_PATH/wp-content/plugins/plugin-check/cli.php" --no-color plugin check tickloom-countdown-timers --format=strict-json > "$RUNNER_TEMP/pcp-evidence/plugin-check.json" 2> "$RUNNER_TEMP/pcp-evidence/plugin-check.stderr"
           result=$?
           cat "$RUNNER_TEMP/pcp-evidence/plugin-check.json"
           cat "$RUNNER_TEMP/pcp-evidence/plugin-check.stderr" >&2
@@ -76,8 +78,9 @@ jobs:
         run: python3 scripts/check-pcp-report.py "$RUNNER_TEMP/pcp-evidence"
       - name: Preserve complete report and tested source
         if: ${{ always() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          archive: true
           name: plugin-check-evidence
           path: ${{ runner.temp }}/pcp-evidence/
           retention-days: 14
