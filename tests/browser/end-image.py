@@ -32,7 +32,6 @@ with sync_playwright() as p:
     submit(page);page.wait_for_url('**edit=**')
     check(page.locator('#ect-expiry_image_id').input_value()==aid,'selected ID persists in real WordPress')
     page.clock.install()
-    page.get_by_role('tab',name='General',exact=True).click()
     page.locator('#ect-schedule_mode').select_option('evergreen')
     page.locator('#ect-duration_minutes').fill('1')
     frame=page.frame_locator('[data-preview-stage] iframe:not(.tickloom-preview-pending)')
