@@ -61,14 +61,14 @@
     if (!button || !image || !result || (!email && !report)) return;
     var destination = root.querySelector('[data-ect-email-destination]');
     var output = root.querySelector('[data-ect-sendy-html]');
-    if (destination && output) {
-        var template = document.createElement('template');
-        template.innerHTML = output.value;
+    var template = root.querySelector('template[data-ect-sendy-template]');
+    var anchor = template && template.content.querySelector('a');
+    if (destination && output && anchor) {
         destination.addEventListener('input', function () {
             try {
                 var link = new URL(destination.value.trim());
                 if (!/^https?:$/.test(link.protocol) || link.username || link.password) throw new Error();
-                template.content.querySelector('a').href = link.href;
+                anchor.href = link.href;
                 output.value = template.innerHTML;
                 destination.setCustomValidity('');
             } catch {
