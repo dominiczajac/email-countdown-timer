@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Check the saved email image and cache headers in the timer editor. The Sendy example includes a linked image and the saved deadline as text.
+
 ## 12.15.0
 
 - Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.
@@ -9,7 +13,6 @@
 ## 12.14.0
 
 - Let the standard WooCommerce single product template and Product Price block display a countdown from the opted-in simple product’s native sale dates. Clear product HTML once after opting in and keep `/wp-json/tickloom-countdown-timers/v1/sale/` (or its `rest_route` equivalent) uncached. Open pages recheck within about a minute and hide at the last confirmed deadline.
-- Check the saved email image and cache headers in the timer editor. The Sendy example includes a linked image and the saved deadline as text.
 
 ## 12.13.0
 

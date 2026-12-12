@@ -121,7 +121,6 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 = 12.14.0 =
 * Put coupon expiry settings in a dedicated WooCommerce tab in the timer editor.
 * Show an automatic countdown beside the price during scheduled WooCommerce sales for opted-in simple products.
-* Add an email image check and Sendy test HTML.
 
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
