@@ -133,7 +133,10 @@
             try {
                 blob = await readImage(response);
             } catch (error) {
-                if (error instanceof ImageLimitError) reason = 'size';
+                if (error instanceof ImageLimitError) {
+                    reason = 'size';
+                    controller.abort();
+                }
                 throw error;
             }
             reason = 'decode_error';
