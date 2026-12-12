@@ -55,6 +55,7 @@ final class Email_Countdown_Timer_Uninstaller {
         delete_option( 'email_countdown_timer_data_settings_revision' );
         delete_option( self::POLICY_OPTION );
         delete_metadata( 'post', 0, '_tickloom_sale_countdown', '', true );
+        delete_metadata( 'post', 0, '_tickloom_sale_countdown_hide_label', '', true );
         global $wpdb;
         delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'tickloom_ect_review_prompt', '', true );
         // The plugin schedules no cron hooks and creates no custom tables.

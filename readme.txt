@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, ev
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 12.14.0
+Stable tag: 12.15.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -81,7 +81,7 @@ Use recurrence for repeating deadlines, or a date list for a specific sequence. 
 For a supported image timer, pick a local JPEG, PNG, GIF or WebP (up to 4 MiB, 4 megapixels, 4096 px per side). Fresh requests can show it instead of the timer. Previously cached copies cannot change.
 
 = Can the timer expire a WooCommerce coupon? =
-Enter an existing coupon's ID and choose a fixed or planned-send deadline. WooCommerce rejects the linked coupon after that deadline. Other coupon rules still apply.
+In the timer editor's WooCommerce tab, enter an existing coupon's ID and choose a fixed or planned-send deadline. WooCommerce rejects the linked coupon after that deadline. Other coupon rules still apply.
 
 = Can I show an order cutoff that accounts for weekends or holidays? =
 Choose **Shipping cutoff (website)**. Default is 14:00 Monday–Friday in the timer's time zone. Set days, holidays, exceptions and closed text. Use a block or shortcode, not email or an iframe. It does not change checkout or calculate delivery dates. A blocked timing check shows neutral text.
@@ -116,7 +116,13 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 
 == Changelog ==
 
+= 12.15.0 =
+* Add optional formatted text before and after the website countdown in the shortcode and block.
+* Show or hide website embeds using one same-site URL, post or page ID, path or regular expression per line.
+* Let simple WooCommerce products hide the visible sale-end date above the countdown.
+
 = 12.14.0 =
+* Put coupon expiry settings in a dedicated WooCommerce tab in the timer editor.
 * Show an automatic countdown beside the price during scheduled WooCommerce sales for opted-in simple products.
 * Check the email image and cache headers before sending, with copyable Sendy test HTML.
 
