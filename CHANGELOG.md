@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 12.15.0
 
 - Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.
 - Add page rules with one ID, same-site URL, path, or regex per line and priority for exclusions. Each list accepts up to 8,192 bytes, including up to eight 240-byte regexes with bounded work. Invalid rules are reported without saving changes.
