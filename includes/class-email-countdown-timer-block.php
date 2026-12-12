@@ -51,9 +51,16 @@ final class Email_Countdown_Timer_Block {
         // Only an explicit allowlisted mode opts in; existing posts keep image output.
         if ( 'live' === ( $attributes['displayMode'] ?? null ) ) {
             require_once __DIR__ . '/class-email-countdown-timer-live.php';
-            $html = Email_Countdown_Timer_Live::render( $id, $timers[ $id ] );
+            require_once __DIR__ . '/class-email-countdown-timer-website.php';
+            if ( ! Email_Countdown_Timer_Website::visible( $timers[ $id ] ) ) {
+                return '';
+            }
+            $html = Email_Countdown_Timer_Website::wrap( Email_Countdown_Timer_Live::render( $id, $timers[ $id ] ), $timers[ $id ] );
         } else {
             $html = $plugin->renderShortcode( array( 'id' => $id ) );
+        }
+        if ( '' === $html ) {
+            return '';
         }
         $wrapper = get_block_wrapper_attributes( array( 'style' => 'display:flex;justify-content:' . $position . ';' ) );
         return '<div ' . $wrapper . '>' . $html . '</div>';

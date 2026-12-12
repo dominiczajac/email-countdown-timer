@@ -55,7 +55,9 @@ jobs:
         env:
           ECD_REQUIRE_GD: '1'
           ECD_REQUIRE_IMAGICK: ${{ matrix.backend == 'imagick' && '1' || '0' }}
-        run: php tests/run.php
+        run: |
+          php tests/run.php
+          php tests/url-rules.php
       - name: Reconciled alt, privacy and image-only cache contracts
         run: |
           php tests/alt-run.php

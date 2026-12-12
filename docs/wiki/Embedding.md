@@ -19,6 +19,8 @@ and makes no repeated image requests. Without JavaScript it shows a labeled
 snapshot and the exact deadline. Image mode and the shortcode keep GIF behavior.
 Clear page caches after campaign changes; browser clock accuracy matters.
 
+Use **Website text and rules** in the timer editor to add optional formatted text before and after a timer. It sits beside the timer on wide screens and above or below it on mobile. To show or hide the embed on specific pages, enter one same-site URL, post or page ID, exact path, prefix path, or rule such as `regex ^/offers/[a-z-]+$` per line. Exclusions win. These settings apply to the WordPress shortcode and block. They do not change the GIF output, external iframe, or timer-only preview inside the block editor.
+
 ## Email HTML
 
 In **Embed Codes > Email**, copy **Email HTML** into your mailing platform's HTML editor, or use **Image URL** as the image's `src`. Each field has its own copy button with selected-text fallback. The code fields are always available for manual copying without JavaScript. Example using a placeholder domain:
