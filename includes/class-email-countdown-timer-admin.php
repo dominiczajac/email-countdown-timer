@@ -275,6 +275,9 @@ final class Email_Countdown_Timer_Admin {
             $shipping = 'shipping' === $mode;
             $shipping_state = $shipping ? Email_Countdown_Timer_Config::shipping_state( $config, $now ) : array();
             $deadline = Email_Countdown_Timer_Config::deadline( $config, $now );
+            // Only refresh an actual occurrence. The other timing choices are fixed examples.
+            $renew = 'current' === $sample && in_array( $mode, array( 'repeat', 'dates' ), true )
+                && Email_Countdown_Timer_Config::deadline( $config, $deadline ) > $deadline;
             $website_only = in_array( $mode, array( 'evergreen', 'shipping' ), true );
             $native_website = 'website' === $surface && $website_only;
             $unavailable_email = 'email' === $surface && $website_only;
@@ -338,9 +341,9 @@ final class Email_Countdown_Timer_Admin {
             <?php Email_Countdown_Timer_Design_Preview::print_styles( $native_website ? array( 'email-countdown-timer-live' ) : array() ); ?>
         </head><body class="tickloom-preview-document" data-tickloom-preview-document>
         <header class="tickloom-preview-document-header"><?php echo 'email' === $surface ? esc_html__( 'Email image · live simulation', 'tickloom-countdown-timers' ) : esc_html__( 'Website countdown', 'tickloom-countdown-timers' ); ?></header>
-        <main class="tickloom-preview-document-main">
+        <main class="tickloom-preview-document-main"<?php if ( $renew ) : ?> data-renew-seconds="<?php echo esc_attr( (string) ( $deadline - $now ) ); ?>"<?php endif; ?>>
         <?php
-        if ( 'website' === $surface && ! empty( $copy['website_hide_expired'] ) && ! $shipping ) {
+        if ( 'website' === $surface && ! empty( $copy['website_hide_expired'] ) && ! $renew && ! in_array( $mode, array( 'repeat', 'shipping' ), true ) ) {
             $copy['preview_end'] = $deadline;
         }
         if ( ! $native_website && ! $unavailable_email ) :

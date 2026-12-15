@@ -323,6 +323,14 @@ with sync_playwright() as p:
     website_only = context.request.post(preview_url, form=dict(preview_form, schedule_mode='evergreen', duration_minutes='1'))
     check(website_only.ok and 'This timing mode is available for website countdowns.' in website_only.text(),
           'email preview explains website-only timing modes')
+    for mode, dates, renew in [('repeat', '', True), ('dates', '2035-02-12T10:00, 2036-02-12T10:00', True),
+                               ('dates', '2035-02-12T10:00', False)]:
+        occurrence = context.request.post(preview_url, form=dict(preview_form, tickloom_preview_surface='website',
+            tickloom_preview_sample='current', schedule_mode=mode, website_hide_expired='1',
+            deadline='2035-02-12T10:00', repeat_every_days='7', deadline_list=dates))
+        check(occurrence.ok and ('data-renew-seconds=' in occurrence.text()) == renew
+              and ('data-ecd-hide-at=' in occurrence.text()) != renew,
+              f'Preview distinguishes the final {mode} deadline from the next occurrence ({dates})')
     studio.get_by_label('Timing').select_option('under-day')
     studio.get_by_label('Viewport').select_option('768')
     expect(studio.locator('iframe:not(.tickloom-preview-pending)')).to_have_css('width', '768px')

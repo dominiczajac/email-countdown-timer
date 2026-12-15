@@ -40,6 +40,18 @@
                 tick();
             }
             window.parent.postMessage({type}, location.origin);
+            // The preview is a POST, so ask the editor to render the next
+            // occurrence instead of reloading the iframe as a public GET.
+            const seconds = Number(document.querySelector('[data-renew-seconds]')?.dataset.renewSeconds);
+            if (seconds > 0) {
+                const due = Date.now() + seconds * 1000;
+                function renew() {
+                    const left = due - Date.now();
+                    if (left > 0) setTimeout(renew, Math.min(left, 2147483647));
+                    else window.parent.postMessage({type, renew: true}, location.origin);
+                }
+                renew();
+            }
         }, {once: true});
         return;
     }
@@ -165,9 +177,12 @@
     }
 
     window.addEventListener('message', event => {
-        if (pending && event.source === pending.frame.contentWindow
-            && (event.origin === 'null' || event.origin === location.origin)
-            && event.data?.type === type) finish(true);
+        if (event.data?.type !== type || (event.origin !== 'null' && event.origin !== location.origin)) return;
+        if (event.data.renew) {
+            if (!active || event.source !== active.contentWindow || pending) return;
+            if (document.hidden) lastAttempt = null;
+            else requestPreview(true);
+        } else if (pending && event.source === pending.frame.contentWindow) finish(true);
     });
     const schedule = () => {
         clearTimeout(timer);
