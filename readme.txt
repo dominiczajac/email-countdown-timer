@@ -37,7 +37,7 @@ Self-hosted timers and fonts. No open tracking, visitor profiling, tracking cook
 
 **Make the rest of the offer match**
 
-Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are optional.
+Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Grow your mailing list with [Tickloom Signups](https://wordpress.org/plugins/tickloom-signups/). All three are optional.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
