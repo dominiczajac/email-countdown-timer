@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync('assets/countdown.js', 'utf8');
 const listeners = [];
 const images = ['https://example.test/?ecd_action=render&ecd=t1&mode=anim', 'http://[bad', 'javascript:alert(1)', 'https://example.test/?ecd_action=render&ecd=t2&mode=anim'].map(value => ({src: '', getAttribute: () => value}));
-const document = {baseURI: 'https://example.test/page', visibilityState: 'hidden', addEventListener: (name, fn) => listeners.push([name, fn]), querySelectorAll: () => images};
+const document = {baseURI: 'https://example.test/page', visibilityState: 'hidden', addEventListener: (name, fn) => listeners.push([name, fn]), querySelectorAll: selector => selector === 'img[data-ecd-src]' ? images : []};
 const context = {window: {}, document, URL, Date};
 vm.runInNewContext(source, context); vm.runInNewContext(source, context);
 assert.equal(listeners.length, 1, 'duplicate execution adds only one listener');
