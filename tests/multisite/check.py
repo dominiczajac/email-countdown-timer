@@ -225,6 +225,7 @@ def main():
                 phase = 'timer-editor'; visit(page, '/wp-admin/admin.php?page=tickloom-timers&edit=shared-timer')
                 expect(page.locator('[name=campaign_name]')).to_have_value('PRIVATE-NETWORK-' + role)
                 expect(page.locator('[name=fixed_width]')).to_have_value(str(WIDTHS[role]))
+                page.locator('#ect-saved-preview summary').click()
                 live_preview=page.locator('#ect-preview').content_frame.locator('#ect-frame-canvas')
                 expect(live_preview).to_be_visible()
                 check(live_preview.evaluate('(canvas)=>canvas.width') == WIDTHS[role], 'preview_width')

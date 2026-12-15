@@ -33,7 +33,7 @@ FONT_HASHES = {
 }
 FONT_FILES = set(FONT_HASHES) | {"fonts/README.txt"}
 ROOT_FILES = {"email-countdown-timer.php", "uninstall.php", "readme.txt", "LICENSE"}
-ADMIN_BANNERS = {"assets/companions/tickloom-notification-promo-bars.webp", "assets/companions/tickloom-popups.webp"}
+ADMIN_BANNERS = {"assets/companions/tickloom-notification-promo-bars.webp", "assets/companions/tickloom-popups.webp", "assets/companions/tickloom-signups.webp"}
 
 
 def regular_file(root: Path, relative: str) -> Path:

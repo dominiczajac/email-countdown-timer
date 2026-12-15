@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const code = fs.readFileSync('assets/live-countdown.js', 'utf8');
 let checks = 0;
 function check(value, name) { assert.ok(value, name); checks++; }
-function harness({ remaining = 90061, reduced = false, loading = false, end = '', count = 1, rawDeadline, hideDays = false, schedule = '', header = '', duration = 0, storage = new Map(), layerId = '' } = {}) {
+function harness({ remaining = 90061, reduced = false, loading = false, end = '', count = 1, rawDeadline, hideDays = false, schedule = '', header = '', duration = 0, storage = new Map(), hideOffer = null, layerId = '' } = {}) {
     let now = 2000000000000, next = 0;
     const events = {}, mediaEvents = {}, timers = new Map(), images = [], requests = [];
     const roots = Array.from({ length: count }, () => {
@@ -16,13 +16,13 @@ function harness({ remaining = 90061, reduced = false, loading = false, end = ''
         const cachedControl = { removed: false, remove() { this.removed = true; } };
         const stage = { children: [], appendChild(image) { this.children.push(image); } };
         const time = {}, localDeadline = { hidden: true, querySelector: () => time }, note = { hidden: false };
-        return { values, digits, cachedControl, stage, time, localDeadline, note, completed: [],
+        return { closest: () => hideOffer, values, digits, cachedControl, stage, time, localDeadline, note, completed: [],
             getAttribute(name) { return { 'data-ecd-deadline': rawDeadline === undefined ? String(now / 1000 + remaining) : rawDeadline, 'data-ecd-hide-days': hideDays ? '1' : '0', 'data-ecd-end-image': end, 'data-ecd-schedule-url': schedule, 'data-ecd-duration': String(duration), 'data-ecd-storage': 'tickloom-ect:test', 'data-ecd-layer-id': layerId, 'aria-label': 'Saved alt' }[name]; },
             dispatchEvent(event) { this.completed.push(event.type); },
             querySelector(selector) { return { '.ecd-live__digits': digits, '.ecd-live__controls': cachedControl, '.ecd-live__stage': stage, '[data-ecd-local-deadline]': localDeadline, '[data-ecd-start-note]': note }[selector]; }
         };
     });
-    const document = { visibilityState: 'visible', readyState: loading ? 'loading' : 'complete', baseURI: 'https://example.test/', querySelectorAll: () => roots,
+    const document = { body: {hasAttribute: () => false}, visibilityState: 'visible', readyState: loading ? 'loading' : 'complete', baseURI: 'https://example.test/', querySelectorAll: () => roots,
         addEventListener(name, fn) { (events[name] ||= []).push(fn); },
         createElement(type) { assert.equal(type, 'img'); const img = { setAttribute() {}, remove() { this.removed = true; } }; images.push(img); return img; }
     };
@@ -42,6 +42,10 @@ function harness({ remaining = 90061, reduced = false, loading = false, end = ''
         motion(matches) { media.matches = matches; mediaEvents.change({ matches }); }
     };
 }
+const wrapper = {};
+const personal = harness({duration: 60, reduced: true, hideOffer: wrapper});
+personal.advance(61000);
+check(wrapper.hidden, 'evergreen copy expires even with paused digits');
 const h = harness();
 const r = h.roots[0];
 check(Object.values(r.values).map(v => v.textContent).join(':') === '01:01:01:01', 'same day/hour/minute/second split as images');

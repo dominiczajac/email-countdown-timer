@@ -91,7 +91,8 @@
             if (!Number.isSafeInteger(deadline) || !digits) return;
             var cachedControl = root.querySelector('.ecd-live__controls');
             if (cachedControl) cachedControl.remove();
-            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+            var hideOffer = root.closest('.ecd-website[data-ecd-hide-evergreen]');
+            var reduced = !document.body.hasAttribute('data-tickloom-preview-document') && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
             var timeout = null;
             var ended = false;
             var previousRemaining = null;
@@ -173,8 +174,21 @@
             }
 
             function endImage() {
+                if (imageAttempted) return;
+                var preview = root.querySelector('[data-ecd-preview-end]');
+                if (preview) {
+                    imageAttempted = true;
+                    function showPreview() {
+                        if (preview.naturalWidth <= 1) return;
+                        preview.hidden = false;
+                        digits.hidden = true;
+                    }
+                    if (preview.complete) showPreview();
+                    else preview.addEventListener('load', showPreview, {once: true});
+                    return;
+                }
                 var source = root.getAttribute('data-ecd-end-image');
-                if (!source || imageAttempted) return;
+                if (!source) return;
                 imageAttempted = true;
                 try {
                     var url = new URL(source, document.baseURI);
@@ -224,7 +238,9 @@
                     }
                 }
                 var paused = reduced && reduced.matches;
-                if (!paused || firstUpdate) {
+                var untilExpiry = deadline * 1000 - Date.now();
+                if (hideOffer && untilExpiry <= 0) hideOffer.hidden = true;
+                if (!paused || firstUpdate || (hideOffer && untilExpiry <= 0)) {
                     firstUpdate = false;
                     var remaining = Math.max(0, deadline - Math.max(notBefore, Math.floor((Date.now() + serverOffset) / 1000)));
                     var values = { d: Math.floor(remaining / 86400), h: Math.floor(remaining % 86400 / 3600), m: Math.floor(remaining % 3600 / 60), s: remaining % 60 };
@@ -244,9 +260,10 @@
                     }
                     previousRemaining = remaining;
                     if (ended && scheduleUrl) nextDeadline();
-                    else if (ended && !rolling) endImage();
+                    else if (ended && !rolling && !hideOffer) endImage();
                 }
-                if (!paused && !ended) timeout = setTimeout(update, 1000 - Date.now() % 1000);
+                if (paused && hideOffer && untilExpiry > 0) timeout = setTimeout(update, Math.min(untilExpiry, 2147483647));
+                else if (!paused && !ended) timeout = setTimeout(update, 1000 - Date.now() % 1000);
                 else if (!paused && ended && scheduleUrl && !checking) timeout = setTimeout(update, Math.max(1000, retryAfter - Date.now()));
             }
 

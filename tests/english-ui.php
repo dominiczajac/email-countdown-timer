@@ -12,7 +12,7 @@ $options['easy_countdown_timers'] = [];
 ob_start(); $plugin->renderAdminPage(); $englishHtml = ob_get_clean();
 foreach (['New Timer','Timer name','Deadline','Time Zone','Minimum Image Width (px)','Colors','Background',
     'Digits','Labels','Font','Digit Size','Label Size','Schedule','Hide days when fewer than 24 hours remain',
-    'Create Timer','Saved Preview','Embed Codes'] as $text) {
+    'Create Timer','Live preview','Embed Codes'] as $text) {
     ok(str_contains($englishHtml, $text), 'English create form: '.$text);
 }
 foreach ($englishLabels as $field=>$label) {

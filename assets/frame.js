@@ -16,7 +16,7 @@
             var image = new Image(); image.onload = function () { sprite.image = image; resolve(); }; image.onerror = reject; image.src = sprite.uri;
         });
     }
-    var serverOffset = data.rollover ? data.serverNow * 1000 - Date.now() : 0;
+    var serverOffset = data.serverNow ? data.serverNow * 1000 - Date.now() : 0;
     function remaining() {
         return Math.max(0, data.deadline - Math.max(data.notBefore || 0, Math.floor((Date.now() + serverOffset) / 1000)));
     }

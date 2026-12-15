@@ -5,8 +5,7 @@
     if (!group?.closest?.('form')) return;
     const form = group.closest('form');
     const list = group.querySelector('[data-tickloom-tablist]');
-    const toggle = group.querySelector('[data-tickloom-show-all]');
-    if (!list || !toggle) return;
+    if (!list) return;
     const buttons = Array.from(list.querySelectorAll('button[data-panel]'));
     const panels = buttons.map(button => document.getElementById(button.dataset.panel));
     if (!buttons.length || panels.some(panel => !panel || !form.contains(panel))) return;
@@ -14,10 +13,24 @@
     let showingAll = false;
     let reportingInvalid = false;
 
+    // Let WordPress prepare Quicktags and the user's preferred mode. Only
+    // create the visual editor frames once their tab has a measurable width.
+    function initWebsiteEditors() {
+        const panel = document.getElementById('tickloom-panel-website');
+        if (!panel || panel.hidden || !window.tinymce) return;
+        for (const field of panel.querySelectorAll('.tmce-active textarea.wp-editor-area')) {
+            const init = window.tinyMCEPreInit?.mceInit?.[field.id];
+            if (init?.wp_skip_init && !tinymce.get(field.id)) {
+                tinymce.init(init);
+                if (!window.wpActiveEditor) window.wpActiveEditor = field.id;
+            }
+        }
+    }
+    document.addEventListener('DOMContentLoaded', initWebsiteEditors, {once: true});
+
     function update(index, all = false) {
         selected = index;
         showingAll = all;
-        toggle.setAttribute('aria-pressed', String(all));
         if (all) list.removeAttribute('role');
         else list.setAttribute('role', 'tablist');
         panels.forEach((panel, i) => {
@@ -37,6 +50,7 @@
                 button.tabIndex = i === index ? 0 : -1;
             }
             if (!panel.hidden) requestAnimationFrame(() => {
+                if (panel.id === 'tickloom-panel-website' && document.readyState !== 'loading') initWebsiteEditors();
                 panel.querySelectorAll('.CodeMirror').forEach(editor => editor.CodeMirror?.refresh());
             });
         });
@@ -78,13 +92,6 @@
                 buttons[next].focus();
             }
         });
-    });
-    toggle.addEventListener('click', () => {
-        if (showingAll) choose(selected);
-        else {
-            update(selected, true);
-            history.replaceState(null, '', '#tickloom-all');
-        }
     });
     document.addEventListener('click', event => {
         const anchor = event.target.closest?.('a[href^="#"]');
@@ -180,7 +187,8 @@
         const serialize = () => JSON.stringify(Array.from(new FormData(form).entries()));
         const initial = serialize();
 
-        const dirty = () => serialize() !== initial;
+        const dirty = () => serialize() !== initial || ['ect-website_prefix', 'ect-website_suffix']
+            .some(id => window.tinymce?.get(id)?.isDirty());
         window.addEventListener('beforeunload', event => { if (!allowNavigation && dirty()) { event.preventDefault(); event.returnValue = ''; } });
         form.noValidate = true;
         form.addEventListener('submit', event => {
@@ -375,9 +383,18 @@
     }
     const preview = root.querySelector('#ect-preview'), previewError = root.querySelector('#ect-image-error');
     if (preview && previewError) {
-        let timeout = setTimeout(() => { previewError.hidden = false; },10000);
+        const comparison = root.querySelector('#ect-saved-preview');
+        let timeout;
         const ping = () => preview.contentWindow && preview.contentWindow.postMessage({type:'ecd-frame-ping'},'*');
-        preview.addEventListener('load',ping); ping();
+        const start = () => {
+            clearTimeout(timeout);
+            if (!comparison.open) return;
+            timeout = setTimeout(() => { previewError.hidden = false; }, 10000);
+            ping();
+        };
+        preview.addEventListener('load', ping);
+        comparison.addEventListener('toggle', start);
+        start();
         window.addEventListener('message', event => {
             if (event.source === preview.contentWindow && event.data && event.data.type === 'ecd-frame-status' && typeof event.data.ready === 'boolean') {
                 clearTimeout(timeout); previewError.hidden = event.data.ready;

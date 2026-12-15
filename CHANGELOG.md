@@ -1,5 +1,15 @@
 # Changelog
 
+## 12.16.0
+
+- Add the local Tickloom Signups banner to the editor sidebar.
+
+- New timers hide the WordPress shortcode or block and both text fields after the final deadline. Existing timers keep their previous behavior. Change this in After Countdown. Recurring and shipping timers retain their own schedules.
+- Edit the prefix and suffix with WordPress visual and code editors, including local Media Library images. Display rules have their own tab with matching examples. The editor no longer shows a Show all sections button.
+- Align the custom preset name and save button.
+
+- Preview unsaved timer designs at mobile, tablet and desktop widths. The editor can show the website timer or the email image and lets you simulate less than one day remaining or an expired timer.
+
 ## 12.15.0
 
 - Add formatted website copy before and after the shortcode and block timer. Each optional text field accepts up to 4,096 bytes and keeps basic formatting and links.

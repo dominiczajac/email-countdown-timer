@@ -19,6 +19,7 @@ bash "$root/scripts/build-zip.sh" --output "$archive"
 "${wp[@]}" plugin install "$archive"
 rm -f "$archive"
 "${wp[@]}" plugin activate tickloom-countdown-timers
+"${wp[@]}" eval-file "$root/tests/integration/website-expiry.php"
 # WordPress 7 enables cross-document admin animations. Chromium can report a
 # cancelled transition as an uncaught exception during fast test navigation.
 # Opt out on this disposable site, leaving timer animations and error checks on.

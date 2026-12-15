@@ -9,3 +9,5 @@
     .ecd-website { flex-direction: column; }
     .ecd-website__text { text-align: center; }
 }
+.ecd-website[hidden] { display: none !important; }
+.ecd-website__text img { max-width: 100%; height: auto; }

@@ -14,7 +14,6 @@ final class Email_Countdown_Timer_Admin_Suite {
                     <button id="<?php echo esc_attr( $id . '-tab' ); ?>" type="button" data-panel="<?php echo esc_attr( $id ); ?>" aria-controls="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></button>
                 <?php endforeach; ?>
             </div>
-            <button type="button" class="button" data-tickloom-show-all aria-pressed="false"><?php echo esc_html( __( 'Show all sections', 'tickloom-countdown-timers' ) ); ?></button>
         </div>
         <?php
     }
@@ -24,6 +23,8 @@ final class Email_Countdown_Timer_Admin_Suite {
             'tickloom-countdown-timers' => array( 'Tickloom Countdown Timers', 'email-countdown-timer.php', 'tickloom-timers', 'manage_options' ),
             'tickloom-notification-promo-bars' => array( 'Tickloom Notification & Promo Bars', 'tickloom-notification-promo-bars.php', 'tickloom-notification-promo-bars', 'manage_tickloom_bars' ),
             'tickloom-popups' => array( 'Tickloom Popups', 'tickloom-popups.php', 'tickloom-popups', 'manage_tickloom_popups' ),
+            'tickloom-signups' => array( 'Tickloom Signups', 'tickloom-signups.php', 'tickloom-signups',
+                is_callable( array( '\Tickloom\Signups\Settings', 'capability' ) ) ? \Tickloom\Signups\Settings::capability() : 'manage_options' ),
         );
         unset( $plugins['tickloom-countdown-timers'] );
         ?>

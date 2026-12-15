@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, ev
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 12.15.0
+Stable tag: 12.16.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -37,7 +37,7 @@ Self-hosted timers and fonts. No open tracking, visitor profiling, tracking cook
 
 **Make the rest of the offer match**
 
-Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Both are optional.
+Keep offers visible with [Tickloom Notification & Promo Bars](https://wordpress.org/plugins/tickloom-notification-promo-bars/). Show timely details with [Tickloom Popups](https://wordpress.org/plugins/tickloom-popups/). Grow your mailing list with [Tickloom Signups](https://wordpress.org/plugins/tickloom-signups/). All three are optional.
 
 [Source code and documentation](https://github.com/dominiczajac/email-countdown-timer)
 
@@ -75,7 +75,7 @@ Evergreen starts on first display in a website block or shortcode. Reloading kee
 Use recurrence for repeating deadlines, or a date list for a specific sequence. Set the campaign time zone. Gmail or other clients may keep a previously loaded GIF rather than fetch the next one.
 
 = What can shoppers see when a timer expires? =
-For a supported image timer, pick a local JPEG, PNG, GIF or WebP (up to 4 MiB, 4 megapixels, 4096 px per side). Fresh requests can show it instead of the timer. Previously cached copies cannot change.
+New WordPress embeds hide the timer and both texts at expiry. In **After Countdown**, turn hiding off to show zeros or a local end image (JPEG, PNG, GIF or WebP up to 4 MiB, 4 megapixels, 4096 px per side). Cached images may persist.
 
 = Can the timer expire a WooCommerce coupon? =
 In the timer editor's WooCommerce tab, enter an existing coupon's ID and choose a fixed or planned-send deadline. WooCommerce rejects the linked coupon after that deadline. Other coupon rules still apply.
@@ -113,6 +113,11 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 
 == Changelog ==
 
+= 12.16.0 =
+* See unsaved changes as the timer counts down. Edit the prefix and suffix in WordPress and use a separate Display rules tab.
+* New website timers hide both texts and the timer at the final deadline. Adjust this under After Countdown. Existing timers keep their settings.
+* Open or install Tickloom Signups from the editor sidebar.
+
 = 12.15.0 =
 * Add optional formatted text before and after the website countdown in the shortcode and block.
 * Show or hide website embeds using one same-site URL, post or page ID, path or regular expression per line.
@@ -125,27 +130,6 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
 * Keep shipping cutoff visible through its deadline and avoid late completion events after hidden tabs resume.
-
-= 12.12.1 =
-* Clarify the dashboard description.
-
-= 12.12.0 =
-* Save and reuse named appearance and label presets in the editor and Quick Create.
-
-= 12.11.2 =
-* Show one dismissible review prompt across the WordPress admin.
-
-= 12.11.1 =
-* Show companion status and add a review reminder.
-
-= 12.11.0 =
-* Add a website-only shipping cutoff with weekdays, holidays, special hours and a configurable closed message.
-
-= 12.10.1 =
-* Add editor tabs and official companion installs from sidebar banners.
-
-= 12.10.0 =
-* Add evergreen, recurring, date-list and planned-send timers, plus WooCommerce coupon expiry.
 
 [Earlier changes on GitHub](https://github.com/dominiczajac/email-countdown-timer/blob/main/CHANGELOG.md)
 

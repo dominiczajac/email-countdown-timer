@@ -234,6 +234,7 @@ def main():
                 phase = 'timer-editor'
                 runtime(navigate(page, '/wp-admin/admin.php?page=tickloom-timers&edit=cache-lab'))
                 expect(page.locator('#ect-timer_id')).to_have_value('cache-lab')
+                page.locator('#ect-saved-preview summary').click()
                 live_preview=page.locator('#ect-preview').content_frame.locator('#ect-frame-canvas')
                 expect(live_preview).to_be_visible()
                 check(live_preview.evaluate('(canvas)=>canvas.width>1'), 'timer-editor')

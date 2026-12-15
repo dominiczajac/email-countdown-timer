@@ -31,3 +31,44 @@
     });
     remove.addEventListener('click', function () { selected(0, 'data-removed'); });
 }());
+
+/* Use a separate media selection for each text editor, independent of the end image. */
+(() => {
+    const label = document.getElementById('ect-end-choose')?.dataset.addImage;
+    if (!label || !window.wp?.media || !window.jQuery) return;
+    const ids = ['ect-website_prefix', 'ect-website_suffix'];
+    function choose(insert) {
+        const picker = wp.media({title: label, button: {text: label}, library: {type: 'image'}, multiple: false});
+        picker.on('select', () => {
+            const image = picker.state().get('selection').first()?.toJSON();
+            if (!image?.url) return;
+            const tag = document.createElement('img');
+            tag.src = image.url;
+            tag.alt = image.alt || '';
+            tag.width = image.width;
+            tag.height = image.height;
+            insert(tag.outerHTML);
+        });
+        picker.open();
+    }
+    window.jQuery(document).on('tinymce-editor-setup.ect', (event, editor) => {
+        if (!ids.includes(editor.id)) return;
+        editor.addButton('ect_website_image', {icon: 'image', tooltip: label, onclick() {
+            const caret = editor.selection.getBookmark(2, true);
+            choose(html => {
+                editor.focus();
+                editor.selection.moveToBookmark(caret);
+                editor.insertContent(html);
+            });
+        }});
+    });
+    window.QTags?.addButton('ect_website_image', label, (button, textarea) => {
+        if (!ids.includes(textarea.id)) return;
+        const {selectionStart, selectionEnd} = textarea;
+        choose(html => {
+            textarea.focus();
+            textarea.setRangeText(html, selectionStart, selectionEnd, 'end');
+            textarea.dispatchEvent(new Event('input', {bubbles: true}));
+        });
+    }, '', '', label, 55);
+})();
