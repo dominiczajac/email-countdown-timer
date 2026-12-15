@@ -253,7 +253,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                     </div>
                     <div id="tickloom-panel-website" data-tickloom-panel>
                         <section class="ect-card"><h3><?php esc_html_e( 'Prefix / Suffix text', 'tickloom-countdown-timers' ); ?></h3>
-                            <p><?php esc_html_e( 'Add optional text beside your WordPress timer on desktop and above and below it on mobile. Email images and external frames do not include this text.', 'tickloom-countdown-timers' ); ?></p>
+                            <p><?php esc_html_e( 'Add optional text beside your WordPress timer on desktop and above and below it on mobile. Use images from the local Media Library. Email images and external frames do not include this text.', 'tickloom-countdown-timers' ); ?></p>
                             <?php Email_Countdown_Timer_Admin::website_fields( $email_countdown_timer_ui ); ?>
                         </section>
                     </div>

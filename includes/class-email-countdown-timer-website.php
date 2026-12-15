@@ -22,10 +22,25 @@ final class Email_Countdown_Timer_Website {
         $typography = static fn() => array( 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'text-align', 'text-decoration' );
         add_filter( 'safe_style_css', $typography, PHP_INT_MAX );
         try {
-            return wp_kses( $value, $allowed, array( 'http', 'https', 'mailto', 'tel' ) );
+            $html = wp_kses( $value, $allowed, array( 'http', 'https', 'mailto', 'tel' ) );
         } finally {
             remove_filter( 'safe_style_css', $typography, PHP_INT_MAX );
         }
+        if ( false === stripos( $html, '<img' ) ) {
+            return $html;
+        }
+        // Keep pasted HTML within the same local media boundary as the picker.
+        $base = trailingslashit( wp_get_upload_dir()['baseurl'] );
+        $local = str_starts_with( $base, home_url( '/' ) );
+        $tags = new WP_HTML_Tag_Processor( $html );
+        while ( $tags->next_tag( 'IMG' ) ) {
+            $src = $tags->get_attribute( 'src' );
+            if ( ! $local || ! is_string( $src ) || ! str_starts_with( $src, $base )
+                || preg_match( '~(?:^|/)[.]{1,2}(?:/|$)|[\\\\\x00-\x1f]~', rawurldecode( $src ) ) ) {
+                $tags->remove_attribute( 'src' );
+            }
+        }
+        return $tags->get_updated_html();
     }
 
     public static function parse_rules( string $raw ): ?array {
