@@ -87,6 +87,10 @@ with sync_playwright() as p:
     tabbed.get_by_role('tab', name='Display rules').click()
     expect(tabbed.locator('#ect-website_include')).to_be_visible()
     expect(tabbed.locator('#tickloom-panel-website')).to_be_hidden()
+    visual_frames = tabbed.locator('#ect-website_prefix_ifr, #ect-website_suffix_ifr')
+    expect(visual_frames).to_have_count(0)
+    tabbed.get_by_role('tab', name='Prefix / Suffix text').click()
+    expect(visual_frames).to_have_count(2)
     general.click()
     global_notice = context.new_page()
     global_notice.goto(base + '/wp-admin/options-general.php')
@@ -452,7 +456,6 @@ with sync_playwright() as p:
     page.goto(base + '/wp-admin/admin.php?page=tickloom-timers&edit=' + browser_id)
     expect(page.locator('[data-ect-copy="ect-manual-html"]')).to_be_visible()
     website_tab = page.locator('button[data-panel="tickloom-panel-website"]')
-    expect(page.locator('#ect-website_prefix_ifr, #ect-website_suffix_ifr')).to_have_count(0)
     website_tab.click()
     prefix = '<p><strong>Launch offer</strong> <a href="/details/">Details</a></p>'
     page.wait_for_function("() => window.tinymce?.get('ect-website_prefix')?.initialized && tinymce.get('ect-website_suffix')?.initialized")
