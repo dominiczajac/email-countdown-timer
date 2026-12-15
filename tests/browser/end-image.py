@@ -22,6 +22,8 @@ with sync_playwright() as p:
     page.goto(base+'/wp-admin/admin.php?page=tickloom-timers&view=new');expect(page.get_by_role('heading',name='Tickloom Countdown Timers',exact=True)).to_be_visible()
     check(page.locator('[src*="assets/end-image.js"]').count()==1,'picker script only once on editor')
     page.locator('#ect-campaign_name').fill('End image browser');page.locator('#ect-deadline').fill('2030-01-01T00:00:05')
+    expect(page.locator('input[type=checkbox][name=website_hide_expired]')).to_be_checked()
+    page.locator('input[type=checkbox][name=website_hide_expired]').uncheck()
     page.get_by_role('button',name='Choose Image',exact=True).click()
     # Core may initially show Upload files; exercise its visible library tab.
     page.locator('.media-modal .media-router').get_by_role('tab',name='Media Library',exact=True).click()

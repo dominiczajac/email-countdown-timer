@@ -5,8 +5,7 @@
     if (!group?.closest?.('form')) return;
     const form = group.closest('form');
     const list = group.querySelector('[data-tickloom-tablist]');
-    const toggle = group.querySelector('[data-tickloom-show-all]');
-    if (!list || !toggle) return;
+    if (!list) return;
     const buttons = Array.from(list.querySelectorAll('button[data-panel]'));
     const panels = buttons.map(button => document.getElementById(button.dataset.panel));
     if (!buttons.length || panels.some(panel => !panel || !form.contains(panel))) return;
@@ -17,7 +16,6 @@
     function update(index, all = false) {
         selected = index;
         showingAll = all;
-        toggle.setAttribute('aria-pressed', String(all));
         if (all) list.removeAttribute('role');
         else list.setAttribute('role', 'tablist');
         panels.forEach((panel, i) => {
@@ -78,13 +76,6 @@
                 buttons[next].focus();
             }
         });
-    });
-    toggle.addEventListener('click', () => {
-        if (showingAll) choose(selected);
-        else {
-            update(selected, true);
-            history.replaceState(null, '', '#tickloom-all');
-        }
     });
     document.addEventListener('click', event => {
         const anchor = event.target.closest?.('a[href^="#"]');
@@ -180,7 +171,8 @@
         const serialize = () => JSON.stringify(Array.from(new FormData(form).entries()));
         const initial = serialize();
 
-        const dirty = () => serialize() !== initial;
+        const dirty = () => serialize() !== initial || ['ect-website_prefix', 'ect-website_suffix']
+            .some(id => window.tinymce?.get(id)?.isDirty());
         window.addEventListener('beforeunload', event => { if (!allowNavigation && dirty()) { event.preventDefault(); event.returnValue = ''; } });
         form.noValidate = true;
         form.addEventListener('submit', event => {

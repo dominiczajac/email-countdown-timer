@@ -10,7 +10,7 @@ const document = {
     visibilityState: 'visible', baseURI: 'https://example.test/',
     documentElement: { hasAttribute: name => attributes.has(name), setAttribute: (name, value) => attributes.set(name, value) },
     addEventListener: (name, fn) => { assert.equal(name, 'visibilitychange'); listeners.push(fn); },
-    querySelectorAll: selector => { assert.equal(selector, 'img[data-ecd-src]'); return images; }
+    querySelectorAll: selector => { if (selector === '.ecd-website[data-ecd-hide-at]') return []; assert.equal(selector, 'img[data-ecd-src]'); return images; }
 };
 const context = vm.createContext({ window: {}, document, URL, Date });
 vm.runInContext(source, context);
@@ -27,3 +27,15 @@ assert.equal(url.searchParams.get('mode'), 'anim');
 assert.ok(/^\d+$/.test(url.searchParams.get('_t')));
 assert.equal(url.searchParams.size, 4, 'only time cache-buster appended, no user token');
 console.log('PASS countdown script: duplicate/delayed execution, malformed URLs, visibility, parameters');
+
+const offer = {dataset: {ecdHideAt: 2000000000}};
+let wake, delay, now = 1999999999000;
+vm.runInNewContext(source, {
+    document: {querySelectorAll: () => [offer], addEventListener() {}}, window: {addEventListener() {}},
+    Date: {now: () => now}, clearTimeout() {}, setTimeout(fn, ms) { wake = fn; delay = ms; }
+});
+assert.equal(delay, 1000);
+assert.ok(!offer.hidden);
+now += 1000;
+wake();
+assert.equal(offer.hidden, true, 'the entire cached offer disappears at zero');

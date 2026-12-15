@@ -17,6 +17,7 @@ final class Email_Countdown_Timer_Website {
         $styles = array_fill_keys( array( 'style' ), true );
         $allowed = array_fill_keys( array( 'p', 'div', 'span', 'strong', 'b', 'em', 'i', 'u', 's', 'small', 'sub', 'sup', 'ul', 'ol', 'li', 'blockquote', 'h2', 'h3', 'h4' ), $styles );
         $allowed['br'] = array();
+        $allowed['img'] = array_fill_keys( array( 'src', 'alt', 'class', 'width', 'height' ), true );
         $allowed['a'] = $styles + array( 'href' => true, 'title' => true );
         $typography = static fn() => array( 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'text-align', 'text-decoration' );
         add_filter( 'safe_style_css', $typography, PHP_INT_MAX );
@@ -79,14 +80,36 @@ final class Email_Countdown_Timer_Website {
         }
         $prefix = self::text_html( (string) ( $settings['website_prefix'] ?? '' ) );
         $suffix = self::text_html( (string) ( $settings['website_suffix'] ?? '' ) );
-        if ( '' === $prefix && '' === $suffix ) {
+        $mode = $settings['schedule_mode'] ?? 'fixed';
+        $expiry = '';
+        if ( ! empty( $settings['website_hide_expired'] ) && isset( $settings['preview_end'] ) ) {
+            $expiry = ' data-ecd-hide-at="' . esc_attr( (string) $settings['preview_end'] ) . '"';
+        } elseif ( ! empty( $settings['website_hide_expired'] ) && ! is_admin() && ! in_array( $mode, array( 'repeat', 'shipping' ), true ) ) {
+            if ( 'evergreen' === $mode ) {
+                $expiry = ' data-ecd-hide-evergreen';
+            } else {
+                try {
+                    $config = Email_Countdown_Timer_Config::normalize( $settings );
+                    // A list ends only after its last scheduled occurrence.
+                    $until = Email_Countdown_Timer_Config::deadline( $config, 'dates' === $mode ? PHP_INT_MAX : time() );
+                } catch ( InvalidArgumentException $error ) {
+                    return '';
+                }
+                if ( $until <= time() ) {
+                    return '';
+                }
+                $expiry = ' data-ecd-hide-at="' . esc_attr( (string) $until ) . '"';
+                wp_enqueue_script( 'ecd-refresh', plugins_url( 'assets/countdown.js', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+            }
+        }
+        if ( '' === $prefix && '' === $suffix && '' === $expiry ) {
             return $timer;
         }
         wp_enqueue_style( 'email-countdown-timer-website', plugins_url( 'assets/website-timer.css', EMAIL_COUNTDOWN_TIMER_FILE ), array(), EMAIL_COUNTDOWN_TIMER_VERSION );
         if ( is_admin() ) {
             wp_print_styles( 'email-countdown-timer-website' );
         }
-        return '<div class="ecd-website">'
+        return '<div class="ecd-website"' . $expiry . '>'
             . ( '' === $prefix ? '' : '<div class="ecd-website__text ecd-website__prefix">' . $prefix . '</div>' )
             . '<div class="ecd-website__timer">' . $timer . '</div>'
             . ( '' === $suffix ? '' : '<div class="ecd-website__text ecd-website__suffix">' . $suffix . '</div>' ) . '</div>';

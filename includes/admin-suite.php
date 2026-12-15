@@ -14,7 +14,6 @@ final class Email_Countdown_Timer_Admin_Suite {
                     <button id="<?php echo esc_attr( $id . '-tab' ); ?>" type="button" data-panel="<?php echo esc_attr( $id ); ?>" aria-controls="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></button>
                 <?php endforeach; ?>
             </div>
-            <button type="button" class="button" data-tickloom-show-all aria-pressed="false"><?php echo esc_html( __( 'Show all sections', 'tickloom-countdown-timers' ) ); ?></button>
         </div>
         <?php
     }

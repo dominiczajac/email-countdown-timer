@@ -75,6 +75,8 @@ Evergreen starts on first display in a website block or shortcode. Reloading kee
 Use recurrence for repeating deadlines, or a date list for a specific sequence. Set the campaign time zone. Gmail or other clients may keep a previously loaded GIF rather than fetch the next one.
 
 = What can shoppers see when a timer expires? =
+In **After Countdown**, choose whether the WordPress block or shortcode hides the whole timer, including its prefix and suffix, at the final deadline. This is on for new timers. Clear it to display an end image on your site. Open and cached pages need JavaScript to hide the timer. Purge page caches after edits.
+
 For a supported image timer, pick a local JPEG, PNG, GIF or WebP (up to 4 MiB, 4 megapixels, 4096 px per side). Fresh requests can show it instead of the timer. Previously cached copies cannot change.
 
 = Can the timer expire a WooCommerce coupon? =

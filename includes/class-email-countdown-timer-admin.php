@@ -31,7 +31,7 @@ final class Email_Countdown_Timer_Admin {
         // The WordPress media UI belongs only on the timer editor, never the list/front end.
         if ( 'editor' === self::state()['view'] && current_user_can( 'upload_files' ) && function_exists( 'wp_enqueue_media' ) ) {
             wp_enqueue_media();
-            wp_enqueue_script( 'easy-countdown-end-image', plugins_url( 'assets/end-image.js', EMAIL_COUNTDOWN_TIMER_FILE ), array( 'media-views', 'wp-a11y' ), EMAIL_COUNTDOWN_TIMER_VERSION, true );
+            wp_enqueue_script( 'easy-countdown-end-image', plugins_url( 'assets/end-image.js', EMAIL_COUNTDOWN_TIMER_FILE ), array( 'media-views', 'quicktags', 'wp-a11y' ), EMAIL_COUNTDOWN_TIMER_VERSION, true );
         }
         if ( 'editor' === self::state()['view'] ) {
             Email_Countdown_Timer_Design_Preview::assets();
@@ -148,6 +148,7 @@ final class Email_Countdown_Timer_Admin {
             <input type="hidden" name="ecd_action" value="email_countdown_timer_save">
             <input type="hidden" name="original_id" value="">
             <input type="hidden" name="creation_mode" value="quick">
+            <input type="hidden" name="website_hide_expired" value="1">
             <input type="hidden" name="name_workflow" value="1">
             <?php wp_nonce_field( 'email_countdown_timer_admin' ); ?>
             <div class="ect-two-fields">
@@ -304,8 +305,10 @@ final class Email_Countdown_Timer_Admin {
                 $website_markup = '<p>' . esc_html__( 'This timing mode is available for website countdowns.', 'tickloom-countdown-timers' ) . '</p>';
             } elseif ( ! function_exists( 'imagecreatetruecolor' ) ) {
                 wp_die( esc_html__( 'The image preview requires PHP GD.', 'tickloom-countdown-timers' ), '', array( 'response' => 422 ) );
-            } elseif ( 'website' === $surface && $deadline > $now ) {
+            } elseif ( $deadline > $now ) {
                 $frame = Email_Countdown_Timer_Frame::payload( 'design-preview', $config, $now );
+                $frame['updateWithReducedMotion'] = true;
+                $frame['serverNow'] = $now;
                 if ( 'sent' === ( $config['schedule_mode'] ?? '' ) ) {
                     $frame['notBefore'] = $deadline - $config['duration_minutes'] * MINUTE_IN_SECONDS;
                 }
@@ -334,9 +337,12 @@ final class Email_Countdown_Timer_Admin {
             <title><?php esc_html_e( 'Countdown design preview', 'tickloom-countdown-timers' ); ?></title>
             <?php Email_Countdown_Timer_Design_Preview::print_styles( $native_website ? array( 'email-countdown-timer-live' ) : array() ); ?>
         </head><body class="tickloom-preview-document" data-tickloom-preview-document>
-        <header class="tickloom-preview-document-header"><?php echo 'email' === $surface ? esc_html__( 'Email image · first frame', 'tickloom-countdown-timers' ) : esc_html__( 'Website countdown', 'tickloom-countdown-timers' ); ?></header>
+        <header class="tickloom-preview-document-header"><?php echo 'email' === $surface ? esc_html__( 'Email image · live simulation', 'tickloom-countdown-timers' ) : esc_html__( 'Website countdown', 'tickloom-countdown-timers' ); ?></header>
         <main class="tickloom-preview-document-main">
         <?php
+        if ( 'website' === $surface && ! empty( $copy['website_hide_expired'] ) && ! $shipping ) {
+            $copy['preview_end'] = $deadline;
+        }
         if ( ! $native_website && ! $unavailable_email ) :
             ob_start();
         ?>
@@ -350,6 +356,7 @@ final class Email_Countdown_Timer_Admin {
         endif;
         echo 'website' === $surface ? Email_Countdown_Timer_Website::wrap( $website_markup, $copy ) : $website_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The timer markup is escaped above and website copy is allowlisted.
         ?>
+        <p data-ecd-expired-note hidden><?php esc_html_e( 'The timer and both texts are hidden after the deadline.', 'tickloom-countdown-timers' ); ?></p>
         </main><?php Email_Countdown_Timer_Design_Preview::print_scripts( $handle ? array( $handle ) : array() ); ?></body></html>
         <?php
         exit;
@@ -630,6 +637,11 @@ final class Email_Countdown_Timer_Admin {
     /** Read website fields after the save or design preview has verified capability and nonce. */
     private static function website_input( array $previous, array &$data, array &$errors ): array {
         $website = array();
+        $default = (string) ( $previous['website_hide_expired'] ?? 0 );
+        $data['website_hide_expired'] = '1' === self::posted( 'website_hide_expired', $default ) ? 1 : 0;
+        if ( $data['website_hide_expired'] ) {
+            $website['website_hide_expired'] = 1;
+        }
         foreach ( array( 'website_prefix', 'website_suffix', 'website_include', 'website_exclude' ) as $field ) {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The caller verified the nonce. Older and quick-create forms omit these fields.
             if ( ! array_key_exists( $field, $_POST ) ) {
@@ -666,8 +678,16 @@ final class Email_Countdown_Timer_Admin {
             <div class="ect-field">
                 <label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
                 <?php if ( function_exists( 'wp_editor' ) ) {
-                    wp_editor( $value, $id, array( 'textarea_name' => $field, 'textarea_rows' => 3, 'media_buttons' => false,
-                        'tinymce' => false, 'quicktags' => array( 'buttons' => 'strong,em,link,block,ul,ol,li,close' ) ) );
+                    $image = current_user_can( 'upload_files' ) ? ',ect_website_image' : '';
+                    wp_editor( $value, $id, array(
+                        'textarea_name' => $field, 'textarea_rows' => 7, 'media_buttons' => false,
+                        'tinymce' => array(
+                            'toolbar1' => 'formatselect,bold,italic,bullist,numlist,link,unlink' . $image . ',undo,redo',
+                            'toolbar2' => '', 'block_formats' => 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4;Quote=blockquote',
+                            'valid_elements' => '@[style],p,div,span,br,strong,b,em,i,u,s,small,sub,sup,h2,h3,h4,blockquote,ul,ol,li,a[href|title],img[class|src|alt|width|height]',
+                        ),
+                        'quicktags' => array( 'buttons' => 'strong,em,link,ul,ol,li,block,close' . $image ),
+                    ) );
                 } else { ?>
                     <textarea id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $field ); ?>" rows="3"><?php echo esc_textarea( $value ); ?></textarea>
                 <?php } ?>
@@ -675,6 +695,9 @@ final class Email_Countdown_Timer_Admin {
             </div>
             <?php
         }
+    }
+
+    public static function website_rules( array $ui ): void {
         foreach ( array( 'website_include' => __( 'Include rules', 'tickloom-countdown-timers' ), 'website_exclude' => __( 'Exclude rules', 'tickloom-countdown-timers' ) ) as $field => $label ) {
             $value = $ui['data'][ $field ] ?? '';
             ?>
@@ -748,6 +771,7 @@ final class Email_Countdown_Timer_Admin {
         $original = $pending ? $pending['original'] : $edit;
         $saved = '' !== $original && isset( $timers[ $original ] ) ? $timers[ $original ] : null;
         $data = array_replace( self::defaults( null === $saved && null === $source ), $saved ?? $source ?? array() );
+        $data['website_hide_expired'] ??= $saved || $source ? 0 : 1;
         $data['campaign_name'] = self::campaign_name( $saved ?? $source ?? array() );
         $errors = $pending['errors'] ?? array();
         if ( '' !== $original && null === $saved ) {

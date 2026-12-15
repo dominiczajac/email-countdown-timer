@@ -118,7 +118,8 @@ if ( ! current_user_can( 'manage_options' ) ) {
                         'tickloom-panel-general' => __( 'General', 'tickloom-countdown-timers' ),
                         'tickloom-panel-appearance' => __( 'Appearance', 'tickloom-countdown-timers' ),
                         'tickloom-panel-after' => __( 'After Countdown', 'tickloom-countdown-timers' ),
-                        'tickloom-panel-website' => __( 'Website text and rules', 'tickloom-countdown-timers' ),
+                        'tickloom-panel-website' => __( 'Prefix / Suffix text', 'tickloom-countdown-timers' ),
+                        'tickloom-panel-rules' => __( 'Display rules', 'tickloom-countdown-timers' ),
                         'tickloom-panel-woocommerce' => __( 'WooCommerce', 'tickloom-countdown-timers' ),
                     ) ); ?>
                     <div id="tickloom-panel-general" data-tickloom-panel>
@@ -233,9 +234,14 @@ if ( ! current_user_can( 'manage_options' ) ) {
                     </div>
                     <div id="tickloom-panel-after" data-tickloom-panel>
                     <section class="ect-card" aria-labelledby="ect-after-title"><h3 id="ect-after-title"><?php echo esc_html__( 'After Countdown', 'tickloom-countdown-timers' ); ?></h3>
+                        <input type="hidden" name="website_hide_expired" value="0">
+                        <label class="ect-check"><input type="checkbox" name="website_hide_expired" value="1" <?php checked( '1', Email_Countdown_Timer_Admin::value( $email_countdown_timer_ui, 'website_hide_expired' ) ); ?>>
+                            <?php esc_html_e( 'Hide the website timer, prefix and suffix when the countdown ends', 'tickloom-countdown-timers' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( 'Applies to WordPress blocks and shortcodes after the final deadline. Clear this option to show zero or the end image instead. Recurring timers continue to the next date. Shipping cutoffs keep their closed message. Email images and external frames are unchanged.', 'tickloom-countdown-timers' ); ?></p>
                         <?php Email_Countdown_Timer_Admin::input( $email_countdown_timer_ui, 'expiry_image_id', __( 'End image attachment ID', 'tickloom-countdown-timers' ), 'number', __( 'Optional. Choose an image from this site’s Media Library, or enter its attachment ID. Use 0 to keep the zero countdown. Local JPEG, PNG, GIF or WebP only, up to 4 MiB / 4 million pixels. Animated source files use their first frame.', 'tickloom-countdown-timers' ), array( 'min' => '0', 'step' => '1' ) ); ?>
                         <div class="ect-inline" data-ect-end-tools hidden>
-                            <button type="button" class="button" id="ect-end-choose" data-title="<?php echo esc_attr__( 'Choose an End Image', 'tickloom-countdown-timers' ); ?>" data-select="<?php echo esc_attr__( 'Use This Image', 'tickloom-countdown-timers' ); ?>"><?php echo esc_html__( 'Choose Image', 'tickloom-countdown-timers' ); ?></button>
+                            <button type="button" class="button" id="ect-end-choose" data-add-image="<?php esc_attr_e( 'Add image', 'tickloom-countdown-timers' ); ?>" data-title="<?php echo esc_attr__( 'Choose an End Image', 'tickloom-countdown-timers' ); ?>" data-select="<?php echo esc_attr__( 'Use This Image', 'tickloom-countdown-timers' ); ?>"><?php echo esc_html__( 'Choose Image', 'tickloom-countdown-timers' ); ?></button>
                             <button type="button" class="button" id="ect-end-remove"><?php echo esc_html__( 'Remove End Image', 'tickloom-countdown-timers' ); ?></button>
                         </div>
                         <p id="ect-end-status" role="status" data-selected="<?php echo esc_attr__( 'Image selected. Save the timer to apply it.', 'tickloom-countdown-timers' ); ?>" data-removed="<?php echo esc_attr__( 'End image removed. Save the timer to apply this change.', 'tickloom-countdown-timers' ); ?>"></p>
@@ -246,10 +252,23 @@ if ( ! current_user_can( 'manage_options' ) ) {
                     </section>
                     </div>
                     <div id="tickloom-panel-website" data-tickloom-panel>
-                        <section class="ect-card"><h3><?php esc_html_e( 'Website text and display rules', 'tickloom-countdown-timers' ); ?></h3>
-                            <p><?php esc_html_e( 'Add optional formatted text beside the timer on desktop and above and below it on mobile. Text and rules apply to the WordPress shortcode and block, not to email images or external iframes.', 'tickloom-countdown-timers' ); ?></p>
-                            <p id="ect-website-rules-help" class="description"><?php esc_html_e( 'Use one rule per line. Examples: 123, exact /offers, prefix /shop, a full URL from this site, or regex ^/offers/[a-z-]+$. A URL is saved as an exact path, without tracking parameters or fragments. Leave includes empty to allow every placement. Exclusions take precedence.', 'tickloom-countdown-timers' ); ?></p>
+                        <section class="ect-card"><h3><?php esc_html_e( 'Prefix / Suffix text', 'tickloom-countdown-timers' ); ?></h3>
+                            <p><?php esc_html_e( 'Add optional text beside your WordPress timer on desktop and above and below it on mobile. Email images and external frames do not include this text.', 'tickloom-countdown-timers' ); ?></p>
                             <?php Email_Countdown_Timer_Admin::website_fields( $email_countdown_timer_ui ); ?>
+                        </section>
+                    </div>
+                    <div id="tickloom-panel-rules" data-tickloom-panel>
+                        <section class="ect-card"><h3><?php esc_html_e( 'Display rules', 'tickloom-countdown-timers' ); ?></h3>
+                            <p id="ect-website-rules-help"><?php esc_html_e( 'Rules control where an existing WordPress block or shortcode appears. Enter one rule per line in either box. Leave Include empty to allow every placement, or match any one of its lines. A matching Exclude line always hides the timer and both texts.', 'tickloom-countdown-timers' ); ?></p>
+                            <ul class="ect-rule-examples">
+                                <li><code>123</code> — <?php esc_html_e( 'The ID of a single post or page. A plain WordPress URL ending in ?p=123 or ?page_id=123 also works.', 'tickloom-countdown-timers' ); ?></li>
+                                <li><code><?php echo esc_html( home_url( '/sale/?utm_source=email' ) ); ?></code> — <?php esc_html_e( 'Paste a full URL from this site. Tracking parameters and fragments are ignored. Paths must include any site subdirectory.', 'tickloom-countdown-timers' ); ?></li>
+                                <li><code>/sale</code> <?php esc_html_e( 'or', 'tickloom-countdown-timers' ); ?> <code>exact /sale</code> — <?php esc_html_e( 'Only this path, with or without a trailing slash.', 'tickloom-countdown-timers' ); ?></li>
+                                <li><code>prefix /shop</code> — <?php esc_html_e( 'Matches /shop and /shop/shoes. It skips /shopping. To hide one branch, add prefix /shop/outlet to Exclude.', 'tickloom-countdown-timers' ); ?></li>
+                                <li><code>regex ^/offers/[a-z-]+$</code> — <?php esc_html_e( 'Matches /offers/summer-sale. The ^ marks the start of the path, [a-z-]+ matches one or more lowercase letters or hyphens, and $ marks the end. Without anchors a pattern can match part of the path.', 'tickloom-countdown-timers' ); ?></li>
+                            </ul>
+                            <p class="description"><?php esc_html_e( 'Use lowercase rule names. Regular expressions match the decoded path without the query, fragment or final slash. They are case-sensitive in both lists. Omit surrounding delimiters and flags. Up to 8 expressions per box, 240 bytes each. Lookarounds, backreferences and inline options are unsupported. For exact and prefix rules, includes respect case and exclusions ignore case.', 'tickloom-countdown-timers' ); ?></p>
+                            <?php Email_Countdown_Timer_Admin::website_rules( $email_countdown_timer_ui ); ?>
                         </section>
                     </div>
                     <div id="tickloom-panel-woocommerce" data-tickloom-panel>
@@ -306,7 +325,7 @@ if ( ! current_user_can( 'manage_options' ) ) {
                             'under-day' => __( 'Under 24 hours', 'tickloom-countdown-timers' ),
                             'expired' => __( 'Expired', 'tickloom-countdown-timers' ),
                         ) ),
-                    ), implode( ' ', array_merge( array_keys( Email_Countdown_Timer_Admin::defaults() ), array( '_wpnonce', 'website_prefix', 'website_suffix' ) ) ) ); ?>
+                    ), implode( ' ', array_merge( array_keys( Email_Countdown_Timer_Admin::defaults() ), array( '_wpnonce', 'website_prefix', 'website_suffix', 'website_hide_expired' ) ) ) ); ?>
                     <?php if ( $email_countdown_timer_ui['saved'] ) : ?>
                         <details id="ect-saved-preview"><summary><?php esc_html_e( 'Compare with saved version', 'tickloom-countdown-timers' ); ?></summary>
                         <?php if ( 'shipping' === ( $email_countdown_timer_ui['saved']['schedule_mode'] ?? '' ) ) : ?>

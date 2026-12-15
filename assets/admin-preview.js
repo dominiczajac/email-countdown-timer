@@ -9,6 +9,19 @@
         document.addEventListener('submit', event => event.preventDefault(), true);
         document.addEventListener('DOMContentLoaded', () => {
             if (window.parent === window) return;
+            const offer = document.querySelector('[data-ecd-hide-at]');
+            if (offer) {
+                const end = Number(offer.dataset.ecdHideAt) * 1000;
+                function expire() {
+                    const left = end - Date.now();
+                    if (left > 0) setTimeout(expire, Math.min(left, 2147483647));
+                    else {
+                        offer.hidden = true;
+                        document.querySelector('[data-ecd-expired-note]').hidden = false;
+                    }
+                }
+                expire();
+            }
             const shipping = document.querySelector('[data-ecd-preview-cutoff]');
             if (shipping) {
                 const cutoff = Number(shipping.dataset.ecdPreviewCutoff);
@@ -45,7 +58,10 @@
     const overrides = JSON.parse(pane.dataset.previewPost);
     const names = new Set((pane.dataset.previewFields || '').split(' ').filter(Boolean));
     let active, pending, lastAttempt, waiting, timer;
+    const refresh = pane.querySelector('[data-preview-refresh]');
     let sequence = 0;
+    let retry;
+    refresh.hidden = true;
 
     function snapshot() {
         const values = new FormData(editor);
@@ -96,14 +112,25 @@
         stage.removeAttribute('aria-busy');
         status.textContent = ready ? pane.dataset.ready : pane.dataset.error;
         resize();
+        refresh.hidden = ready;
         if (waiting?.key !== request.key) requestPreview();
+        else if (!ready && !request.retried) {
+            // Recover from a transient failure without looping on invalid input.
+            retry = setTimeout(() => {
+                if (document.hidden) lastAttempt = null;
+                else requestPreview(true, true);
+            }, 1200);
+        }
     }
 
-    function requestPreview(force = false) {
+    function requestPreview(force = false, retried = false) {
         if (document.hidden) return;
         waiting = snapshot();
         if (pending || (!force && waiting.key === lastAttempt)) return;
+        clearTimeout(retry);
+        retried = retried && waiting.key === lastAttempt;
         lastAttempt = waiting.key;
+        refresh.hidden = true;
         const frame = document.createElement('iframe');
         frame.name = 'tickloom-design-preview-' + ++sequence;
         frame.title = pane.dataset.frameTitle;
@@ -112,7 +139,7 @@
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.setAttribute('aria-hidden', 'true');
         frame.tabIndex = -1;
-        pending = {frame, key: waiting.key, timeout: setTimeout(() => finish(false), 9000)};
+        pending = {frame, retried, key: waiting.key, timeout: setTimeout(() => finish(false), 9000)};
         stage.setAttribute('aria-busy', 'true');
         status.textContent = pane.dataset.loading;
 
@@ -146,11 +173,17 @@
         clearTimeout(timer);
         timer = setTimeout(requestPreview, 300);
     };
+    // TinyMCE edits happen inside a separate document.
+    const watch = visual => {
+        if (editor.contains(visual.getElement())) visual.on('input change undo redo SetContent', schedule);
+    };
+    window.tinymce?.editors?.forEach(watch);
+    window.tinymce?.on('AddEditor', event => watch(event.editor));
     editor.addEventListener('input', schedule);
     editor.addEventListener('change', schedule);
     controls.forEach(control => control.addEventListener('change', schedule));
     size.addEventListener('change', resize);
-    pane.querySelector('[data-preview-refresh]').addEventListener('click', () => requestPreview(true));
+    refresh.addEventListener('click', () => requestPreview(true));
     expand.addEventListener('click', () => {
         dialog.removeAttribute('open');
         dialog.showModal();
@@ -169,5 +202,8 @@
         if (!document.hidden && !pending && snapshot().key !== lastAttempt) schedule();
     }, 850);
     document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) requestPreview(true);
+    });
     requestPreview();
 })();
