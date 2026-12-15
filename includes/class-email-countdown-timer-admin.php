@@ -682,6 +682,7 @@ final class Email_Countdown_Timer_Admin {
                     wp_editor( $value, $id, array(
                         'textarea_name' => $field, 'textarea_rows' => 7, 'media_buttons' => false,
                         'tinymce' => array(
+                            'wp_skip_init' => true,
                             'toolbar1' => 'formatselect,bold,italic,bullist,numlist,link,unlink' . $image . ',undo,redo',
                             'toolbar2' => '', 'block_formats' => 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4;Quote=blockquote',
                             'valid_elements' => '@[style],p,div,span,br,strong,b,em,i,u,s,small,sub,sup,h2,h3,h4,blockquote,ul,ol,li,a[href|title],img[class|src|alt|width|height]',

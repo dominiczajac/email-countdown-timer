@@ -452,6 +452,7 @@ with sync_playwright() as p:
     page.goto(base + '/wp-admin/admin.php?page=tickloom-timers&edit=' + browser_id)
     expect(page.locator('[data-ect-copy="ect-manual-html"]')).to_be_visible()
     website_tab = page.locator('button[data-panel="tickloom-panel-website"]')
+    expect(page.locator('#ect-website_prefix_ifr, #ect-website_suffix_ifr')).to_have_count(0)
     website_tab.click()
     prefix = '<p><strong>Launch offer</strong> <a href="/details/">Details</a></p>'
     page.wait_for_function("() => window.tinymce?.get('ect-website_prefix')?.initialized && tinymce.get('ect-website_suffix')?.initialized")

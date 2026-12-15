@@ -13,6 +13,21 @@
     let showingAll = false;
     let reportingInvalid = false;
 
+    // Let WordPress prepare Quicktags and the user's preferred mode. Only
+    // create the visual editor frames once their tab has a measurable width.
+    function initWebsiteEditors() {
+        const panel = document.getElementById('tickloom-panel-website');
+        if (!panel || panel.hidden || !window.tinymce) return;
+        for (const field of panel.querySelectorAll('.tmce-active textarea.wp-editor-area')) {
+            const init = window.tinyMCEPreInit?.mceInit?.[field.id];
+            if (init?.wp_skip_init && !tinymce.get(field.id)) {
+                tinymce.init(init);
+                if (!window.wpActiveEditor) window.wpActiveEditor = field.id;
+            }
+        }
+    }
+    document.addEventListener('DOMContentLoaded', initWebsiteEditors, {once: true});
+
     function update(index, all = false) {
         selected = index;
         showingAll = all;
@@ -35,6 +50,7 @@
                 button.tabIndex = i === index ? 0 : -1;
             }
             if (!panel.hidden) requestAnimationFrame(() => {
+                if (panel.id === 'tickloom-panel-website' && document.readyState !== 'loading') initWebsiteEditors();
                 panel.querySelectorAll('.CodeMirror').forEach(editor => editor.CodeMirror?.refresh());
             });
         });
