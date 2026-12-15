@@ -17,6 +17,7 @@ assets/admin-preview.css
 assets/admin-preview.js
 assets/companions/tickloom-notification-promo-bars.webp
 assets/companions/tickloom-popups.webp
+assets/companions/tickloom-signups.webp
 assets/end-image.js
 assets/countdown.js
 assets/timer-datalayer.js

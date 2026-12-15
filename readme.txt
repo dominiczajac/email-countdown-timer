@@ -4,7 +4,7 @@ Tags: countdown timer, email countdown, countdown gif, woocommerce countdown, ev
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 12.15.0
+Stable tag: 12.16.0
 License: GPL-3.0-only
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -113,6 +113,11 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 
 == Changelog ==
 
+= 12.16.0 =
+* See unsaved changes as the timer counts down. Edit the prefix and suffix in WordPress and use a separate Display rules tab.
+* New website timers hide both texts and the timer at the final deadline. Adjust this under After Countdown. Existing timers keep their settings.
+* Open or install Tickloom Signups from the editor sidebar.
+
 = 12.15.0 =
 * Add optional formatted text before and after the website countdown in the shortcode and block.
 * Show or hide website embeds using one same-site URL, post or page ID, path or regular expression per line.
@@ -125,27 +130,6 @@ Only website evergreen timers save a deadline in localStorage. They do not send 
 = 12.13.0 =
 * Add an optional website data layer for timer views, linked clicks and live completion. Document GTM and GA4 setup.
 * Keep shipping cutoff visible through its deadline and avoid late completion events after hidden tabs resume.
-
-= 12.12.1 =
-* Clarify the dashboard description.
-
-= 12.12.0 =
-* Save and reuse named appearance and label presets in the editor and Quick Create.
-
-= 12.11.2 =
-* Show one dismissible review prompt across the WordPress admin.
-
-= 12.11.1 =
-* Show companion status and add a review reminder.
-
-= 12.11.0 =
-* Add a website-only shipping cutoff with weekdays, holidays, special hours and a configurable closed message.
-
-= 12.10.1 =
-* Add editor tabs and official companion installs from sidebar banners.
-
-= 12.10.0 =
-* Add evergreen, recurring, date-list and planned-send timers, plus WooCommerce coupon expiry.
 
 [Earlier changes on GitHub](https://github.com/dominiczajac/email-countdown-timer/blob/main/CHANGELOG.md)
 
